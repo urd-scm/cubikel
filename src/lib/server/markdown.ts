@@ -4,21 +4,21 @@
  * A README is written by anyone who can write to a repository, and read by everyone who
  * opens it: it is untrusted. So:
  *
- * - Raw HTML is never HTML: markdown-it runs with `html: false`, which writes it as text.
- * - Links go only to `http`, `https`, `mailto`, the page itself (`#…`) or the repository;
- *   markdown-it already drops `javascript:`, `vbscript:`, `file:` and `data:` (but for
- *   images), and the forge drops every other scheme.
+ * - HTML in it is kept only for a list of tags that lay out text, and of their attributes that
+ *   do no more. Any other tag shows as the text it was written as.
+ * - What Markdown makes and what is written as HTML go through the same rules, once, at the
+ *   sanitiser (`rewrite`): there is no second way in.
+ * - Links go only to `http`, `https`, `mailto`, the page itself (`#…`) or the repository.
  * - A relative link goes to the forge's page of that path at the same revision, an image of
  *   the repository to its raw bytes. An image from elsewhere becomes a link: the page loads
  *   nothing from other sites (its Content-Security-Policy says so too).
- * - Headings get ids prefixed with `md-`, so a README can't name an element of the page.
- * - Table alignment is a class, not an inline style, which the page's policy forbids.
+ * - Ids get the prefix `md-`, so a README can't name an element of the page.
+ * - Alignment is a class, not an inline style, which the page's policy forbids.
  * - A block of code is coloured by the forge's highlighter, which writes only spans with
  *   classes from a fixed list.
  * - A flowchart (a `mermaid` block) is drawn by the server. The drawing is put in after the
  *   sanitiser, in the place of a mark the README's author cannot know.
- * - Last, the HTML goes through sanitize-html with a list of the tags and attributes
- *   Markdown makes: whatever the steps above miss, it drops.
+ * - Tags are closed where they were opened: a README cannot end an element of the page.
  */
 
 import { randomUUID } from 'node:crypto';
@@ -39,7 +39,6 @@ export interface Place {
 
 /** What the renderer is handed beside the text. */
 type Env = {
-	place: Place;
 	/** The blocks of code already coloured, as HTML. */
 	coloured: Map<Token, string>;
 	/** The marks that stand for the blocks drawn. */
@@ -107,10 +106,9 @@ function inlineText(token: Token | undefined): string {
 }
 
 function makeRenderer(): Renderer {
-	const md = MarkdownIt({ html: false, linkify: true, typographer: false });
+	const md = MarkdownIt({ html: true, linkify: true, typographer: false });
 
 	md.core.ruler.push('forge', (state) => {
-		const place = (state.env as Env).place;
 		const used = new Map<string, number>();
 		const tokens = state.tokens;
 		for (let i = 0; i < tokens.length; i++) {
@@ -119,19 +117,7 @@ function makeRenderer(): Renderer {
 				const base = slug(inlineText(tokens[i + 1])) || 'section';
 				const count = used.get(base) ?? 0;
 				used.set(base, count + 1);
-				token.attrSet('id', `md-${count === 0 ? base : `${base}-${count}`}`);
-			}
-			if (token.type === 'th_open' || token.type === 'td_open') {
-				const style = attr(token, 'style');
-				if (style) {
-					const align = /text-align:(left|right|center)/.exec(style)?.[1];
-					token.attrs = (token.attrs ?? []).filter(([name]) => name !== 'style');
-					if (align) token.attrSet('class', `align-${align}`);
-				}
-			}
-			for (const child of token.children ?? []) {
-				if (child.type === 'link_open') rewriteLink(child, place);
-				if (child.type === 'image') rewriteImage(child, place);
+				token.attrSet('id', count === 0 ? base : `${base}-${count}`);
 			}
 		}
 	});
@@ -145,42 +131,27 @@ function makeRenderer(): Renderer {
 		return `<pre><code${name ? ` class="language-${name}"` : ''}>${html}</code></pre>\n`;
 	};
 
-	md.renderer.rules.image = (tokens, idx, options, env, self) => {
-		const token = tokens[idx];
-		const src = attr(token, 'src') ?? '';
-		const alt = self.renderInlineAsText(token.children ?? [], options, env);
-		if (OUTSIDE.test(src) || src.startsWith('//')) {
-			// An image from elsewhere would be loaded by every reader's browser: a link to it
-			// is loaded only by those who follow it.
-			return `<a href="${md.utils.escapeHtml(src)}" rel="nofollow noopener noreferrer">${md.utils.escapeHtml(alt || src)}</a>`;
-		}
-		if (src === '') return md.utils.escapeHtml(alt);
-		token.attrSet('alt', alt);
-		return `<img src="${md.utils.escapeHtml(src)}" alt="${md.utils.escapeHtml(alt)}">`;
-	};
+	// The sanitiser would write a tag it does not keep in its own way: `Vec<T>` as `Vec<t>`.
+	const written = (tokens: Token[], idx: number) =>
+		tokens[idx].content.replace(/<(?=\/?([a-z][^\s/>]*))/gi, (sign, tag: string) => {
+			const name = tag.toLowerCase();
+			return KEPT.has(name) || Object.hasOwn(PLAIN, name) ? sign : '&lt;';
+		});
+	md.renderer.rules.html_block = written;
+	md.renderer.rules.html_inline = written;
 
 	return md;
 }
 
-function rewriteLink(token: Token, place: Place) {
-	const link = (attr(token, 'href') ?? '').trim();
-	if (link.startsWith('#')) {
-		token.attrSet('href', link.length > 1 ? `#md-${link.slice(1)}` : '#');
-		return;
-	}
-	if (OUTSIDE.test(link) || link.startsWith('//')) {
-		token.attrSet('rel', 'nofollow noopener noreferrer');
-		return;
-	}
-	if (SCHEME.test(link)) {
-		removeAttr(token, 'href');
-		return;
-	}
+/** Where a link of a README goes; null for one that goes nowhere the forge allows. */
+function linkTarget(written: string, place: Place): string | null {
+	const link = written.trim();
+	if (link.startsWith('#')) return link.length > 1 ? `#md-${link.slice(1)}` : '#';
+	if (link.startsWith('//')) return `https:${link}`;
+	if (OUTSIDE.test(link)) return link;
+	if (SCHEME.test(link)) return null;
 	const target = resolveLink(link, place.dir);
-	if (!target) {
-		removeAttr(token, 'href');
-		return;
-	}
+	if (!target) return null;
 	const view = target.dir ? 'tree' : 'blob';
 	let hash = target.hash;
 	if (!target.dir && languageOf(target.path) === 'markdown') {
@@ -189,84 +160,143 @@ function rewriteLink(token: Token, place: Place) {
 		if (/^#L\d+/.test(hash)) hash = `?view=code${hash}`;
 		else if (hash.length > 1) hash = `#md-${hash.slice(1)}`;
 	}
-	token.attrSet('href', href({ repo: place.repo, view, rev: place.rev, path: target.path }) + hash);
+	return href({ repo: place.repo, view, rev: place.rev, path: target.path }) + hash;
 }
 
-function rewriteImage(token: Token, place: Place) {
-	const src = (attr(token, 'src') ?? '').trim();
-	if (OUTSIDE.test(src) || src.startsWith('//') || /^data:image\//i.test(src)) return;
-	if (SCHEME.test(src)) {
-		token.attrSet('src', '');
-		return;
-	}
+/** Where an image of a README is: in the repository or in the text itself, elsewhere, or nowhere. */
+function imageSource(written: string, place: Place): { src: string } | { outside: string } | null {
+	const src = written.trim();
+	if (src.startsWith('//')) return { outside: `https:${src}` };
+	if (/^https?:/i.test(src)) return { outside: src };
+	if (/^data:image\//i.test(src)) return { src };
+	if (src === '' || SCHEME.test(src)) return null;
 	const target = resolveLink(src, place.dir);
-	token.attrSet(
-		'src',
-		target && !target.dir
-			? href({ repo: place.repo, view: 'raw', rev: place.rev, path: target.path })
-			: ''
-	);
+	if (!target || target.dir) return null;
+	return { src: href({ repo: place.repo, view: 'raw', rev: place.rev, path: target.path }) };
 }
 
-/** An attribute of a token, as text. */
-function attr(token: Token, name: string): string | null {
-	const value = token.attrGet(name);
-	return value === null ? null : String(value);
+/** Tags that lay out text, beside those Markdown makes. */
+const LAYOUT = `abbr b caption cite dd details dfn div dl dt figcaption figure i ins kbd mark
+	picture q samp small source sub summary sup tfoot tt u var`.split(/\s+/);
+
+/** Tags kept for what they hold: they say or do something the page has no use for. */
+const PLAIN: Record<string, string> = {
+	address: 'div',
+	article: 'div',
+	aside: 'div',
+	big: 'span',
+	center: 'div',
+	font: 'span',
+	footer: 'div',
+	header: 'div',
+	main: 'div',
+	nav: 'div',
+	section: 'div',
+	strike: 's',
+	time: 'span',
+	wbr: 'span'
+};
+
+type Attributes = Record<string, string>;
+
+/** The side a tag asks to be aligned to, as the attribute or as a style. */
+function alignment(tag: string, attributes: Attributes): string | null {
+	const asked =
+		tag === 'center'
+			? 'center'
+			: (/(?:^|;)\s*text-align\s*:\s*(\w+)/i.exec(attributes.style ?? '')?.[1] ?? attributes.align);
+	const side = asked?.toLowerCase();
+	return side === 'left' || side === 'right' || side === 'center' ? side : null;
 }
 
-function removeAttr(token: Token, name: string) {
-	token.attrs = (token.attrs ?? []).filter(([attr]) => attr !== name);
+/** A width or a height, in pixels or as a part of the room; null for anything else. */
+const length = (value: string | undefined) =>
+	/^\s*(\d{1,4})(?:\.\d+)?\s*(?:px)?\s*$/i.exec(value ?? '')?.[1] ??
+	/^\s*(\d{1,3}%)\s*$/.exec(value ?? '')?.[1] ??
+	null;
+
+/**
+ * What the forge makes of a tag of a README and its attributes. `inLink` is whether the tag is
+ * in a link, where another one cannot be.
+ */
+function rewrite(tag: string, given: Attributes, place: Place, inLink: boolean): sanitizeHtml.Tag {
+	const tagName = PLAIN[tag] ?? tag;
+	const attribs: Attributes = { ...given };
+	for (const name of ['id', 'name', 'align', 'style', 'width', 'height']) delete attribs[name];
+	// A name to link to: `id`, or `name` as links had it.
+	const id = given.id || (tag === 'a' ? given.name : '');
+	if (id) attribs.id = `md-${id}`;
+	const side = alignment(tag, given);
+	if (side) {
+		const kind = tag === 'img' ? 'float' : 'align';
+		if (kind === 'align' || side !== 'center') attribs.class = `${kind}-${side}`;
+	}
+	if (tag === 'img' || tag === 'td' || tag === 'th') {
+		for (const name of ['width', 'height'] as const) {
+			const size = length(given[name]);
+			if (size !== null) attribs[name] = size;
+		}
+	}
+	if (tag === 'a') {
+		const target = given.href === undefined ? null : linkTarget(given.href, place);
+		delete attribs.href;
+		delete attribs.rel;
+		if (target !== null) attribs.href = target;
+		if (target !== null && OUTSIDE.test(target)) attribs.rel = 'nofollow noopener noreferrer';
+	}
+	if (tag === 'img') {
+		const source = imageSource(given.src ?? '', place);
+		const alt = given.alt ?? '';
+		if (source && 'src' in source)
+			return { tagName, attribs: { ...attribs, alt, src: source.src } };
+		// An image from elsewhere would be loaded by every reader's browser: a link to it is
+		// loaded only by those who follow it.
+		if (source && !inLink) {
+			return {
+				tagName: 'a',
+				attribs: { href: source.outside, rel: 'nofollow noopener noreferrer' },
+				text: alt || (source.outside.split('/').at(-1) ?? 'image')
+			};
+		}
+		return { tagName: 'span', attribs: {}, text: alt || (source ? 'image' : '') };
+	}
+	if (tag === 'source') {
+		// The image for a dark or a light page, of the repository only.
+		const first = (given.srcset ?? '').trim().split(/[\s,]/)[0];
+		const source = imageSource(first, place);
+		if (!source || !('src' in source) || !SCHEMES.test(given.media ?? '')) {
+			return { tagName, attribs: {} };
+		}
+		return { tagName, attribs: { srcset: source.src, media: given.media } };
+	}
+	return { tagName, attribs };
 }
+
+const SCHEMES = /^\(\s*prefers-color-scheme\s*:\s*(dark|light)\s*\)$/;
+const HEADINGS = ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'];
+const KEPT = new Set([
+	...HEADINGS,
+	...LAYOUT,
+	...`a blockquote br code del em hr img li ol p pre s span strong table tbody td th thead tr
+	ul`.split(/\s+/)
+]);
 
 const SANITIZE: sanitizeHtml.IOptions = {
-	allowedTags: [
-		'h1',
-		'h2',
-		'h3',
-		'h4',
-		'h5',
-		'h6',
-		'p',
-		'a',
-		'img',
-		'ul',
-		'ol',
-		'li',
-		'blockquote',
-		'pre',
-		'code',
-		'span',
-		'em',
-		'strong',
-		's',
-		'del',
-		'hr',
-		'br',
-		'table',
-		'thead',
-		'tbody',
-		'tr',
-		'th',
-		'td'
-	],
+	allowedTags: [...KEPT],
 	allowedAttributes: {
-		a: ['href', 'title', 'rel'],
-		img: ['src', 'alt', 'title'],
-		h1: ['id'],
-		h2: ['id'],
-		h3: ['id'],
-		h4: ['id'],
-		h5: ['id'],
-		h6: ['id'],
-		th: ['class'],
-		td: ['class'],
-		ol: ['start'],
-		code: ['class'],
-		span: ['class']
+		'*': ['id', 'title'],
+		a: ['href', 'rel'],
+		img: ['src', 'alt', 'width', 'height'],
+		source: ['srcset', 'media'],
+		th: ['colspan', 'rowspan', 'width', 'height'],
+		td: ['colspan', 'rowspan', 'width', 'height'],
+		ol: ['start', 'reversed'],
+		li: ['value'],
+		details: ['open']
 	},
 	allowedClasses: {
-		th: ['align-left', 'align-right', 'align-center'],
-		td: ['align-left', 'align-right', 'align-center'],
+		'*': ['align-left', 'align-right', 'align-center'],
+		img: ['float-left', 'float-right'],
 		code: [/^language-[\w-]+$/],
 		span: [/^tk-[a-z-]+$/, /^fs-[ibu]$/]
 	},
@@ -275,6 +305,26 @@ const SANITIZE: sanitizeHtml.IOptions = {
 	allowProtocolRelative: false,
 	disallowedTagsMode: 'escape'
 };
+
+/** The HTML of a README, with only what the forge lets one hold. */
+function sanitize(html: string, place: Place): string {
+	let links = 0;
+	return sanitizeHtml(html, {
+		...SANITIZE,
+		onOpenTag: (name) => {
+			if (name === 'a') links++;
+		},
+		onCloseTag: (name) => {
+			if (name === 'a') links--;
+		},
+		transformTags: Object.fromEntries(
+			[...KEPT, ...Object.keys(PLAIN)].map((tag) => [
+				tag,
+				(name: string, attribs: Attributes) => rewrite(name, attribs, place, links > 0)
+			])
+		)
+	});
+}
 
 const renderer = makeRenderer();
 
@@ -291,7 +341,7 @@ export const COLOURED_CHARS = 128 * 1024;
 
 /** The safe HTML of a README. */
 export async function renderMarkdown(source: string, place: Place): Promise<string> {
-	const env: Env = { place, coloured: new Map(), marks: new Map() };
+	const env: Env = { coloured: new Map(), marks: new Map() };
 	const drawings = new Map<string, string>();
 	const tokens = renderer.parse(source, env);
 	let left = COLOURED_CHARS;
@@ -311,7 +361,7 @@ export async function renderMarkdown(source: string, place: Place): Promise<stri
 		const lines = await highlightText(token.content, language);
 		env.coloured.set(token, lines.join('\n') + '\n');
 	}
-	let html = sanitizeHtml(renderer.renderer.render(tokens, renderer.options, env), SANITIZE);
+	let html = sanitize(renderer.renderer.render(tokens, renderer.options, env), place);
 	for (const [mark, drawing] of drawings) html = html.replace(mark, () => drawing);
 	return html;
 }

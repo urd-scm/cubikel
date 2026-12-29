@@ -10,9 +10,10 @@ test('hostile Markdown renders inert: no script, handler, frame or script link',
 	await page.goto(START);
 	const readme = page.locator('section.readme');
 	await expect(readme.getByRole('heading', { name: 'Hostile content' })).toBeVisible();
-	// Raw HTML is shown as text, not markup.
+	// A script is shown as text. An image is one of the repository, without its handler.
 	await expect(readme).toContainText('<script>alert("readme")</script>');
-	await expect(readme).toContainText(`<img src=x onerror="alert('readme image')">`);
+	await expect(readme).toContainText('<iframe src="https://evil.example"></iframe>');
+	expect(await readme.locator('[onerror], [onclick], iframe, script').count()).toBe(0);
 	// A link to a script is no link: its text stays as written.
 	await expect(readme.getByRole('link', { name: /script link/ })).toHaveCount(0);
 	await expect(readme).toContainText("[a script link](javascript:alert('markdown link'))");
