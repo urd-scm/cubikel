@@ -851,11 +851,37 @@ const STATES = {
 const sign = (state) =>
 	svg(120, 120, room({ x: 12, y: 12, w: 96, h: 96, open: 'down', sign: 1.6, ...STATES[state] }));
 
+// The colours of a repository's picture. Urd keeps its own, the kit's; any other name chooses
+// one of these sets: streets, what is done and the agents, walls, rooms.
+const TOWNS = {
+	corridor: ['#8ec9f0', '#a3303f', '#2b0d14', '#fdf3ea'],
+	garden: ['#8fdcb8', '#d3452a', '#0f2a22', '#fdf6e6'],
+	wisteria: ['#c3aef2', '#1f7a5c', '#1d1238', '#fbf5ea'],
+	apricot: ['#ffb27a', '#2b5fa8', '#1a1b33', '#fdf5ec'],
+	butter: ['#ffd166', '#b23a77', '#331226', '#fff8ea'],
+	moss: ['#b5cf8e', '#9a4316', '#22260f', '#fbf6e4'],
+	coral: ['#ff8f7d', '#14606b', '#0d2529', '#fdf4ea'],
+	lagoon: ['#7fd6dc', '#c92f66', '#0c2a33', '#fdf5ee'],
+	dune: ['#e3c39a', '#3c6e3a', '#2a1c10', '#fdf8ec'],
+	dusk: ['#9fb4f5', '#c2571a', '#151a3a', '#fdf5e8'],
+	citrus: ['#cfe06a', '#5a3fb5', '#1c1738', '#fbf8ea'],
+	clay: ['#e79a83', '#4a3f9e', '#23142e', '#fdf3ea']
+};
+function townColours(name) {
+	let h = 2166136261;
+	for (const c of `lane ${name}`) h = Math.imul(h ^ c.codePointAt(0), 16777619);
+	h ^= h >>> 15;
+	h = Math.imul(h, 2246822507);
+	h ^= h >>> 13;
+	const sets = Object.keys(TOWNS);
+	return name === 'urd' ? null : sets[(h >>> 0) % sets.length];
+}
+
 const PICTURE = { width: 640, height: 160 };
 function picture(name) {
 	const u = 40,
 		{ width, height } = PICTURE;
-	return (
+	const drawn =
 		`<svg viewBox="0 0 ${width} ${height}" preserveAspectRatio="xMinYMid slice" aria-hidden="true" focusable="false"><path fill="${C.main}" d="M0 0h${width}v${height}H0z"/>` +
 		building({
 			u,
@@ -863,8 +889,12 @@ function picture(name) {
 			joined: true,
 			made: town({ seed: name, cols: (width / u) * 2, rows: (height / u) * 2 })
 		}) +
-		'</svg>'
-	);
+		'</svg>';
+	const set = townColours(name);
+	if (!set) return drawn;
+	const [main, done, ink, paper] = TOWNS[set];
+	const own = { main, done, agent: done, ink, person: ink, paper };
+	return drawn.replace(/var\(--(\w+)\)/g, (token, key) => own[key] ?? token);
 }
 
 // At rest nothing in the name moves or is hidden: only the walls.
@@ -910,4 +940,4 @@ function wordmark() {
 	);
 }
 
-export { sign, picture, wordmark, PICTURE };
+export { sign, picture, wordmark, PICTURE, TOWNS, townColours };
