@@ -124,3 +124,45 @@ test('a flowchart is drawn, without a script, beside its source', async ({ page 
 	expect(await page.locator('[style]').count()).toBe(0);
 	await expectInert(page, seen);
 });
+
+test.describe('a code block of a rendered file', () => {
+	const GUIDE = '/fixture/blob/main/guide/introduction.md';
+	const CODE = 'echo one &&\n  echo two';
+
+	test('is copied by a button that shows under the pointer', async ({ page, context }) => {
+		await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+		const seen = watch(page);
+		await page.goto(GUIDE);
+		const block = page.locator('.copyable', { hasText: 'echo one' });
+		const button = block.locator('button');
+		await expect(button).toHaveCSS('opacity', '0');
+		await block.hover();
+		await expect(button).toHaveCSS('opacity', '1');
+		await button.click();
+		await expect(button).toHaveAccessibleName('Copied');
+		expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(CODE);
+		await expect(button).toHaveAccessibleName('Copy');
+		await expectInert(page, seen);
+	});
+
+	test('is selected and copied on a page without a clipboard', async ({ page }) => {
+		await page.addInitScript(() =>
+			Object.defineProperty(navigator, 'clipboard', { value: undefined })
+		);
+		await page.goto(GUIDE);
+		const block = page.locator('.copyable', { hasText: 'echo one' });
+		await block.hover();
+		await block.getByRole('button', { name: 'Copy' }).click();
+		await expect(block.getByRole('button', { name: 'Copied' })).toBeVisible();
+		expect((await page.evaluate(() => getSelection()!.toString())).trim()).toBe(CODE);
+	});
+
+	test('is there without scripts, with no button', async ({ browser, baseURL }) => {
+		const context = await browser.newContext({ javaScriptEnabled: false, baseURL });
+		const page = await context.newPage();
+		await page.goto(GUIDE);
+		await expect(page.locator('.prose pre', { hasText: 'echo one' })).toBeVisible();
+		await expect(page.locator('.prose button')).toHaveCount(0);
+		await context.close();
+	});
+});

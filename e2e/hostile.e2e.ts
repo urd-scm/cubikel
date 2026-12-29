@@ -38,17 +38,33 @@ test('hostile Markdown renders inert: no script, handler, frame or script link',
 	await expectInert(page, seen);
 });
 
-test('every page sends a policy that forbids scripts, and the headers that go with it', async ({
+test('every page sends a policy that allows one script, and the headers that go with it', async ({
 	request
 }) => {
 	for (const path of ['/', '/fixture', START, '/fixture/blob/main/README.md', '/missing']) {
 		const response = await request.get(path);
 		const headers = response.headers();
-		expect(headers['content-security-policy'], path).toContain("script-src 'none'");
+		const scripts = /script-src ([^;]*)/.exec(headers['content-security-policy'])?.[1];
+		expect(scripts, path).toMatch(/^'sha256-[\w+/]{43}='$/);
 		expect(headers['content-security-policy'], path).toContain("default-src 'none'");
 		expect(headers['content-security-policy'], path).toContain("frame-ancestors 'none'");
 		expect(headers['x-content-type-options'], path).toBe('nosniff');
 	}
+});
+
+test('a script other than the one of the forge does not run', async ({ page }) => {
+	const seen = watch(page);
+	await page.route('**/fixture/blob/main/README.md', async (route) => {
+		const response = await route.fetch();
+		const body = (await response.text()).replace(
+			'</body>',
+			'<script>document.title = "ran"</script></body>'
+		);
+		await route.fulfill({ response, body });
+	});
+	await page.goto('/fixture/blob/main/README.md');
+	expect(await page.title()).not.toBe('ran');
+	expect(seen.violations.length).toBeGreaterThan(0);
 });
 
 test('raw bytes are served so that nothing in them runs, even opened on their own', async ({
