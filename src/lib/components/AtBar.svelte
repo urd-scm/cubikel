@@ -19,16 +19,16 @@
 </script>
 
 <div class="at">
-	<span class="rev mono" title="The revision of this page">
+	<span class={['tag', { main: at.rev === 'main' }]} title="The revision of this page">
 		{isFullId(at.rev) ? shortId(at.rev) : at.rev}
 	</span>
-	<a class="summary" href={href({ repo, view: 'changeset', rev: c.id })}>
+	<a class="summary plain" href={href({ repo, view: 'changeset', rev: c.id })}>
 		{c.summary || '(no message)'}
 	</a>
 	<span class="meta">
 		<span>{c.author.name}</span>
 		<Time person={c.author} {now} />
-		<a class="mono" href={href({ repo, view: 'changeset', rev: c.id })}>{shortId(c.id)}</a>
+		<a class="mono plain" href={href({ repo, view: 'changeset', rev: c.id })}>{shortId(c.id)}</a>
 		{#if permalink && !isFullId(at.rev)}
 			<a href={permalink} title="This page at {c.id}, which never moves">Permalink</a>
 		{/if}
@@ -42,40 +42,24 @@
 		align-items: baseline;
 		gap: var(--space-2) var(--space-3);
 		padding: var(--space-3) var(--space-4);
-		background: var(--surface);
-		border: 1px solid var(--line);
-		border-radius: var(--radius);
+		background: var(--tint);
 		margin-bottom: var(--space-4);
 	}
-	.rev {
-		color: var(--text);
-		background: var(--sunk);
-		border: 1px solid var(--line);
-		border-left: 3px solid var(--strand-amber);
-		border-radius: 4px;
-		padding: 0 var(--space-2);
+	.at > .tag:not(.main) {
+		background: var(--page);
 	}
 	.summary {
-		color: var(--text);
-		font-weight: 650;
+		font-weight: 600;
 		flex: 1 1 16rem;
 		min-width: 0;
 		overflow-wrap: anywhere;
 	}
-	.summary:hover {
-		color: var(--link);
-	}
 	.meta {
 		display: flex;
 		flex-wrap: wrap;
-		gap: var(--space-3);
-		font-size: var(--step--1);
-		color: var(--muted);
-	}
-	.meta a {
-		color: var(--muted);
-	}
-	.meta a:hover {
-		color: var(--link);
+		align-items: center;
+		gap: var(--space-1) var(--space-3);
+		font-size: var(--small);
+		color: var(--soft);
 	}
 </style>

@@ -3,6 +3,7 @@
 	import PathTrail from '#lib/components/PathTrail.svelte';
 	import Rail from '#lib/components/Rail.svelte';
 	import RepoHeader from '#lib/components/RepoHeader.svelte';
+	import Button from '#lib/ui/Button.svelte';
 	import { isFullId, shortId } from '#lib/format.ts';
 	import { href } from '#lib/paths.ts';
 	import type { LogPage } from '#lib/server/pages.ts';
@@ -32,7 +33,9 @@
 
 <div class="intro">
 	<h2>
-		History from <span class="mono">{shownRev}</span>{#if page.path !== ''}, of{/if}
+		History from <span class={['tag', { main: page.at.rev === 'main' }]}>
+			{shownRev}
+		</span>{#if page.path !== ''}, of{/if}
 	</h2>
 	{#if page.path !== ''}
 		<PathTrail repo={page.repo} rev={page.at.rev} path={page.path} view="log" />
@@ -40,7 +43,9 @@
 </div>
 
 {#if !page.first}
-	<p class="paging"><a href={href(location)}>Back to the latest changes</a></p>
+	<p class="paging">
+		<Button look="line" href={href(location)}>Back to the latest changes</Button>
+	</p>
 {/if}
 
 {#if page.changesets.length > 0}
@@ -55,9 +60,11 @@
 {/if}
 
 {#if page.next !== null}
-	<p class="paging"><a href="{href(location)}?page={page.next}" rel="next">Older changes</a></p>
+	<p class="paging">
+		<Button look="line" href="{href(location)}?page={page.next}" rel="next">Older changes</Button>
+	</p>
 {:else if page.changesets.length > 0}
-	<p class="end muted">The start of this history.</p>
+	<p class="soft">The start of this history.</p>
 {/if}
 
 <style>
@@ -65,28 +72,20 @@
 		display: flex;
 		flex-wrap: wrap;
 		align-items: baseline;
-		gap: var(--space-2);
-		margin-bottom: var(--space-3);
+		gap: var(--space-1) var(--space-2);
+		margin-bottom: var(--space-5);
 	}
 	h2 {
-		font-size: var(--step-1);
-		font-weight: 700;
+		font-size: 1.5rem;
 	}
-	.intro :global(.trail ol) {
+	.intro :global(.crumbs) {
 		margin: 0;
-		font-size: var(--step-0);
 	}
 	.paging {
-		font-size: var(--step--1);
-		font-weight: 650;
 		margin: var(--space-4) 0;
 	}
 	.scanned {
-		color: var(--muted);
+		color: var(--soft);
 		max-width: 44rem;
-	}
-	.end {
-		font-size: var(--step--1);
-		margin: var(--space-4) 0 0;
 	}
 </style>

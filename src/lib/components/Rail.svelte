@@ -1,7 +1,6 @@
 <!--
-	A list of changesets on the line of history: each a node on a strand. A merge, where
-	lines meet, is an amber node; the first changeset of a history, where it starts, an
-	orange one.
+	A list of changesets, the latest first, on a thin line: each a disc, the sign of a person.
+	A merge and the first changeset of a history say so in words.
 -->
 <script lang="ts">
 	import { href } from '#lib/paths.ts';
@@ -41,15 +40,19 @@
 		<li class={kind}>
 			<span class="node" aria-hidden="true"></span>
 			<div class="body">
-				<a class="summary" href={href({ repo, view: 'changeset', rev: c.id })}>
+				<a
+					class="summary plain"
+					href={href({ repo, view: 'changeset', rev: c.id })}
+					title={compact ? c.summary : undefined}
+				>
 					{c.summary || '(no message)'}
 				</a>
 				<p class="meta">
-					<span class="who">{c.author.name}</span>
+					<span class="author">{c.author.name}</span>
 					<Time person={c.author} {now} />
 					{#if !compact}
 						<span
-							class="files"
+							class="counts"
 							title={plural(c.files.added + c.files.modified + c.files.removed, 'file')}
 						>
 							{counts(c)}
@@ -60,7 +63,7 @@
 				</p>
 			</div>
 			<a
-				class="id mono"
+				class="id mono plain"
 				href={href({ repo, view: 'changeset', rev: c.id })}
 				title="Changeset {c.id}"
 			>
@@ -79,98 +82,63 @@
 	li {
 		position: relative;
 		display: grid;
-		grid-template-columns: 1.5rem 1fr auto;
+		grid-template-columns: 1.1rem minmax(0, 1fr) auto;
 		gap: 0 var(--space-3);
 		align-items: start;
-		padding: var(--space-3) 0;
+		padding-bottom: 1.3rem;
 	}
+	/* In a narrow column the id goes under the message, and a long message is cut. */
 	.compact li {
-		padding: var(--space-2) 0;
+		grid-template-columns: 1.1rem minmax(0, 1fr);
+		padding-bottom: 1rem;
 	}
-	/* The strand: from each node down to the next. */
-	li::before {
-		content: '';
-		position: absolute;
-		left: calc(0.75rem - 1px);
-		top: 0;
-		bottom: 0;
-		width: 2px;
-		background: var(--strand-teal);
+	.compact .summary {
+		display: -webkit-box;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 3;
+		line-clamp: 3;
+		overflow: hidden;
 	}
-	li:first-child::before {
-		top: calc(var(--space-3) + 0.55rem);
-	}
-	.rail:not(.continues) li:last-child::before {
-		bottom: calc(100% - var(--space-3) - 0.55rem);
-	}
-	.compact li:first-child::before {
-		top: calc(var(--space-2) + 0.55rem);
-	}
-	.compact:not(.continues) li:last-child::before {
-		bottom: calc(100% - var(--space-2) - 0.55rem);
+	.compact .id {
+		grid-column: 2;
+		padding-top: 0;
 	}
 	.node {
-		position: relative;
-		grid-column: 1;
-		justify-self: center;
-		margin-top: 0.3rem;
-		width: 0.7rem;
-		height: 0.7rem;
-		border-radius: 50%;
-		background: var(--strand-teal);
-		box-shadow: 0 0 0 3px var(--ground);
-	}
-	.merge .node {
-		background: var(--ground);
-		border: 3px solid var(--strand-amber);
 		width: 0.85rem;
 		height: 0.85rem;
-		margin-top: 0.22rem;
+		margin: 0.35rem 0 0 0.125rem;
+		border-radius: 50%;
+		background: var(--text);
 	}
-	.root .node {
-		background: var(--strand-orange);
-	}
-	.body {
-		min-width: 0;
+	/* The line stops before each sign. */
+	li:not(:last-child)::before,
+	.continues li::before {
+		content: '';
+		position: absolute;
+		left: calc(0.55rem - 1px);
+		top: 1.5rem;
+		bottom: -0.05rem;
+		width: 2px;
+		background: var(--edge);
 	}
 	.summary {
-		color: var(--text);
-		font-weight: 650;
+		font-weight: 600;
 		overflow-wrap: anywhere;
 	}
-	.summary:hover {
-		color: var(--link);
-	}
 	.meta {
-		margin: 0.1rem 0 0;
 		display: flex;
 		flex-wrap: wrap;
+		align-items: center;
 		gap: 0 var(--space-3);
-		font-size: var(--step--1);
-		color: var(--muted);
+		font-size: var(--small);
+		color: var(--soft);
 	}
-	.who {
+	.meta .tag {
+		font-size: inherit;
 		color: var(--text);
-	}
-	.tag {
-		color: var(--text);
-		border: 1px solid var(--line-strong);
-		border-radius: 999px;
-		padding: 0 var(--space-2);
-		line-height: 1.4;
-	}
-	.merge .tag {
-		border-color: var(--strand-amber);
-	}
-	.root .tag {
-		border-color: var(--strand-orange);
 	}
 	.id {
-		color: var(--muted);
-		font-size: var(--step--1);
+		color: var(--soft);
 		padding-top: 0.15rem;
-	}
-	.id:hover {
-		color: var(--link);
 	}
 </style>

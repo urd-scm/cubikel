@@ -1,7 +1,9 @@
 <script lang="ts">
 	import { shortId } from '#lib/format.ts';
 	import { href, splitPath } from '#lib/paths.ts';
+	import Picture from '#lib/components/Picture.svelte';
 	import Time from '#lib/components/Time.svelte';
+	import Sign from '#lib/ui/Sign.svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -20,26 +22,27 @@
 	{#each data.repositories as repo (repo.name)}
 		{const names = $derived(splitPath(repo.name))}
 		<li>
+			<Picture repo={repo.name} />
 			<div class="what">
 				<h2>
-					<a href={href({ repo: repo.name, view: 'home' })}>
+					<a class="plain" href={href({ repo: repo.name, view: 'home' })}>
 						{#each names as name, i (i)}{#if i > 0}<span class="sep">/</span>{/if}{name}{/each}
 					</a>
 				</h2>
-				{#if repo.description}<p class="description">{repo.description}</p>{/if}
+				{#if repo.description}<p class="soft">{repo.description}</p>{/if}
 			</div>
 			<div class="latest">
 				{#if repo.problem}
-					<p class="problem">{repo.problem}</p>
+					<p class="problem"><Sign state="failed" size="small" />{repo.problem}</p>
 				{:else if repo.changeset}
 					<a
-						class="summary"
+						class="summary plain"
 						href={href({ repo: repo.name, view: 'changeset', rev: repo.changeset.id })}
 					>
 						{repo.changeset.summary || '(no message)'}
 					</a>
 					<p class="meta">
-						<span class="rev mono">{repo.rev}</span>
+						<span class={['tag', { main: repo.rev === 'main' }]}>{repo.rev}</span>
 						<span>{repo.changeset.author.name}</span>
 						<Time person={repo.changeset.author} {now} />
 						<span class="mono">{shortId(repo.changeset.id)}</span>
@@ -54,74 +57,78 @@
 
 <style>
 	h1 {
-		font-size: var(--step-3);
-		font-weight: 750;
-		margin-bottom: var(--space-5);
+		margin: var(--space-4) 0 var(--space-5);
 	}
 	.repos {
 		list-style: none;
 		margin: 0;
 		padding: 0;
-		border-top: 1px solid var(--line);
+		border-top: 2px solid var(--line);
 	}
 	li {
 		display: grid;
-		grid-template-columns: minmax(12rem, 1fr) minmax(0, 1.4fr);
-		gap: var(--space-3) var(--space-6);
-		padding: var(--space-5) 0;
-		border-bottom: 1px solid var(--line);
+		grid-template-columns: 14rem minmax(0, 1fr) minmax(0, 1.2fr);
+		gap: var(--space-3) var(--space-5);
+		align-items: center;
+		padding: var(--space-4) 0;
+		border-bottom: 2px solid var(--line);
+	}
+	li > :global(.picture) {
+		height: 7rem;
 	}
 	h2 {
-		font-size: var(--step-2);
-		font-weight: 750;
-		letter-spacing: -0.01em;
-	}
-	h2 a {
-		color: var(--text);
+		overflow-wrap: anywhere;
 	}
 	h2 a:hover {
-		color: var(--link);
+		color: var(--text);
 	}
 	.sep {
-		color: var(--muted);
-		font-weight: 400;
+		color: var(--soft);
 		padding: 0 0.12em;
 	}
-	.description {
-		margin: var(--space-1) 0 0;
-		color: var(--muted);
+	.what p {
+		margin-top: var(--space-1);
 	}
+	.what,
 	.latest {
-		border-left: 2px solid var(--strand-teal);
-		padding-left: var(--space-4);
 		min-width: 0;
 	}
 	.summary {
-		color: var(--text);
-		font-weight: 650;
+		font-weight: 600;
 		overflow-wrap: anywhere;
-	}
-	.summary:hover {
-		color: var(--link);
 	}
 	.meta {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0 var(--space-3);
-		margin: var(--space-1) 0 0;
-		font-size: var(--step--1);
-		color: var(--muted);
-	}
-	.rev {
-		color: var(--text);
+		align-items: center;
+		gap: var(--space-1) var(--space-3);
+		margin-top: var(--space-1);
+		font-size: var(--small);
+		color: var(--soft);
 	}
 	.problem {
-		margin: 0;
-		color: var(--removed-mark);
+		display: flex;
+		align-items: center;
+		gap: var(--space-3);
+		color: var(--bad);
 	}
-	@media (max-width: 44rem) {
+	@media (max-width: 60rem) {
 		li {
-			grid-template-columns: 1fr;
+			grid-template-columns: 11rem minmax(0, 1fr);
+		}
+		li > :global(.picture) {
+			grid-row: span 2;
+			height: 100%;
+			min-height: 7rem;
+		}
+	}
+	@media (max-width: 40rem) {
+		li {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		li > :global(.picture) {
+			height: 5rem;
+			min-height: 0;
 		}
 	}
 </style>

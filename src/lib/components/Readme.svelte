@@ -8,7 +8,9 @@
 
 <section class="readme" aria-labelledby="readme-title">
 	<header>
-		<h2 id="readme-title"><a href={link}>{baseName(readme.path)}</a></h2>
+		<h2 id="readme-title" class="written">
+			<a class="plain" href={link}>{baseName(readme.path)}</a>
+		</h2>
 	</header>
 	{#if readme.markdown}
 		<!-- Rendered without raw HTML and sanitised on the server (see markdown.ts). -->
@@ -16,28 +18,21 @@
 		<div class="prose">{@html readme.html}</div>
 	{:else}
 		<!-- eslint-disable-next-line svelte/no-at-html-tags -->
-		<pre class="plain">{@html readme.html}</pre>
+		<pre class="text">{@html readme.html}</pre>
 	{/if}
 </section>
 
 <style>
 	.readme {
-		background: var(--surface);
-		border: 1px solid var(--line);
-		border-radius: var(--radius);
+		border: 2px solid var(--edge);
 		margin-top: var(--space-5);
 	}
 	header {
 		padding: var(--space-2) var(--space-4);
-		border-bottom: 1px solid var(--line);
+		border-bottom: 2px solid var(--edge);
 	}
 	h2 {
-		font-size: var(--step--1);
-		font-family: var(--font-code);
-		font-weight: 600;
-	}
-	h2 a {
-		color: var(--text);
+		font-size: 1rem;
 	}
 	.prose {
 		padding: var(--space-4) var(--space-5) var(--space-5);
@@ -45,25 +40,27 @@
 		line-height: 1.65;
 		overflow-wrap: anywhere;
 	}
-	.plain {
+	.text {
 		margin: 0;
 		padding: var(--space-4);
 		white-space: pre-wrap;
-		font-size: 0.8125rem;
+		font-family: var(--mono);
+		font-size: 0.875rem;
 	}
 	.prose :global(h1),
 	.prose :global(h2),
 	.prose :global(h3) {
 		margin: 1.4em 0 0.5em;
+		font-family: var(--body);
 		line-height: 1.25;
 	}
 	.prose :global(h1) {
-		font-size: var(--step-2);
+		font-size: 1.8rem;
 	}
 	.prose :global(h2) {
-		font-size: var(--step-1);
+		font-size: 1.4rem;
 		padding-bottom: 0.25em;
-		border-bottom: 1px solid var(--line);
+		border-bottom: 2px solid var(--line);
 	}
 	.prose > :global(:first-child) {
 		margin-top: 0;
@@ -77,16 +74,14 @@
 		margin: 0 0 1em;
 	}
 	.prose :global(code) {
-		background: var(--sunk);
-		border-radius: 4px;
-		padding: 0.1em 0.3em;
+		overflow-wrap: anywhere;
 	}
 	.prose :global(pre) {
-		background: var(--sunk);
-		border-radius: var(--radius);
+		background: var(--tint);
 		padding: var(--space-3) var(--space-4);
 		overflow-x: auto;
-		font-size: 0.8125rem;
+		font-family: var(--mono);
+		font-size: 0.875rem;
 	}
 	.prose :global(pre code) {
 		background: none;
@@ -98,16 +93,16 @@
 		height: auto;
 	}
 	.prose :global(blockquote) {
-		border-left: 3px solid var(--line-strong);
+		border-left: 4px solid var(--line);
 		padding-left: var(--space-4);
-		color: var(--muted);
+		color: var(--soft);
 	}
 	.prose :global(table) {
 		border-collapse: collapse;
 	}
 	.prose :global(th),
 	.prose :global(td) {
-		border: 1px solid var(--line);
+		border: 2px solid var(--line);
 		padding: var(--space-1) var(--space-3);
 	}
 	.prose :global(.align-right) {

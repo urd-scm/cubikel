@@ -2,6 +2,8 @@
 <script lang="ts">
 	import RepoHeader from '#lib/components/RepoHeader.svelte';
 	import Time from '#lib/components/Time.svelte';
+	import Button from '#lib/ui/Button.svelte';
+	import Empty from '#lib/ui/Empty.svelte';
 	import { shortId } from '#lib/format.ts';
 	import { href } from '#lib/paths.ts';
 	import type { NamesPage } from '#lib/server/pages.ts';
@@ -18,16 +20,16 @@
 
 <RepoHeader repo={page.repo} {description} tab={page.kind} />
 
-<h2 class="visually-hidden">{title}</h2>
+<h2 class="hidden">{title}</h2>
 {#if page.after !== null}
 	<p class="paging">
 		{title} after <span class="mono">{page.after}</span>. <a href={self}>Back to the first ones</a>.
 	</p>
 {/if}
 {#if page.rows.length === 0}
-	<p class="muted">{tags ? 'No tag yet.' : 'No ref yet.'}</p>
+	<Empty title={tags ? 'No tag yet.' : 'No ref yet.'} />
 {:else}
-	<table class="names">
+	<table class="table names">
 		<thead>
 			<tr>
 				<th scope="col">Name</th>
@@ -40,7 +42,10 @@
 			{#each page.rows as row (row.name)}
 				<tr>
 					<td class="name">
-						<a class="mono" href={href({ repo: page.repo, view: 'tree', rev: row.rev, path: '' })}>
+						<a
+							class={['tag', 'plain', { main: !tags && row.name === 'main' }]}
+							href={href({ repo: page.repo, view: 'tree', rev: row.rev, path: '' })}
+						>
 							{row.name}
 						</a>
 						<a
@@ -52,19 +57,19 @@
 					</td>
 					<td class="summary">
 						{#if row.changeset}
-							<a href={href({ repo: page.repo, view: 'changeset', rev: row.id })}>
+							<a class="plain" href={href({ repo: page.repo, view: 'changeset', rev: row.id })}>
 								{row.changeset.summary || '(no message)'}
 							</a>
-							<span class="muted">{row.changeset.author.name}</span>
+							<span class="soft">{row.changeset.author.name}</span>
 						{:else}
-							<span class="muted">Not known to the repository.</span>
+							<span class="soft">Not known to the repository.</span>
 						{/if}
 					</td>
-					<td class="when muted">
+					<td class="when soft">
 						{#if row.changeset}<Time person={row.changeset.author} {now} />{/if}
 					</td>
 					<td class="id">
-						<a class="mono" href={href({ repo: page.repo, view: 'changeset', rev: row.id })}>
+						<a class="mono plain" href={href({ repo: page.repo, view: 'changeset', rev: row.id })}>
 							{shortId(row.id)}
 						</a>
 					</td>
@@ -75,64 +80,43 @@
 {/if}
 {#if page.next !== null}
 	<p class="paging">
-		<a href="{self}?after={encodeURIComponent(page.next)}" rel="next">More {title.toLowerCase()}</a>
+		<Button look="line" href="{self}?after={encodeURIComponent(page.next)}" rel="next">
+			More {title.toLowerCase()}
+		</Button>
 	</p>
 {/if}
 
 <style>
-	.names {
-		width: 100%;
-		border-collapse: collapse;
-		background: var(--surface);
-		border: 1px solid var(--line);
-	}
-	th {
-		text-align: left;
-		font-size: var(--step--1);
-		color: var(--muted);
-		font-weight: 600;
-		padding: var(--space-2) var(--space-3);
-		border-bottom: 1px solid var(--line);
-	}
-	td {
-		padding: var(--space-2) var(--space-3);
-		border-top: 1px solid var(--line);
+	.names td {
 		vertical-align: baseline;
 	}
-	.name {
-		white-space: nowrap;
+	.name .tag {
+		color: inherit;
 	}
-	.name a.mono {
-		font-weight: 600;
-		border-left: 3px solid var(--strand-amber);
-		padding-left: var(--space-2);
+	.name .tag.main {
+		color: var(--plum);
+	}
+	.name .tag:hover {
+		text-decoration: underline;
 	}
 	.history {
-		font-size: var(--step--1);
+		font-size: var(--small);
 		margin-left: var(--space-2);
-		color: var(--muted);
 	}
-	.summary a {
-		color: var(--text);
+	.names .summary {
+		white-space: normal;
+		overflow-wrap: anywhere;
 	}
-	.summary a:hover {
-		color: var(--link);
-	}
-	.summary .muted {
-		font-size: var(--step--1);
+	.summary .soft {
+		font-size: var(--small);
 		margin-left: var(--space-2);
 	}
 	.when,
 	.id {
-		white-space: nowrap;
-		font-size: var(--step--1);
-	}
-	.id a {
-		color: var(--muted);
+		font-size: var(--small);
 	}
 	.paging {
-		font-size: var(--step--1);
-		font-weight: 650;
+		margin: var(--space-4) 0;
 	}
 	@media (max-width: 44rem) {
 		.when,
@@ -140,8 +124,9 @@
 		td.id {
 			display: none;
 		}
-		.name {
+		.names .name {
 			white-space: normal;
+			overflow-wrap: anywhere;
 		}
 	}
 </style>

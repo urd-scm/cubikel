@@ -40,12 +40,10 @@
 		--row: 1.5rem;
 		--digits: 4ch;
 		overflow-x: auto;
-		background: var(--surface);
-		border: 1px solid var(--line);
+		border: 2px solid var(--edge);
 		border-top: 0;
-		border-radius: 0 0 var(--radius) var(--radius);
-		font-family: var(--font-code);
-		font-size: 0.8125rem;
+		font-family: var(--mono);
+		font-size: 0.875rem;
 		line-height: var(--row);
 		font-variant-ligatures: none;
 		tab-size: 4;
@@ -82,22 +80,24 @@
 		width: var(--digits);
 		padding: 0 var(--space-3) 0 var(--space-4);
 		text-align: right;
-		color: var(--muted);
+		color: var(--soft);
 		user-select: none;
-		border-right: 1px solid var(--line);
+		border-right: 2px solid var(--line);
 		text-decoration: none;
 	}
 	.n:hover {
-		color: var(--link);
+		background: var(--tint);
+		color: var(--text);
 	}
 	.l {
 		white-space: pre;
 		padding: 0 var(--space-4);
 	}
 	.row:target {
-		background: var(--target-bg);
+		background: var(--add);
 	}
 	.row:target .n {
-		box-shadow: inset -3px 0 0 var(--strand-amber);
+		color: var(--text);
+		box-shadow: inset 6px 0 0 var(--work);
 	}
 </style>

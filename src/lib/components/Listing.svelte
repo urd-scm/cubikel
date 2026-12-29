@@ -3,7 +3,7 @@
 	import { formatBytes, plural } from '#lib/format.ts';
 	import { href, joinPath, parent } from '#lib/paths.ts';
 	import type { EntryView } from '#lib/types.ts';
-	import Icon from './Icon.svelte';
+	import Icon from '#lib/ui/Icon.svelte';
 
 	let {
 		repo,
@@ -23,17 +23,17 @@
 	}
 </script>
 
-<table class="listing">
-	<caption class="visually-hidden">The entries of {path === '' ? 'the root' : path}</caption>
-	<thead class="visually-hidden">
+<table class="table listing">
+	<caption class="hidden">The entries of {path === '' ? 'the root' : path}</caption>
+	<thead class="hidden">
 		<tr><th scope="col">Name</th><th scope="col">Contents</th><th scope="col">Size</th></tr>
 	</thead>
 	<tbody>
 		{#if up !== null}
 			<tr>
 				<td class="name" colspan="3">
-					<a href={href({ repo, view: 'tree', rev, path: up })}>
-						<Icon kind="dir" /><span>..</span><span class="visually-hidden">(parent folder)</span>
+					<a class="plain" href={href({ repo, view: 'tree', rev, path: up })}>
+						<Icon name="up" /><span>..</span><span class="hidden">(parent folder)</span>
 					</a>
 				</td>
 			</tr>
@@ -42,11 +42,14 @@
 			{const target = $derived(joinPath(path, entry.name))}
 			<tr>
 				<td class="name">
-					<a href={href({ repo, view: entry.kind === 'dir' ? 'tree' : 'blob', rev, path: target })}>
-						<Icon kind={entry.kind} /><span>{entry.name}</span>
+					<a
+						class="plain"
+						href={href({ repo, view: entry.kind === 'dir' ? 'tree' : 'blob', rev, path: target })}
+					>
+						<Icon name={entry.kind === 'dir' ? 'folder' : entry.kind} /><span>{entry.name}</span>
 					</a>
 					{#if entry.restricted !== null}
-						<span class="muted">restricted region {entry.restricted}</span>
+						<span class="tag">restricted region {entry.restricted}</span>
 					{/if}
 				</td>
 				<td class="contents">{contents(entry)}</td>
@@ -60,43 +63,38 @@
 
 <style>
 	.listing {
-		width: 100%;
-		border-collapse: collapse;
-		background: var(--surface);
-		border: 1px solid var(--line);
-		border-radius: var(--radius);
+		/* Not collapsed, so that the lines between rows stop at the walls. */
+		border-collapse: separate;
+		border-spacing: 0;
+		border: 2px solid var(--edge);
 	}
-	td {
-		padding: 0.42rem var(--space-3);
-		border-top: 1px solid var(--line);
+	.listing td {
+		padding: 0.5rem var(--space-4);
 		vertical-align: middle;
+		white-space: normal;
 	}
-	tr:first-child td {
-		border-top: 0;
+	.listing tr:last-child td {
+		border-bottom: 0;
 	}
 	.name a {
 		display: inline-flex;
 		align-items: center;
-		gap: var(--space-2);
-		color: var(--text);
+		gap: var(--space-3);
+		font-weight: 500;
 		overflow-wrap: anywhere;
 	}
-	.name a:hover span {
-		color: var(--link);
-		text-decoration: underline;
-	}
-	.contents,
-	.size {
-		color: var(--muted);
-		font-size: var(--step--1);
+	.listing .contents,
+	.listing .size {
+		color: var(--soft);
+		font-size: var(--small);
 		white-space: nowrap;
 	}
-	.size {
+	.listing .size {
 		text-align: right;
 		width: 1%;
 	}
 	@media (max-width: 40rem) {
-		.contents {
+		.listing .contents {
 			display: none;
 		}
 	}

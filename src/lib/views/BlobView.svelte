@@ -4,6 +4,8 @@
 	import CodeView from '#lib/components/CodeView.svelte';
 	import PathTrail from '#lib/components/PathTrail.svelte';
 	import RepoHeader from '#lib/components/RepoHeader.svelte';
+	import Button from '#lib/ui/Button.svelte';
+	import Sign from '#lib/ui/Sign.svelte';
 	import { formatBytes, plural } from '#lib/format.ts';
 	import { baseName, href, parent } from '#lib/paths.ts';
 	import type { BlobPage } from '#lib/server/pages.ts';
@@ -53,14 +55,16 @@
 			{/if}
 		</p>
 		<p class="links">
-			{#if display.kind !== 'restricted'}<a href={rawLink}>Raw</a>{/if}
-			<a href={href({ ...location, view: 'log' })}>History</a>
+			{#if display.kind !== 'restricted'}
+				<Button look="line" size="small" href={rawLink}>Raw</Button>
+			{/if}
+			<Button look="line" size="small" href={href({ ...location, view: 'log' })}>History</Button>
 		</p>
 	</header>
 
 	{#if display.kind === 'code'}
 		<CodeView lines={display.lines} />
-		{#if !display.finalNewline}<p class="note">No newline at the end of the file.</p>{/if}
+		{#if !display.finalNewline}<p class="end">No newline at the end of the file.</p>{/if}
 	{:else}
 		<div class="shown">
 			{#if display.kind === 'image'}
@@ -77,16 +81,19 @@
 					<a href={rawLink}>Its raw bytes</a>.
 				</p>
 			{:else if display.kind === 'restricted'}
-				<p>
-					This file is in the restricted region <span class="mono">{display.region}</span>: the
-					forge does not read its contents. Its contents' id is
-					<span class="mono">{file.content}</span>.
-					{#if display.folder !== null}<a
-							href={href({ ...location, view: 'tree', path: display.folder })}
-						>
-							The folder of the region
-						</a>.{/if}
-				</p>
+				<div class="closed">
+					<Sign state="private" />
+					<p>
+						This file is in the restricted region <span class="mono">{display.region}</span>: the
+						forge does not read its contents. Its contents' id is
+						<span class="mono">{file.content}</span>.
+						{#if display.folder !== null}<a
+								href={href({ ...location, view: 'tree', path: display.folder })}
+							>
+								The folder of the region
+							</a>.{/if}
+					</p>
+				</div>
 			{:else if display.kind === 'link'}
 				<p>
 					A symbolic link to <span class="mono">{display.target}</span>.
@@ -104,50 +111,46 @@
 </div>
 
 <style>
-	.file header {
+	header {
 		display: flex;
 		flex-wrap: wrap;
 		justify-content: space-between;
+		align-items: center;
 		gap: var(--space-2) var(--space-4);
-		padding: var(--space-2) var(--space-4);
-		background: var(--sunk);
-		border: 1px solid var(--line);
-		border-radius: var(--radius) var(--radius) 0 0;
-		font-size: var(--step--1);
+		padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+		border: 2px solid var(--edge);
 	}
 	.facts,
 	.links {
 		display: flex;
 		flex-wrap: wrap;
-		gap: var(--space-3);
-		margin: 0;
+		gap: var(--space-1) var(--space-3);
 	}
 	.facts {
-		color: var(--muted);
-	}
-	.links a {
-		font-weight: 650;
+		color: var(--soft);
+		font-size: var(--small);
 	}
 	.shown {
-		background: var(--surface);
-		border: 1px solid var(--line);
+		border: 2px solid var(--edge);
 		border-top: 0;
-		border-radius: 0 0 var(--radius) var(--radius);
 		padding: var(--space-5);
+		overflow-wrap: anywhere;
 	}
-	.shown p {
-		margin: 0;
+	.closed {
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr);
+		gap: var(--space-4);
+		align-items: center;
 	}
 	img {
 		display: block;
 		max-width: 100%;
 		height: auto;
-		image-rendering: auto;
-		background: repeating-conic-gradient(var(--sunk) 0 25%, var(--surface) 0 50%) 0 0 / 16px 16px;
+		background: repeating-conic-gradient(var(--tint) 0 25%, var(--page) 0 50%) 0 0 / 16px 16px;
 	}
-	.note {
-		font-size: var(--step--1);
-		color: var(--muted);
-		margin: var(--space-2) 0 0;
+	.end {
+		font-size: var(--small);
+		color: var(--soft);
+		margin-top: var(--space-2);
 	}
 </style>
