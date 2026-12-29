@@ -61,6 +61,16 @@ body {
 	text-decoration-thickness: 2px;
 }
 
+/* A name that is a link keeps its own background, pink for main alone. */
+.tag.plain:hover {
+	background: var(--tint);
+	color: inherit;
+}
+.tag.main.plain:hover {
+	background: var(--main);
+	color: var(--plum);
+}
+
 /* Highlighted code: a class for each kind of token (see the server's highlighter). */
 .tk-keyword {
 	color: var(--tk-keyword);
