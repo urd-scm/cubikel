@@ -77,6 +77,9 @@ A JSON file, `forge.config.json` in the working folder, or the file `FORGE_CONFI
   the forge reads with, sent as `Authorization: Bearer`. The forge's server makes every call;
   the token never reaches a browser. Leave both out for a server that asks for none.
 - `repositories`: the repositories to show, in order. A name may hold `/` (`team/app`).
+- `outsideImages`: whether the forge fetches the images of READMEs that are on other sites, so
+  that readers' browsers don't; `true` if left out. The forge asks only for images a page shows,
+  at public addresses. With `false`, these images are links.
 
 A key the forge does not know is an error.
 

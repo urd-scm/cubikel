@@ -60,6 +60,8 @@ import {
 import { colourDiff } from './diff-colours';
 import { highlightCached, escapeHtml, plainLines, MAX_HIGHLIGHT_LINES } from './highlight';
 import { languagesOf } from './languages';
+import { config } from './config';
+import { imagePath } from './images';
 import { renderMarkdown } from './markdown';
 import { namesPage } from './names';
 import { callerOf, clients, deniedRegion, failure, regionsOf, type Clients } from './urd';
@@ -327,6 +329,9 @@ async function readNames(c: Clients): Promise<Names> {
 	};
 }
 
+/** What gives the forge's address of an image elsewhere, if it fetches them. */
+const outsideImage = () => (config().outsideImages ? imagePath : undefined);
+
 /** The README of a listing, if it has one, rendered. */
 async function readme(
 	c: Clients,
@@ -358,7 +363,11 @@ async function readme(
 	if (content === undefined || isBinary(content)) return null;
 	const { text } = decodeText(content);
 	if (/\.(md|markdown)$/i.test(entry.name)) {
-		return { path, html: await renderMarkdown(text, { repo, rev, dir }), markdown: true };
+		return {
+			path,
+			html: await renderMarkdown(text, { repo, rev, dir, outsideImage: outsideImage() }),
+			markdown: true
+		};
 	}
 	return { path, html: escapeHtml(text), markdown: false };
 }
@@ -575,7 +584,11 @@ async function shownFile(
 	const { lines, finalNewline } = splitLines(text);
 	const rendered = languageOf(path) === 'markdown' && entry.size <= BigInt(README_BYTES);
 	if (rendered && place) {
-		const html = await renderMarkdown(text, { ...place, dir: parent(path) ?? '' });
+		const html = await renderMarkdown(text, {
+			...place,
+			dir: parent(path) ?? '',
+			outsideImage: outsideImage()
+		});
 		return { ...base, display: { kind: 'markdown', html, lines: lines.length, utf8 } };
 	}
 	const language = lines.length <= MAX_HIGHLIGHT_LINES ? languageOf(path) : null;

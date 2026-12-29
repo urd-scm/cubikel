@@ -200,6 +200,24 @@ describe('the HTML in a README', () => {
 		}
 	});
 
+	it('shows an outside image at the address the forge gives it', async () => {
+		const outsideImage = (url: string) =>
+			url.startsWith('https://x.example/') ? `/~image/${url.length}` : null;
+		const show = (text: string) =>
+			renderMarkdown(text, { repo: 'urd', rev: 'main', dir: '', outsideImage });
+		const src = 'https://x.example/b.svg?a=1&b=2';
+		expect(await show(`[![CI](${src})](https://a.example/)`)).toMatch(
+			new RegExp(`<a href="https://a.example/"[^>]*><img [^>]*src="/~image/${src.length}"`)
+		);
+		expect(await show('<img src="//x.example/b.svg" height="20">')).toContain('src="/~image/23"');
+		expect(
+			await show(
+				'<picture><source media="(prefers-color-scheme: dark)" srcset="https://x.example/d.png 2x"><img src="l.png"></picture>'
+			)
+		).toContain('srcset="/~image/23"');
+		expect(await show('![Other](https://y.example/c.png)')).toContain('>Other</a>');
+	});
+
 	it('chooses between the images of a picture for the colours of the page', async () => {
 		const html = await render(
 			'<picture><source media="(prefers-color-scheme: dark)" srcset="dark.png 2x"><source media="(min-width: 1px)" srcset="wide.png"><source media="(prefers-color-scheme: dark)" srcset="https://x.example/d.png"><img src="light.png" alt="Logo"></picture>'

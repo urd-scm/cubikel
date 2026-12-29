@@ -16,6 +16,9 @@
  * The token is sent to the server as `Authorization: Bearer`, from the forge's server
  * only: it never reaches a browser. `tokenFile` may name a file that holds it instead.
  *
+ * `"outsideImages": false` keeps the forge from fetching the images of READMEs that are on
+ * other sites: they are links then.
+ *
  * A key the forge does not know is an error, not a warning: a mistyped key must not leave
  * the forge running without what it says.
  */
@@ -39,6 +42,8 @@ export interface Config {
 	token: string | null;
 	/** The repositories, in the order they are listed. */
 	repositories: Repository[];
+	/** Whether the forge fetches the images of READMEs that are on other sites. */
+	outsideImages: boolean;
 }
 
 /** Why a configuration is not valid. */
@@ -74,7 +79,10 @@ export function parseConfig(
 		fail(`the configuration is not JSON: ${(error as Error).message}`);
 	}
 	if (!isObject(value)) fail('the configuration must be an object');
-	onlyKeys(value, ['server', 'token', 'tokenFile', 'repositories'], '');
+	onlyKeys(value, ['server', 'token', 'tokenFile', 'repositories', 'outsideImages'], '');
+
+	const outsideImages = value.outsideImages ?? true;
+	if (typeof outsideImages !== 'boolean') fail('`outsideImages` must be true or false');
 
 	const server = value.server;
 	if (typeof server !== 'string') fail('`server` must be the URL of the Urd server');
@@ -127,7 +135,7 @@ export function parseConfig(
 		return { name, description };
 	});
 
-	return { server: server.replace(/\/+$/, ''), token, repositories };
+	return { server: server.replace(/\/+$/, ''), token, repositories, outsideImages };
 }
 
 /** A component of a name that is `.`, `..`, or ends with a dot, which Urd refuses. */
