@@ -9,7 +9,6 @@
 <style>
 	.prose {
 		padding: var(--space-4) var(--space-5) var(--space-5);
-		max-width: 52rem;
 		line-height: 1.65;
 		overflow-wrap: anywhere;
 	}
@@ -27,6 +26,10 @@
 		font-size: 1.4rem;
 		padding-bottom: 0.25em;
 		border-bottom: 2px solid var(--line);
+	}
+	/* Text keeps to a width that is easy to read; a diagram takes the room there is. */
+	.prose > :global(*) {
+		max-width: 49rem;
 	}
 	.prose > :global(:first-child) {
 		margin-top: 0;
@@ -76,5 +79,164 @@
 	}
 	.prose :global(.align-center) {
 		text-align: center;
+	}
+	.prose :global(.diagram) {
+		max-width: none;
+		margin: 0 0 1.5em;
+	}
+	.prose :global(.canvas) {
+		overflow-x: auto;
+	}
+	.prose :global(.canvas svg) {
+		display: block;
+		max-width: 100%;
+		height: auto;
+	}
+	.prose :global(.canvas .least-whole) {
+		max-width: none;
+	}
+	/* A wide diagram shrinks this far, then scrolls. */
+	.prose :global(.least-4) {
+		min-width: 20rem;
+	}
+	.prose :global(.least-5) {
+		min-width: 25rem;
+	}
+	.prose :global(.least-6) {
+		min-width: 30rem;
+	}
+	.prose :global(.least-7) {
+		min-width: 35rem;
+	}
+	.prose :global(.least-8) {
+		min-width: 40rem;
+	}
+	.prose :global(.least-9) {
+		min-width: 45rem;
+	}
+	.prose :global(.least-10) {
+		min-width: 50rem;
+	}
+	.prose :global(.least-11) {
+		min-width: 55rem;
+	}
+	.prose :global(.least-12) {
+		min-width: 60rem;
+	}
+	.prose :global(.least-13) {
+		min-width: 65rem;
+	}
+	.prose :global(.least-14) {
+		min-width: 70rem;
+	}
+	.prose :global(.least-15) {
+		min-width: 75rem;
+	}
+	.prose :global(.least-16) {
+		min-width: 80rem;
+	}
+	.prose :global(.least-17) {
+		min-width: 85rem;
+	}
+	.prose :global(.least-18) {
+		min-width: 90rem;
+	}
+	.prose :global(.least-19) {
+		min-width: 95rem;
+	}
+	.prose :global(.least-20) {
+		min-width: 100rem;
+	}
+	.prose :global(.least-21) {
+		min-width: 105rem;
+	}
+	.prose :global(.least-22) {
+		min-width: 110rem;
+	}
+	.prose :global(.least-23) {
+		min-width: 115rem;
+	}
+	.prose :global(.least-24) {
+		min-width: 120rem;
+	}
+	.prose :global(.least-25) {
+		min-width: 125rem;
+	}
+	.prose :global(.least-26) {
+		min-width: 130rem;
+	}
+	.prose :global(.least-27) {
+		min-width: 135rem;
+	}
+	.prose :global(.least-28) {
+		min-width: 140rem;
+	}
+	.prose :global(.least-29) {
+		min-width: 145rem;
+	}
+	.prose :global(.least-30) {
+		min-width: 150rem;
+	}
+	.prose :global(.diagram details) {
+		margin-top: var(--space-2);
+		font-size: var(--small);
+	}
+	.prose :global(.diagram summary) {
+		color: var(--soft);
+		cursor: pointer;
+		width: fit-content;
+	}
+	.prose :global(.diagram details pre) {
+		margin-top: var(--space-2);
+	}
+	/* The parts of a flowchart. What is in a node is dark on a light room, by day and at night. */
+	.prose :global(.fc-node) {
+		fill: var(--paper);
+		stroke: var(--plum);
+		stroke-width: 2.5;
+		stroke-linejoin: miter;
+	}
+	.prose :global(.fc-inner) {
+		fill: none;
+		stroke: var(--plum);
+		stroke-width: 2;
+	}
+	.prose :global(.fc-group) {
+		fill: var(--page);
+		stroke: var(--edge);
+		stroke-width: 2;
+	}
+	.prose :global(.fc-line) {
+		fill: none;
+		stroke: var(--edge);
+		stroke-width: 2;
+	}
+	.prose :global(.fc-dotted) {
+		stroke-dasharray: 5 5;
+	}
+	.prose :global(.fc-thick) {
+		stroke-width: 4;
+	}
+	.prose :global(.fc-tip) {
+		fill: var(--edge);
+	}
+	.prose :global(.fc-label) {
+		fill: var(--page);
+	}
+	.prose :global(.fc-text) {
+		font-family: var(--body);
+		font-size: 15px;
+		text-anchor: middle;
+		fill: var(--text);
+	}
+	.prose :global(.fc-in) {
+		fill: var(--plum);
+	}
+	.prose :global(.fc-title),
+	.prose :global(.fc-b) {
+		font-weight: 600;
+	}
+	.prose :global(.fc-i) {
+		font-style: italic;
 	}
 </style>

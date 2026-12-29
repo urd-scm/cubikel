@@ -15,14 +15,18 @@
  * - Table alignment is a class, not an inline style, which the page's policy forbids.
  * - A block of code is coloured by the forge's highlighter, which writes only spans with
  *   classes from a fixed list.
+ * - A flowchart (a `mermaid` block) is drawn by the server. The drawing is put in after the
+ *   sanitiser, in the place of a mark the README's author cannot know.
  * - Last, the HTML goes through sanitize-html with a list of the tags and attributes
  *   Markdown makes: whatever the steps above miss, it drops.
  */
 
+import { randomUUID } from 'node:crypto';
 import MarkdownIt, { type MarkdownIt as Renderer, type Token } from 'markdown-it';
 import sanitizeHtml from 'sanitize-html';
 import { languageNamed, languageOf } from '../language';
 import { href } from '../paths';
+import { drawFlowchart } from './flowchart';
 import { escapeHtml, highlightText } from './highlight';
 
 /** Where a README is: its repository, the revision it is read at, and its directory. */
@@ -38,6 +42,8 @@ type Env = {
 	place: Place;
 	/** The blocks of code already coloured, as HTML. */
 	coloured: Map<Token, string>;
+	/** The marks that stand for the blocks drawn. */
+	marks: Map<Token, string>;
 };
 
 const SCHEME = /^[a-z][a-z0-9+.-]*:/i;
@@ -132,6 +138,8 @@ function makeRenderer(): Renderer {
 
 	md.renderer.rules.fence = (tokens, idx, _options, env) => {
 		const token = tokens[idx];
+		const mark = (env as Env).marks.get(token);
+		if (mark !== undefined) return `<pre>${mark}</pre>\n`;
 		const html = (env as Env).coloured.get(token) ?? escapeHtml(token.content);
 		const name = /^[\w-]+/.exec(token.info.trim())?.[0];
 		return `<pre><code${name ? ` class="language-${name}"` : ''}>${html}</code></pre>\n`;
@@ -270,21 +278,40 @@ const SANITIZE: sanitizeHtml.IOptions = {
 
 const renderer = makeRenderer();
 
+/** The most flowcharts drawn in one README; the ones past it show as text. */
+export const MAX_DRAWINGS = 12;
+
+/** A drawing, and the text it is made from. */
+function figure(svg: string, source: string): string {
+	return `<figure class="diagram"><div class="canvas" tabindex="0" role="group" aria-label="Diagram">${svg}</div><details><summary>Source of the diagram</summary><pre><code>${escapeHtml(source)}</code></pre></details></figure>`;
+}
+
 /** The most characters of code coloured in one README; the blocks past it stay plain. */
 export const COLOURED_CHARS = 128 * 1024;
 
 /** The safe HTML of a README. */
 export async function renderMarkdown(source: string, place: Place): Promise<string> {
-	const env: Env = { place, coloured: new Map() };
+	const env: Env = { place, coloured: new Map(), marks: new Map() };
+	const drawings = new Map<string, string>();
 	const tokens = renderer.parse(source, env);
 	let left = COLOURED_CHARS;
 	for (const token of tokens) {
 		if (token.type !== 'fence') continue;
+		if (/^mermaid\b/i.test(token.info.trim()) && drawings.size < MAX_DRAWINGS) {
+			const svg = await drawFlowchart(token.content);
+			if (svg === null) continue;
+			const mark = randomUUID();
+			env.marks.set(token, mark);
+			drawings.set(`<pre>${mark}</pre>`, figure(svg, token.content));
+			continue;
+		}
 		const language = languageNamed(token.info);
 		if (language === null || token.content.length > left) continue;
 		left -= token.content.length;
 		const lines = await highlightText(token.content, language);
 		env.coloured.set(token, lines.join('\n') + '\n');
 	}
-	return sanitizeHtml(renderer.renderer.render(tokens, renderer.options, env), SANITIZE);
+	let html = sanitizeHtml(renderer.renderer.render(tokens, renderer.options, env), SANITIZE);
+	for (const [mark, drawing] of drawings) html = html.replace(mark, () => drawing);
+	return html;
 }

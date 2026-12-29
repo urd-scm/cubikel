@@ -228,7 +228,13 @@ commit('Start the fixture\n\nIts README holds hostile Markdown on purpose.');
 git('tag', 'v0.1');
 
 // 2. A guide in a directory.
-write('guide/intro.md', '# Introduction\n\nBack to the [README](../README.md).\n');
+write(
+	'guide/intro.md',
+	'# Introduction\n\nBack to the [README](../README.md).\n\n' +
+		'```mermaid\nflowchart LR\n' +
+		'write[Write] -->|"<script>alert(1)</script>checked"| land([Land])\n' +
+		'subgraph server[A server]\n  land --> main[(main)]\nend\n```\n'
+);
 write('guide/deep/er/still/file.txt', 'A file four directories down.\n');
 commit('Add a guide');
 

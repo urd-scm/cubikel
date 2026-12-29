@@ -109,3 +109,18 @@ test('a file at an older revision shows what it held then', async ({ page }) => 
 	await page.goto('/fixture/blob/tag%23v0.1/src/main.rs');
 	await expect(page.locator('.code')).toContainText('hello from the fixture');
 });
+
+test('a flowchart is drawn, without a script, beside its source', async ({ page }) => {
+	const seen = watch(page);
+	await page.goto('/fixture/blob/main/guide/introduction.md');
+	const drawing = page.getByRole('img', {
+		name: 'Flowchart: Write to Land (alert(1)checked); Land to main.'
+	});
+	await expect(drawing).toBeVisible();
+	await expect(drawing.locator('.fc-node')).toHaveCount(3);
+	await expect(page.locator('.diagram pre')).toBeHidden();
+	await page.getByText('Source of the diagram').click();
+	await expect(page.locator('.diagram pre')).toContainText('flowchart LR');
+	expect(await page.locator('[style]').count()).toBe(0);
+	await expectInert(page, seen);
+});
