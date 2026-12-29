@@ -28,9 +28,10 @@ Pages keep stable URLs: `/<repo>/tree/<rev>/<path>`, `/<repo>/blob/<rev>/<path>`
 `/<repo>/raw/<rev>/<path>`, `/<repo>/log/<rev>/<path>`, `/<repo>/changeset/<id>`,
 `/<repo>/refs`, `/<repo>/tags`.
 
-Every page is rendered on the server and works without a script; none is sent. What a
-repository holds is shown as text: Markdown is rendered without its HTML, and each page's
-policy forbids scripts, inline styles and anything from another origin. Raw files are served
+Every page is rendered on the server and works without a script. The only one sent adds a
+button that copies a code block of a Markdown file, and each page's policy allows that exact
+script and no other, no inline style and nothing from another origin. The HTML of a Markdown
+file is reduced to a list of harmless tags. Raw files are served
 as plain text, images or downloads, sandboxed.
 
 ## Running it

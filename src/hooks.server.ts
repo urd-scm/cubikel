@@ -3,10 +3,12 @@
  * bytes of files, and the headers that keep untrusted content inert.
  */
 
+import { createHash } from 'node:crypto';
 import { isHttpError } from '@sveltejs/kit';
 import type { Handle } from '@sveltejs/kit/hooks';
 import { dev } from '$app/env';
 import { isBinary } from '#lib/content.ts';
+import copy from '#lib/copy.js?raw';
 import { imageType } from '#lib/language.ts';
 import { parseLocation } from '#lib/paths.ts';
 import { config } from '#lib/server/config.ts';
@@ -15,13 +17,14 @@ import { imageAt, imageOf, isImagePath, KEPT_S } from '#lib/server/images.ts';
 import { raw } from '#lib/server/pages.ts';
 
 /**
- * The policy of every page. The forge sends no script at all: pages are rendered on the
- * server and work without one. Styles, fonts and images come from the forge only (it fetches
+ * The policy of every page. Pages are rendered on the server and work without a script. The
+ * only one that runs is the forge's own copy.js, allowed by the hash of its text: a script a
+ * repository would manage to put in a page has another hash. Styles, fonts and images come from the forge only (it fetches
  * an image of a README from elsewhere itself), and no page may be framed.
  */
 export const PAGE_POLICY = [
 	"default-src 'none'",
-	"script-src 'none'",
+	`script-src 'sha256-${createHash('sha256').update(copy).digest('base64')}'`,
 	"style-src 'self'",
 	"img-src 'self' data:",
 	"font-src 'self'",

@@ -34,9 +34,20 @@ export function watch(page: Page): Watch {
 	return seen;
 }
 
-/** Checks the page holds nothing that runs: no script, handler, frame or script link. */
+const COPY = readFileSync('src/lib/copy.js', 'utf8');
+
+/**
+ * Checks the page holds nothing that runs, other than the forge's own script: no other script,
+ * handler, frame or script link.
+ */
 export async function expectInert(page: Page, seen: Watch) {
-	expect(await page.locator('script').count()).toBe(0);
+	const scripts = await page
+		.locator('script')
+		.evaluateAll((all) =>
+			all.map((script) => ({ text: script.textContent, attributes: script.attributes.length }))
+		);
+	expect(scripts.filter((s) => s.text !== COPY || s.attributes > 0)).toEqual([]);
+	expect(scripts.length).toBeLessThanOrEqual(1);
 	expect(await page.locator('iframe, object, embed').count()).toBe(0);
 	const handlers = await page.evaluate(() =>
 		[...document.querySelectorAll('*')].flatMap((element) =>

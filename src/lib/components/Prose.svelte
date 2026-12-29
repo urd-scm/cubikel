@@ -1,7 +1,14 @@
 <!-- Markdown rendered by the server, without raw HTML and sanitised (see markdown.ts). -->
 <script lang="ts">
+	import copy from '#lib/copy.js?raw';
+
 	let { html }: { html: string } = $props();
 </script>
+
+<svelte:head>
+	<!-- eslint-disable-next-line svelte/no-at-html-tags -->
+	{@html `<script>${copy}<${'/'}script>`}
+</svelte:head>
 
 <!-- eslint-disable-next-line svelte/no-at-html-tags -->
 <div class="prose">{@html html}</div>
@@ -49,6 +56,26 @@
 		overflow-x: auto;
 		font-family: var(--mono);
 		font-size: 0.875rem;
+	}
+	/* The button that copies a block, put there by copy.js. It shows when it can be of use. */
+	.prose :global(.copyable) {
+		position: relative;
+	}
+	.prose :global(.copy) {
+		position: absolute;
+		top: 6px;
+		right: 6px;
+		opacity: 0;
+	}
+	.prose :global(.copyable:hover .copy),
+	.prose :global(.copy:focus-visible),
+	.prose :global(.copied) {
+		opacity: 1;
+	}
+	@media (hover: none) {
+		.prose :global(.copy) {
+			opacity: 1;
+		}
 	}
 	.prose :global(pre code) {
 		background: none;

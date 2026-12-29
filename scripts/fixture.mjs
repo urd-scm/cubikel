@@ -233,7 +233,8 @@ write(
 	'# Introduction\n\nBack to the [README](../README.md).\n\n' +
 		'```mermaid\nflowchart LR\n' +
 		'write[Write] -->|"<script>alert(1)</script>checked"| land([Land])\n' +
-		'subgraph server[A server]\n  land --> main[(main)]\nend\n```\n'
+		'subgraph server[A server]\n  land --> main[(main)]\nend\n```\n\n' +
+		'```sh\necho one &&\n  echo two\n```\n'
 );
 write('guide/deep/er/still/file.txt', 'A file four directories down.\n');
 commit('Add a guide');
