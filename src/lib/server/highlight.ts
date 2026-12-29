@@ -13,6 +13,7 @@
  * bounded cache under that id.
  */
 
+import { createHash } from 'node:crypto';
 import {
 	createHighlighterCore,
 	createCssVariablesTheme,
@@ -20,7 +21,7 @@ import {
 	type LanguageRegistration
 } from 'shiki/core';
 import { createJavaScriptRegexEngine } from 'shiki/engine/javascript';
-import type { Language } from '../language';
+import { languageNamed, type Language } from '../language';
 
 const theme = createCssVariablesTheme({ name: 'urd', variablePrefix: '--tk-', fontStyle: true });
 
@@ -86,6 +87,7 @@ const GRAMMARS: Record<Language, () => Promise<Grammar>> = {
 	rust: () => import('shiki/langs/rust.mjs'),
 	scss: () => import('shiki/langs/scss.mjs'),
 	shellscript: () => import('shiki/langs/shellscript.mjs'),
+	shellsession: () => import('shiki/langs/shellsession.mjs'),
 	sql: () => import('shiki/langs/sql.mjs'),
 	svelte: () => import('shiki/langs/svelte.mjs'),
 	swift: () => import('shiki/langs/swift.mjs'),
@@ -152,6 +154,14 @@ export async function highlight(text: string, language: Language | null): Promis
 		await loadLanguage(core, language);
 	} catch {
 		return plainLines(text);
+	}
+	if (language === 'markdown') {
+		// The grammar of Markdown colours a block of code once the block's language is loaded.
+		const named = [...text.matchAll(/^[ \t>]*(?:```+|~~~+)([^\n`]+)/gm)].map((m) =>
+			languageNamed(m[1])
+		);
+		const blocks = new Set(named.filter((l): l is Language => l !== null && l !== 'markdown'));
+		await Promise.all([...blocks].map((l) => loadLanguage(core, l).catch(() => {})));
 	}
 	const source = (text.endsWith('\n') ? text.slice(0, -1) : text).replace(/\r\n/g, '\n');
 	if (!warmed.has(language)) {
@@ -229,4 +239,10 @@ export async function highlightCached(
 		cachedChars -= size(value);
 	}
 	return lines;
+}
+
+/** The highlighted lines of a text without an id of its own: kept under the hash of it. */
+export function highlightText(text: string, language: Language): Promise<string[]> {
+	const key = createHash('sha256').update(text).digest('hex');
+	return highlightCached(`text:${key}`, text, language);
 }

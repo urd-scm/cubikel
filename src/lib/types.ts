@@ -108,11 +108,16 @@ export interface SideView {
 	kind: EntryKind;
 }
 
+/** A line of a diff, and its text as coloured HTML; null for one shown without colours. */
+export interface DiffLineView extends NumberedLine {
+	html: string | null;
+}
+
 /** A hunk of a diff, its lines numbered. */
 export interface HunkView {
 	/** The header, as a unified diff writes it: `@@ -1,3 +1,4 @@`. */
 	header: string;
-	lines: NumberedLine[];
+	lines: DiffLineView[];
 }
 
 /** A file of a diff. */

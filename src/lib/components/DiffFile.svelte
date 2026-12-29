@@ -97,8 +97,10 @@
 					<tbody>
 						<tr class="h"><td colspan="4">{hunk.header}</td></tr>
 						{#each hunk.lines as line, i (i)}
+							<!-- The HTML of a line comes from the server's highlighter, which escapes the code. -->
+							<!-- eslint-disable svelte/no-at-html-tags -->
 							<!-- prettier-ignore -->
-							<tr class={line.kind === 'added' ? 'a' : line.kind === 'removed' ? 'r' : 'u'}><td class="n">{line.before ?? ''}</td><td class="n">{line.after ?? ''}</td><td class="s">{line.kind === 'added' ? '+' : line.kind === 'removed' ? '−' : ''}</td><td class="t">{line.text}{#if line.notUtf8}<i> (not UTF-8)</i>{/if}{#if line.noNewline}<i> (no newline at the end)</i>{/if}</td></tr>
+							<tr class={line.kind === 'added' ? 'a' : line.kind === 'removed' ? 'r' : 'u'}><td class="n">{line.before ?? ''}</td><td class="n">{line.after ?? ''}</td><td class="s">{line.kind === 'added' ? '+' : line.kind === 'removed' ? '−' : ''}</td><td class="t">{#if line.html !== null}{@html line.html}{:else}{line.text}{/if}{#if line.notUtf8}<i> (not UTF-8)</i>{/if}{#if line.noNewline}<i> (no newline at the end)</i>{/if}</td></tr>
 						{/each}
 					</tbody>
 				{/each}

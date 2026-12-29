@@ -13,13 +13,17 @@
  *   nothing from other sites (its Content-Security-Policy says so too).
  * - Headings get ids prefixed with `md-`, so a README can't name an element of the page.
  * - Table alignment is a class, not an inline style, which the page's policy forbids.
+ * - A block of code is coloured by the forge's highlighter, which writes only spans with
+ *   classes from a fixed list.
  * - Last, the HTML goes through sanitize-html with a list of the tags and attributes
  *   Markdown makes: whatever the steps above miss, it drops.
  */
 
 import MarkdownIt, { type MarkdownIt as Renderer, type Token } from 'markdown-it';
 import sanitizeHtml from 'sanitize-html';
+import { languageNamed } from '../language';
 import { href } from '../paths';
+import { escapeHtml, highlightText } from './highlight';
 
 /** Where a README is: its repository, the revision it is read at, and its directory. */
 export interface Place {
@@ -28,6 +32,13 @@ export interface Place {
 	/** The directory that holds the README; empty for the root. */
 	dir: string;
 }
+
+/** What the renderer is handed beside the text. */
+type Env = {
+	place: Place;
+	/** The blocks of code already coloured, as HTML. */
+	coloured: Map<Token, string>;
+};
 
 const SCHEME = /^[a-z][a-z0-9+.-]*:/i;
 const OUTSIDE = /^(https?:|mailto:)/i;
@@ -93,7 +104,7 @@ function makeRenderer(): Renderer {
 	const md = MarkdownIt({ html: false, linkify: true, typographer: false });
 
 	md.core.ruler.push('forge', (state) => {
-		const place = (state.env as { place: Place }).place;
+		const place = (state.env as Env).place;
 		const used = new Map<string, number>();
 		const tokens = state.tokens;
 		for (let i = 0; i < tokens.length; i++) {
@@ -118,6 +129,13 @@ function makeRenderer(): Renderer {
 			}
 		}
 	});
+
+	md.renderer.rules.fence = (tokens, idx, _options, env) => {
+		const token = tokens[idx];
+		const html = (env as Env).coloured.get(token) ?? escapeHtml(token.content);
+		const name = /^[\w-]+/.exec(token.info.trim())?.[0];
+		return `<pre><code${name ? ` class="language-${name}"` : ''}>${html}</code></pre>\n`;
+	};
 
 	md.renderer.rules.image = (tokens, idx, options, env, self) => {
 		const token = tokens[idx];
@@ -205,6 +223,7 @@ const SANITIZE: sanitizeHtml.IOptions = {
 		'blockquote',
 		'pre',
 		'code',
+		'span',
 		'em',
 		'strong',
 		's',
@@ -230,12 +249,14 @@ const SANITIZE: sanitizeHtml.IOptions = {
 		th: ['class'],
 		td: ['class'],
 		ol: ['start'],
-		code: ['class']
+		code: ['class'],
+		span: ['class']
 	},
 	allowedClasses: {
 		th: ['align-left', 'align-right', 'align-center'],
 		td: ['align-left', 'align-right', 'align-center'],
-		code: [/^language-[\w-]+$/]
+		code: [/^language-[\w-]+$/],
+		span: [/^tk-[a-z-]+$/, /^fs-[ibu]$/]
 	},
 	allowedSchemes: ['http', 'https', 'mailto'],
 	allowedSchemesByTag: { img: ['data'] },
@@ -245,7 +266,21 @@ const SANITIZE: sanitizeHtml.IOptions = {
 
 const renderer = makeRenderer();
 
+/** The most characters of code coloured in one README; the blocks past it stay plain. */
+export const COLOURED_CHARS = 128 * 1024;
+
 /** The safe HTML of a README. */
-export function renderMarkdown(source: string, place: Place): string {
-	return sanitizeHtml(renderer.render(source, { place }), SANITIZE);
+export async function renderMarkdown(source: string, place: Place): Promise<string> {
+	const env: Env = { place, coloured: new Map() };
+	const tokens = renderer.parse(source, env);
+	let left = COLOURED_CHARS;
+	for (const token of tokens) {
+		if (token.type !== 'fence') continue;
+		const language = languageNamed(token.info);
+		if (language === null || token.content.length > left) continue;
+		left -= token.content.length;
+		const lines = await highlightText(token.content, language);
+		env.coloured.set(token, lines.join('\n') + '\n');
+	}
+	return sanitizeHtml(renderer.renderer.render(tokens, renderer.options, env), SANITIZE);
 }
