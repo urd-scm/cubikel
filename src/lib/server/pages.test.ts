@@ -361,4 +361,23 @@ describe('the menu of revisions', () => {
 		expect(page.names.refs).toHaveLength(MENU_NAMES);
 		expect(page.names.tags).toEqual([{ name: 'v1.0', rev: 'tag#v1.0' }]);
 	});
+
+	it('keeps the names a few seconds, then reads them again', async () => {
+		const { tree } = await import('./pages');
+		const open = () => tree({ repo: 'fixture', view: 'tree', rev: 'main', path: '' }, null);
+		const reads = () => calls.filter((call) => call.method === 'urd.repo.v1.Repo/Tags').length;
+		const now = vi.spyOn(Date, 'now');
+		try {
+			const start = 4_000_000_000_000;
+			now.mockReturnValue(start);
+			await open();
+			await open();
+			expect(reads()).toBe(1);
+			now.mockReturnValue(start + 10_001);
+			await open();
+			expect(reads()).toBe(2);
+		} finally {
+			now.mockRestore();
+		}
+	});
 });

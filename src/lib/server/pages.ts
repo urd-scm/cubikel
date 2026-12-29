@@ -276,13 +276,21 @@ async function taggedNames(c: Clients, names: string[]): Promise<Set<string>> {
 	return new Set(asked.filter((_, i) => answers[i].tag !== undefined));
 }
 
+/** How long the names of the menu are kept: a new ref is in the menu that much later at most. */
+const NAMES_KEPT_MS = 10_000;
+const keptNames = new WeakMap<Clients, { until: number; names: Promise<Names> }>();
+
 /**
- * The names for the menu of revisions, asked for while the page's revision is resolved, so
- * that they add no trip to the server. A page that fails before it reads them leaves them.
+ * The names for the menu of revisions, kept for a few seconds, and asked for while the page's
+ * revision is resolved. A page that fails before it reads them leaves them.
  */
 function menuNames(c: Clients): Promise<Names> {
+	const kept = keptNames.get(c);
+	if (kept && Date.now() < kept.until) return kept.names;
 	const names = readNames(c);
-	names.catch(() => {});
+	keptNames.set(c, { until: Date.now() + NAMES_KEPT_MS, names });
+	// A failed read is not kept.
+	names.catch(() => keptNames.delete(c));
 	return names;
 }
 
