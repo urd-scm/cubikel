@@ -6,7 +6,7 @@
  * - `/<repo>/blob/<rev>/<path>`: a file at a revision; `/<repo>/raw/<rev>/<path>`, its bytes.
  * - `/<repo>/log/<rev>[/<path>]`: history from a revision, optionally of a path.
  * - `/<repo>/changeset/<rev>`: a changeset and its diff.
- * - `/<repo>/refs`, `/<repo>/tags`; `/<repo>/go`, where the revision picker sends.
+ * - `/<repo>/refs`, `/<repo>/tags`; `/<repo>/go`, where the menu of revisions sends.
  *
  * A repository's name may hold slashes (`team/app`), so it is found among the configured
  * names, the longest first. A revision is one segment, percent-encoded: a ref may hold a

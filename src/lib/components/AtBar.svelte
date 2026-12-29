@@ -6,22 +6,34 @@
 	import { isFullId, shortId } from '#lib/format.ts';
 	import { href } from '#lib/paths.ts';
 	import type { At } from '#lib/types.ts';
+	import type { Names } from '#lib/revisions.ts';
+	import Revisions from './Revisions.svelte';
 	import Time from './Time.svelte';
 
 	let {
 		repo,
 		at,
 		now,
+		names,
+		view,
+		path = '',
 		permalink = null
-	}: { repo: string; at: At; now: number; permalink?: string | null } = $props();
+	}: {
+		repo: string;
+		at: At;
+		now: number;
+		/** What the menu of revisions lists, and the view and path its choices keep. */
+		names: Names;
+		view: 'tree' | 'blob';
+		path?: string;
+		permalink?: string | null;
+	} = $props();
 
 	const c = $derived(at.changeset);
 </script>
 
 <div class="at">
-	<span class={['tag', { main: at.rev === 'main' }]} title="The revision of this page">
-		{isFullId(at.rev) ? shortId(at.rev) : at.rev}
-	</span>
+	<Revisions {repo} rev={at.rev} {view} {path} {names} />
 	<a class="summary plain" href={href({ repo, view: 'changeset', rev: c.id })}>
 		{c.summary || '(no message)'}
 	</a>
@@ -44,9 +56,6 @@
 		padding: var(--space-3) var(--space-4);
 		background: var(--tint);
 		margin-bottom: var(--space-4);
-	}
-	.at > .tag:not(.main) {
-		background: var(--page);
 	}
 	.summary {
 		font-weight: 600;

@@ -18,9 +18,13 @@ import {
 	ListDirResponseSchema,
 	ReadContentRequestSchema,
 	ReadContentResponseSchema,
+	ReferenceRequestSchema,
+	ReferenceResponseSchema,
+	RefsRequestSchema,
 	RefsResponseSchema,
 	TagChangesetsResponseSchema,
 	TagResponseSchema,
+	TagsResponseSchema,
 	type Entry
 } from '../gen/urd/repo/v1/repo_pb.js';
 import {
@@ -99,6 +103,9 @@ function check(region: string | undefined): { denied: string } | null {
 	return found && !found.readers.includes('forge') ? { denied: region } : null;
 }
 
+/** The refs of the server, in the order of their names: `main` is past the first of them. */
+const refNames = ['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7', 'main'];
+
 const answers: Record<string, (body: Buffer) => Answer> = {
 	'urd.view.v1.View/Resolve': () => ({
 		message: ResolveResponseSchema,
@@ -111,7 +118,22 @@ const answers: Record<string, (body: Buffer) => Answer> = {
 		}
 	}),
 	'urd.view.v1.View/History': () => ({ message: HistoryResponseSchema, value: {} }),
-	'urd.repo.v1.Repo/Refs': () => ({ message: RefsResponseSchema, value: {} }),
+	'urd.repo.v1.Repo/Refs': (body) => {
+		const { limit } = fromBinary(RefsRequestSchema, body);
+		const refs = refNames
+			.slice(0, Number(limit))
+			.map((name) => ({ name, ref: { head: bytesOf(ID) } }));
+		return { message: RefsResponseSchema, value: { refs, more: refs.length < refNames.length } };
+	},
+	'urd.repo.v1.Repo/Reference': (body) => {
+		const { name } = fromBinary(ReferenceRequestSchema, body);
+		const ref = refNames.includes(name) ? { head: bytesOf(ID) } : undefined;
+		return { message: ReferenceResponseSchema, value: { ref } };
+	},
+	'urd.repo.v1.Repo/Tags': () => ({
+		message: TagsResponseSchema,
+		value: { tags: [{ name: 'v1.0' }] }
+	}),
 	'urd.repo.v1.Repo/Tag': () => ({ message: TagResponseSchema, value: {} }),
 	'urd.repo.v1.Repo/TagChangesets': () => ({ message: TagChangesetsResponseSchema, value: {} }),
 	'urd.regions.v1.Regions/List': () => ({ message: ListResponseSchema, value: { regions } }),
@@ -328,5 +350,15 @@ describe('a listing', () => {
 		if (page.empty) throw new Error('the home has no history');
 		expect(page.entries.find((e) => e.name === 'vault')?.restricted).toBe('vault');
 		expect(page.entries.find((e) => e.name === 'shared')?.restricted).toBeNull();
+	});
+});
+
+describe('the menu of revisions', () => {
+	it('lists main first though other refs come before it, then the first tags', async () => {
+		const { tree, MENU_NAMES } = await import('./pages');
+		const page = await tree({ repo: 'fixture', view: 'tree', rev: 'main', path: '' }, null);
+		expect(page.names.refs.map((ref) => ref.name)).toEqual(['main', 'a1', 'a2', 'a3', 'a4', 'a5']);
+		expect(page.names.refs).toHaveLength(MENU_NAMES);
+		expect(page.names.tags).toEqual([{ name: 'v1.0', rev: 'tag#v1.0' }]);
 	});
 });

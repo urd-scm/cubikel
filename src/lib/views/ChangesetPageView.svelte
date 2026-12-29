@@ -39,7 +39,7 @@
 	<title>{c.summary || shortId(c.id)} · {page.repo} · Urd forge</title>
 </svelte:head>
 
-<RepoHeader repo={page.repo} {description} tab="history" rev={c.id} view="changeset" />
+<RepoHeader repo={page.repo} {description} tab="history" rev={c.id} />
 
 <article class="changeset">
 	<header>

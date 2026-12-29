@@ -1,0 +1,116 @@
+/* A menu: a rectangle with thick walls, opened by a button. */
+.menu {
+	padding: 0.8rem;
+	min-width: 14rem;
+	margin: 0;
+	overflow: visible;
+	inset: auto;
+}
+.menu > :is(button, a) {
+	display: flex;
+	width: 100%;
+	gap: 0.7rem;
+	align-items: center;
+	padding: 0.55rem 0.7rem;
+	border: 0;
+	background: none;
+	text-align: left;
+	cursor: pointer;
+	color: inherit;
+	text-decoration: none;
+}
+.menu .soft {
+	margin-left: auto;
+}
+.menu > :is(button, a):is(:hover, :focus-visible) {
+	background: var(--work);
+	color: #fff;
+	outline: 0;
+}
+.menu .stop {
+	color: var(--bad);
+}
+.menu .stop:is(:hover, :focus-visible) {
+	background: var(--fail);
+	color: #fff;
+}
+.menu svg {
+	width: 1.1rem;
+	height: 1.1rem;
+}
+.menu hr {
+	border: 0;
+	border-top: var(--b) solid var(--line);
+	border-width: 2px;
+	margin: 0.4rem 0;
+}
+.menu :is(:hover, :focus-visible) > .soft {
+	color: inherit;
+}
+/*
+ * A menu that needs no script: the browser opens it, closes it and places it under its button.
+ * It scrolls when it is long, so its walls are a border.
+ */
+.menus {
+	display: inline-block;
+	max-width: 100%;
+	anchor-scope: --menu;
+}
+.menus > .btn {
+	anchor-name: --menu;
+	max-width: 100%;
+}
+.menus > .btn > span {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.menus > .btn > svg {
+	width: 0.9em;
+	height: 0.9em;
+	flex: none;
+	transition: rotate var(--quick);
+}
+.menus > .btn:has(+ :popover-open) > svg {
+	rotate: 180deg;
+}
+.menus > .menu {
+	width: min(22rem, calc(100vw - 2rem));
+	/* As tall as the room under the button; with less than 12rem there, it opens above. */
+	min-height: 12rem;
+	max-height: min(32rem, calc(100% - 12px));
+	overflow-y: auto;
+	border: 4px solid var(--edge);
+	background: var(--float);
+	color: var(--text);
+	position-anchor: --menu;
+	position-area: bottom span-right;
+	position-try-fallbacks: flip-block;
+	margin: 6px 1rem 6px 0;
+}
+.menu > .group {
+	margin: 0.9rem 0 0.2rem;
+	padding: 0 0.7rem;
+	font-size: 0.9rem;
+	font-weight: 600;
+	color: var(--soft);
+}
+.menu > a > span {
+	overflow-wrap: anywhere;
+}
+/* Where the page is now, marked as the choice of a list is. */
+.menu > a[aria-current='true'] {
+	font-weight: 600;
+}
+.menu > a[aria-current='true']::after {
+	content: '';
+	width: 0.7rem;
+	height: 0.7rem;
+	margin: 0 0.2rem 0 auto;
+	flex: none;
+	background: var(--work);
+	rotate: 45deg;
+}
+.menu > a[aria-current='true']:is(:hover, :focus-visible)::after {
+	background: #fff;
+}

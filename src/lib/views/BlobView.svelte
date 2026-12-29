@@ -27,16 +27,12 @@
 	<title>{page.path} · {page.repo} · Urd forge</title>
 </svelte:head>
 
-<RepoHeader
-	repo={page.repo}
-	{description}
-	tab="files"
-	rev={page.at.rev}
-	view="blob"
-	path={page.path}
-/>
+<RepoHeader repo={page.repo} {description} tab="files" rev={page.at.rev} />
 <AtBar
 	repo={page.repo}
+	names={page.names}
+	view="blob"
+	path={page.path}
 	at={page.at}
 	{now}
 	permalink={href({ ...location, rev: page.at.changeset.id })}

@@ -27,9 +27,11 @@
 		</p>
 	</Empty>
 {:else}
-	<RepoHeader repo={page.repo} {description} tab="files" rev={page.at.rev} view="tree" />
+	<RepoHeader repo={page.repo} {description} tab="files" rev={page.at.rev} />
 	<AtBar
 		repo={page.repo}
+		names={page.names}
+		view="tree"
 		at={page.at}
 		{now}
 		permalink={href({ repo: page.repo, view: 'tree', rev: page.at.changeset.id, path: '' })}

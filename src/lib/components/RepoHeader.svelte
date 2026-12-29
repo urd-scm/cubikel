@@ -1,11 +1,9 @@
 <!--
-	The top of a repository's pages: its name, what it is, its picture, its views, and the revision
-	picker, which takes a ref, a tag, the start of an id or git#id.
+	The top of a repository's pages: its name, what it is, its picture and its views.
 -->
 <script lang="ts">
 	import Picture from '#lib/components/Picture.svelte';
 	import { href, splitPath } from '#lib/paths.ts';
-	import Button from '#lib/ui/Button.svelte';
 	import Tabs from '#lib/ui/Tabs.svelte';
 
 	type Tab = 'files' | 'history' | 'refs' | 'tags' | null;
@@ -14,18 +12,13 @@
 		repo,
 		description = '',
 		tab,
-		rev = null,
-		view = 'tree',
-		path = ''
+		rev = null
 	}: {
 		repo: string;
 		description?: string;
 		tab: Tab;
 		/** The revision of the page, as its URL gives it; null where none applies. */
 		rev?: string | null;
-		/** The view the picker sends to. */
-		view?: 'tree' | 'blob' | 'log' | 'changeset';
-		path?: string;
 	} = $props();
 
 	const names = $derived(splitPath(repo));
@@ -62,24 +55,6 @@
 		label="Views of {repo}"
 		tabs={tabs.map((t) => ({ label: t.label, href: t.to, current: tab === t.id }))}
 	/>
-	<form class="picker" method="GET" action={href({ repo, view: 'go' })} role="search">
-		<label for="rev">Revision</label>
-		<span class="field">
-			<input
-				id="rev"
-				name="rev"
-				value={rev ?? ''}
-				placeholder="main, v1.0, 3f2a91, git#1a2b"
-				autocomplete="off"
-				autocapitalize="off"
-				spellcheck="false"
-				required
-			/>
-		</span>
-		<input type="hidden" name="view" value={view} />
-		{#if path !== ''}<input type="hidden" name="path" value={path} />{/if}
-		<Button type="submit" look="line" size="small">Go</Button>
-	</form>
 </div>
 
 <style>
@@ -106,47 +81,9 @@
 		color: var(--soft);
 		padding: 0 0.15em;
 	}
-	/* The line under the tabs goes on under the picker, and the open tab stands on it. */
 	.views {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: end;
-		justify-content: space-between;
-		gap: 0 var(--space-4);
 		padding-top: var(--space-3);
 		margin-bottom: var(--space-5);
-		background: linear-gradient(var(--edge) 0 0) bottom / 100% 4px no-repeat;
-	}
-	.picker {
-		display: flex;
-		align-items: center;
-		gap: var(--space-2);
-		padding-bottom: var(--space-3);
-		font-size: var(--small);
-	}
-	.picker label {
-		color: var(--soft);
-	}
-	.picker .field {
-		min-height: 2rem;
-		width: 17rem;
-		padding: 0 var(--space-3);
-	}
-	.picker .field input {
-		padding: 0.2rem 0;
-		font-family: var(--mono);
-		font-size: 0.85rem;
-	}
-	@media (max-width: 60rem) {
-		.views {
-			flex-direction: column-reverse;
-			align-items: stretch;
-		}
-		.picker .field {
-			flex: 1;
-			width: auto;
-			min-width: 0;
-		}
 	}
 	@media (max-width: 44rem) {
 		.head {
