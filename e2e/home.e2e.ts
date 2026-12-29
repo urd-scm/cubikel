@@ -70,3 +70,28 @@ test('a repository the configuration does not list is not found', async ({ page 
 	const response = await page.goto('/nowhere');
 	expect(response?.status()).toBe(404);
 });
+
+test('the languages of a repository are shown with their shares', async ({ page }) => {
+	const seen = watch(page);
+	await page.goto('/fixture');
+	const languages = page.getByRole('region', { name: 'Languages' });
+	const largest = languages.getByRole('listitem').first();
+	await expect(largest).toHaveText(/^\s*TypeScript\s+\d\d\.\d%\s*$/);
+	for (const name of ['Rust', 'Shell']) {
+		await expect(languages.getByRole('listitem').filter({ hasText: name })).toBeVisible();
+	}
+	// The first part of the bar has the width its share says.
+	const [bar, part] = await Promise.all([
+		languages.locator('.shares').boundingBox(),
+		languages.locator('.shares rect').first().boundingBox()
+	]);
+	const share = parseFloat((await largest.textContent())?.match(/[\d.]+/)?.[0] ?? '');
+	expect((100 * (part?.width ?? 0)) / (bar?.width ?? 1)).toBeCloseTo(share, -0.5);
+	expect(await page.locator('[style]').count()).toBe(0);
+	await expectInert(page, seen);
+
+	// A repository without code has none.
+	await page.goto('/regions');
+	await expect(page.getByRole('heading', { name: 'Refs' })).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'Languages' })).toHaveCount(0);
+});

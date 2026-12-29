@@ -1,6 +1,7 @@
 <!-- A repository's home: its root and README, beside its latest changes, refs and tags. -->
 <script lang="ts">
 	import AtBar from '#lib/components/AtBar.svelte';
+	import Languages from '#lib/components/Languages.svelte';
 	import Listing from '#lib/components/Listing.svelte';
 	import Rail from '#lib/components/Rail.svelte';
 	import Readme from '#lib/components/Readme.svelte';
@@ -61,6 +62,16 @@
 			{/if}
 		</div>
 		<aside>
+			{#if page.languages && page.languages.length > 0}
+				<section aria-labelledby="languages">
+					<h2 id="languages">Languages</h2>
+					{#if page.languages === 'counting'}
+						<p class="soft">Being counted. Reload the page in a moment to see them.</p>
+					{:else}
+						<Languages languages={page.languages} />
+					{/if}
+				</section>
+			{/if}
 			<section aria-labelledby="latest">
 				<h2 id="latest">
 					Latest changes on <span class={['tag', { main: page.at.rev === 'main' }]}>
