@@ -19,7 +19,8 @@ describe('the configuration', () => {
 			repositories: [
 				{ name: 'urd', description: 'The core' },
 				{ name: 'team/app', description: '' }
-			]
+			],
+			outsideImages: true
 		});
 	});
 
@@ -28,6 +29,11 @@ describe('the configuration', () => {
 			parseConfig(json({ server: 'https://urd.example/api/', repositories: [{ name: 'a' }] }))
 				.server
 		).toBe('https://urd.example/api');
+	});
+
+	it('fetches images from other sites unless told not to', () => {
+		const text = json({ server: 'http://x', repositories: [{ name: 'a' }], outsideImages: false });
+		expect(parseConfig(text).outsideImages).toBe(false);
 	});
 
 	it('has no token unless one is given', () => {
@@ -49,7 +55,11 @@ describe('the configuration', () => {
 			[json({ server: 'http://x', repositories: [{ name: 'a' }, { name: 'a' }] }), /twice/],
 			[json({ server: 'http://x', repositories: [{ name: 'a', extra: 1 }] }), /`extra`/],
 			[json({ server: 'http://x', repositories: [{ name: 'a' }], tokn: 'x' }), /`tokn`/],
-			[json({ server: 'http://x', repositories: [{ name: 'a' }], token: 3 }), /`token`/]
+			[json({ server: 'http://x', repositories: [{ name: 'a' }], token: 3 }), /`token`/],
+			[
+				json({ server: 'http://x', repositories: [{ name: 'a' }], outsideImages: 'no' }),
+				/`outsideImages`/
+			]
 		];
 		for (const [text, error] of cases) {
 			expect(() => parseConfig(text), text).toThrow(error);

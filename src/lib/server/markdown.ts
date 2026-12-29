@@ -10,8 +10,9 @@
  *   sanitiser (`rewrite`): there is no second way in.
  * - Links go only to `http`, `https`, `mailto`, the page itself (`#…`) or the repository.
  * - A relative link goes to the forge's page of that path at the same revision, an image of
- *   the repository to its raw bytes. An image from elsewhere becomes a link: the page loads
- *   nothing from other sites (its Content-Security-Policy says so too).
+ *   the repository to its raw bytes. An image from elsewhere is fetched by the forge, or
+ *   is a link: the page loads nothing from other sites (its Content-Security-Policy says so
+ *   too).
  * - Ids get the prefix `md-`, so a README can't name an element of the page.
  * - Alignment is a class, not an inline style, which the page's policy forbids.
  * - A block of code is coloured by the forge's highlighter, which writes only spans with
@@ -35,6 +36,11 @@ export interface Place {
 	rev: string;
 	/** The directory that holds the README; empty for the root. */
 	dir: string;
+	/**
+	 * The forge's own address of an image on another site, null for one it does not fetch.
+	 * Without it, every image from elsewhere is a link.
+	 */
+	outsideImage?: (url: string) => string | null;
 }
 
 /** What the renderer is handed beside the text. */
@@ -166,8 +172,11 @@ function linkTarget(written: string, place: Place): string | null {
 /** Where an image of a README is: in the repository or in the text itself, elsewhere, or nowhere. */
 function imageSource(written: string, place: Place): { src: string } | { outside: string } | null {
 	const src = written.trim();
-	if (src.startsWith('//')) return { outside: `https:${src}` };
-	if (/^https?:/i.test(src)) return { outside: src };
+	if (/^(https?:|\/\/)/i.test(src)) {
+		const outside = src.startsWith('//') ? `https:${src}` : src;
+		const own = place.outsideImage?.(outside);
+		return own ? { src: own } : { outside };
+	}
 	if (/^data:image\//i.test(src)) return { src };
 	if (src === '' || SCHEME.test(src)) return null;
 	const target = resolveLink(src, place.dir);
@@ -249,8 +258,8 @@ function rewrite(tag: string, given: Attributes, place: Place, inLink: boolean):
 		const alt = given.alt ?? '';
 		if (source && 'src' in source)
 			return { tagName, attribs: { ...attribs, alt, src: source.src } };
-		// An image from elsewhere would be loaded by every reader's browser: a link to it is
-		// loaded only by those who follow it.
+		// Every reader's browser would load an image from elsewhere that the forge does not
+		// fetch: a link to it is loaded only by those who follow it.
 		if (source && !inLink) {
 			return {
 				tagName: 'a',
@@ -261,7 +270,7 @@ function rewrite(tag: string, given: Attributes, place: Place, inLink: boolean):
 		return { tagName: 'span', attribs: {}, text: alt || (source ? 'image' : '') };
 	}
 	if (tag === 'source') {
-		// The image for a dark or a light page, of the repository only.
+		// The image for a dark or a light page.
 		const first = (given.srcset ?? '').trim().split(/[\s,]/)[0];
 		const source = imageSource(first, place);
 		if (!source || !('src' in source) || !SCHEMES.test(given.media ?? '')) {

@@ -11,12 +11,13 @@ import { imageType } from '#lib/language.ts';
 import { parseLocation } from '#lib/paths.ts';
 import { config } from '#lib/server/config.ts';
 import { compressed } from '#lib/server/compress.ts';
+import { imageAt, imageOf, isImagePath, KEPT_S } from '#lib/server/images.ts';
 import { raw } from '#lib/server/pages.ts';
 
 /**
  * The policy of every page. The forge sends no script at all: pages are rendered on the
- * server and work without one. Styles, fonts and images come from the forge only (an image
- * of a README from elsewhere is shown as a link), and no page may be framed.
+ * server and work without one. Styles, fonts and images come from the forge only (it fetches
+ * an image of a README from elsewhere itself), and no page may be framed.
  */
 export const PAGE_POLICY = [
 	"default-src 'none'",
@@ -94,12 +95,31 @@ async function serveRaw(location: Parameters<typeof raw>[0], request: Request): 
 	return new Response(file.content as Uint8Array<ArrayBuffer>, { headers });
 }
 
+/** An image of a README that is on another site, passed on by the forge. */
+async function serveImage(path: string): Promise<Response> {
+	const url = config().outsideImages ? imageOf(path) : null;
+	const image = url === null ? null : await imageAt(url);
+	if (image) {
+		return new Response(image.content as Uint8Array<ArrayBuffer>, {
+			headers: { 'content-type': image.type, 'cache-control': `public, max-age=${KEPT_S}` }
+		});
+	}
+	return new Response(url === null ? 'There is no such image.\n' : 'The image cannot be read.\n', {
+		status: url === null ? 404 : 502,
+		headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' }
+	});
+}
+
 export const handle: Handle = async ({ event, resolve }) => {
 	const theme = event.cookies.get('theme');
 	event.locals.theme = theme === 'light' || theme === 'dark' ? theme : null;
 
 	const accepted = event.request.headers.get('accept-encoding');
 	if (event.request.method === 'GET' || event.request.method === 'HEAD') {
+		if (isImagePath(event.url.pathname)) {
+			const response = setHeaders(await serveImage(event.url.pathname), RAW_POLICY);
+			return compressed(response, event.request.method, accepted);
+		}
 		const location = parseLocation(
 			event.url.pathname,
 			config().repositories.map((r) => r.name)

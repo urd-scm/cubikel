@@ -17,11 +17,13 @@ test('hostile Markdown renders inert: no script, handler, frame or script link',
 	// A link to a script is no link: its text stays as written.
 	await expect(readme.getByRole('link', { name: /script link/ })).toHaveCount(0);
 	await expect(readme).toContainText("[a script link](javascript:alert('markdown link'))");
-	// An image from elsewhere is a link to it, not a request the page makes.
-	await expect(readme.getByRole('link', { name: 'An outside badge' })).toHaveAttribute(
-		'href',
-		'https://img.example/badge.svg'
-	);
+	// An image from elsewhere is asked of the forge, never of the other site.
+	const badge = await readme.getByRole('img', { name: 'An outside badge' }).getAttribute('src');
+	expect(badge).toMatch(/^\/~image\/[\w-]{22}\/[\w-]+$/);
+	expect((await page.request.get(badge!)).status()).toBe(502);
+	// And only at an address the forge wrote.
+	const forged = badge!.replace(/[^/]+$/, Buffer.from('http://127.0.0.1/').toString('base64url'));
+	expect((await page.request.get(forged)).status()).toBe(404);
 	// The table keeps its alignment, as classes.
 	await expect(readme.locator('table td').nth(1)).toHaveClass(/right/);
 	// A link to a line, a folder and a file that is gone, relative to the README.
