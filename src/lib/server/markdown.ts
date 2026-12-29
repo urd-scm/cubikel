@@ -21,7 +21,7 @@
 
 import MarkdownIt, { type MarkdownIt as Renderer, type Token } from 'markdown-it';
 import sanitizeHtml from 'sanitize-html';
-import { languageNamed } from '../language';
+import { languageNamed, languageOf } from '../language';
 import { href } from '../paths';
 import { escapeHtml, highlightText } from './highlight';
 
@@ -174,10 +174,14 @@ function rewriteLink(token: Token, place: Place) {
 		return;
 	}
 	const view = target.dir ? 'tree' : 'blob';
-	token.attrSet(
-		'href',
-		href({ repo: place.repo, view, rev: place.rev, path: target.path }) + target.hash
-	);
+	let hash = target.hash;
+	if (!target.dir && languageOf(target.path) === 'markdown') {
+		// The page of a Markdown file shows it rendered: a heading's id has the forge's prefix,
+		// and a line is on the page of its code.
+		if (/^#L\d+/.test(hash)) hash = `?view=code${hash}`;
+		else if (hash.length > 1) hash = `#md-${hash.slice(1)}`;
+	}
+	token.attrSet('href', href({ repo: place.repo, view, rev: place.rev, path: target.path }) + hash);
 }
 
 function rewriteImage(token: Token, place: Place) {

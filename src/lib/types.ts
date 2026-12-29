@@ -79,7 +79,17 @@ export interface At {
 
 /** How a file is shown. */
 export type FileDisplay =
-	| { kind: 'code'; lines: string[]; language: string | null; utf8: boolean; finalNewline: boolean }
+	| {
+			kind: 'code';
+			lines: string[];
+			language: string | null;
+			utf8: boolean;
+			finalNewline: boolean;
+			/** Whether the file can be shown rendered too. */
+			rendered: boolean;
+	  }
+	/** Markdown, as safe HTML. */
+	| { kind: 'markdown'; html: string; lines: number; utf8: boolean }
 	| { kind: 'image'; type: string }
 	| { kind: 'binary' }
 	| { kind: 'large'; limit: number }

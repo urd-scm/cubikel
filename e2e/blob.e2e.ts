@@ -70,13 +70,39 @@ test('a file that is not UTF-8 is shown, and says so', async ({ page }) => {
 	await expect(page.locator('.code .row')).toHaveCount(2);
 });
 
-test('an HTML file and a README are shown as code on their own pages', async ({ page }) => {
+test('an HTML file is shown as code', async ({ page }) => {
 	const seen = watch(page);
 	await page.goto('/fixture/blob/main/hostile/page.html');
 	await expect(page.locator('.code')).toContainText('<script>alert("html")</script>');
 	await expectInert(page, seen);
-	await page.goto('/fixture/blob/main/README.md');
+	await expect(page.getByRole('navigation', { name: 'Views of the file' })).toHaveCount(0);
+});
+
+test('a Markdown file is shown rendered, and its code one click away', async ({ page }) => {
+	const seen = watch(page);
+	await page.goto('/fixture/tree/main');
+	await page.getByRole('link', { name: 'README.md', exact: true }).first().click();
+	await expect(page).toHaveURL('/fixture/blob/main/README.md');
+	await expect(page.getByRole('heading', { name: 'Fixture', exact: true })).toBeVisible();
+	await expect(page.locator('.code')).toHaveCount(0);
+	const views = page.getByRole('navigation', { name: 'Views of the file' });
+	await expect(views.locator('[aria-current="page"]')).toHaveText('Preview');
+	await expectInert(page, seen);
+
+	await views.getByRole('link', { name: 'Code' }).click();
+	await expect(page).toHaveURL('/fixture/blob/main/README.md?view=code');
 	await expect(page.locator('.code .row').first()).toHaveText(/# Fixture/);
+	await expect(views.locator('[aria-current="page"]')).toHaveText('Code');
+	await page.locator('#L1 a').click();
+	await expect(page).toHaveURL('/fixture/blob/main/README.md?view=code#L1');
+	await views.getByRole('link', { name: 'Preview' }).click();
+	await expect(page).toHaveURL('/fixture/blob/main/README.md');
+});
+
+test('links of a rendered file go from its own folder', async ({ page }) => {
+	await page.goto('/fixture/blob/main/guide/introduction.md');
+	await page.locator('.prose').getByRole('link', { name: 'README' }).click();
+	await expect(page).toHaveURL('/fixture/blob/main/README.md');
 });
 
 test('a file at an older revision shows what it held then', async ({ page }) => {

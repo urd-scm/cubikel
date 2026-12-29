@@ -206,23 +206,30 @@ input[type='range']::-moz-range-thumb {
 .segments label + label {
 	border-left: var(--b) solid var(--edge);
 }
-/* The same with buttons that send a form. */
-.segments button {
+/* The same with buttons that send a form, or links to views of one thing. */
+.segments :is(button, a) {
 	border: 0;
 	background: none;
 	padding: 0.5rem 1rem;
 	font-weight: 600;
 	cursor: pointer;
+	color: inherit;
+	text-decoration: none;
 }
-.segments button + button {
+.segments :is(button, a) + :is(button, a) {
 	border-left: var(--b) solid var(--edge);
 }
-.segments button:hover {
+.segments :is(button, a):hover {
 	background: var(--tint);
+	color: inherit;
 }
-.segments button[aria-pressed='true'] {
+.segments :is([aria-pressed='true'], [aria-current='page']) {
 	background: var(--work);
 	color: #fff;
+}
+.segments.sm :is(button, a) {
+	padding: 0.2rem 0.75rem;
+	font-size: 0.92rem;
 }
 .segments label:hover span {
 	background: var(--tint);

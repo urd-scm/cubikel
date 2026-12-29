@@ -24,7 +24,11 @@ export const load: PageServerLoad = async ({ url }) => {
 		case 'tree':
 			return { description, now, page: await tree(location, after) };
 		case 'blob':
-			return { description, now, page: await blob(location) };
+			return {
+				description,
+				now,
+				page: await blob(location, url.searchParams.get('view') === 'code')
+			};
 		case 'log':
 			return { description, now, page: await log(location, url.searchParams.get('page')) };
 		case 'changeset':

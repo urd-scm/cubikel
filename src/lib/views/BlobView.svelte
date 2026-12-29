@@ -3,8 +3,10 @@
 	import AtBar from '#lib/components/AtBar.svelte';
 	import CodeView from '#lib/components/CodeView.svelte';
 	import PathTrail from '#lib/components/PathTrail.svelte';
+	import Prose from '#lib/components/Prose.svelte';
 	import RepoHeader from '#lib/components/RepoHeader.svelte';
 	import Button from '#lib/ui/Button.svelte';
+	import Segments from '#lib/ui/Segments.svelte';
 	import Sign from '#lib/ui/Sign.svelte';
 	import { formatBytes, plural } from '#lib/format.ts';
 	import { baseName, href, parent } from '#lib/paths.ts';
@@ -19,6 +21,8 @@
 	});
 	const file = $derived(page.file);
 	const display = $derived(file.display);
+	const asCode = $derived(display.kind === 'code' && display.rendered);
+	const code = $derived(`${href(location)}?view=code`);
 	const rawLink = $derived(href({ ...location, view: 'raw' }));
 	const kindName = { file: 'File', exec: 'Executable', link: 'Symbolic link', dir: 'Folder' };
 </script>
@@ -35,19 +39,32 @@
 	path={page.path}
 	at={page.at}
 	{now}
-	permalink={href({ ...location, rev: page.at.changeset.id })}
+	permalink={href({ ...location, rev: page.at.changeset.id }) + (asCode ? '?view=code' : '')}
 />
 <PathTrail repo={page.repo} rev={page.at.rev} path={page.path} />
 
 <div class="file">
 	<header>
+		{#if asCode || display.kind === 'markdown'}
+			<Segments
+				label="Views of the file"
+				ways={[
+					{ label: 'Preview', href: href(location), current: !asCode },
+					{ label: 'Code', href: code, current: asCode }
+				]}
+			/>
+		{/if}
 		<p class="facts">
 			<span>{kindName[file.kind]}</span>
 			<span>{formatBytes(file.size)}</span>
 			{#if display.kind === 'code'}
 				<span>{plural(display.lines.length, 'line')}</span>
 				{#if display.language}<span>{display.language}</span>{/if}
-				{#if !display.utf8}<span>not UTF-8: shown with replacement characters</span>{/if}
+			{:else if display.kind === 'markdown'}
+				<span>{plural(display.lines, 'line')}</span>
+			{/if}
+			{#if 'utf8' in display && !display.utf8}
+				<span>not UTF-8: shown with replacement characters</span>
 			{/if}
 		</p>
 		<p class="links">
@@ -61,6 +78,8 @@
 	{#if display.kind === 'code'}
 		<CodeView lines={display.lines} />
 		{#if !display.finalNewline}<p class="end">No newline at the end of the file.</p>{/if}
+	{:else if display.kind === 'markdown'}
+		<div class="rendered"><Prose html={display.html} /></div>
 	{:else}
 		<div class="shown">
 			{#if display.kind === 'image'}
@@ -110,7 +129,6 @@
 	header {
 		display: flex;
 		flex-wrap: wrap;
-		justify-content: space-between;
 		align-items: center;
 		gap: var(--space-2) var(--space-4);
 		padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
@@ -121,6 +139,13 @@
 		display: flex;
 		flex-wrap: wrap;
 		gap: var(--space-1) var(--space-3);
+	}
+	.links {
+		margin-left: auto;
+	}
+	.rendered {
+		border: 2px solid var(--edge);
+		border-top: 0;
 	}
 	.facts {
 		color: var(--soft);
