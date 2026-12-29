@@ -24,6 +24,7 @@ import {
 	type Location,
 	type PathView
 } from '../paths';
+import { mainFirst, type Names } from '../revisions';
 import type {
 	At,
 	ChangesetView,
@@ -60,6 +61,8 @@ export const HISTORY_PAGE = 50;
 export const DIFF_PAGE = 100;
 /** The most refs or tags on one page. */
 export const NAMES_PAGE = 100;
+/** The most refs, and the most tags, in the menu of revisions. */
+export const MENU_NAMES = 6;
 /** The largest file the forge shows; a larger one is named, with a link to its bytes. */
 export const SHOW_BYTES = 1024 * 1024;
 /** The largest README the forge renders. */
@@ -273,6 +276,26 @@ async function taggedNames(c: Clients, names: string[]): Promise<Set<string>> {
 	return new Set(asked.filter((_, i) => answers[i].tag !== undefined));
 }
 
+/** The first refs and tags, for the menu of revisions: `main` before the others. */
+async function menuNames(c: Clients): Promise<Names> {
+	const limit = BigInt(MENU_NAMES);
+	const [main, refs, tags] = await Promise.all([
+		c.repo.reference({ name: 'main' }),
+		c.repo.refs({ limit }),
+		c.repo.tags({ limit })
+	]);
+	const names = mainFirst(
+		refs.refs.map((r) => r.name),
+		main.ref !== undefined,
+		MENU_NAMES
+	);
+	const tagged = await taggedNames(c, names);
+	return {
+		refs: names.map((name) => ({ name, rev: refRevision(name, tagged.has(name)) })),
+		tags: tags.tags.map((t) => ({ name: t.name, rev: tagRevision(t.name) }))
+	};
+}
+
 /** The README of a listing, if it has one, rendered. */
 async function readme(
 	c: Clients,
@@ -326,13 +349,14 @@ export async function home(repo: string) {
 			return { kind: 'home' as const, repo, empty: true as const };
 		}
 		const at = bytes(start.id);
-		const [listing, history, refs, tags, changeset, access] = await Promise.all([
+		const [listing, history, refs, tags, changeset, access, names] = await Promise.all([
 			c.repo.listDir({ at, limit: BigInt(LISTING_PAGE) }),
 			c.view.history({ include: [at], limit: 8n }),
 			c.repo.refs({ limit: 12n }),
 			c.repo.tagChangesets({ limit: 12n }),
 			readChangeset(c, start.id),
-			accessOf(c)
+			accessOf(c),
+			menuNames(c)
 		]);
 		const tagged = await taggedNames(
 			c,
@@ -344,6 +368,7 @@ export async function home(repo: string) {
 			repo,
 			empty: false as const,
 			at: { rev: start.rev, changeset } satisfies At,
+			names,
 			entries: sortEntries(entries.map((e) => entryView(e, '', access))),
 			more: listing.listing?.more ?? false,
 			readme: await readme(c, repo, start.rev, '', entries, access.regions),
@@ -383,7 +408,7 @@ export async function tree(location: PathLocation, after: string | null) {
 	return reading(repo, async () => {
 		const id = await resolve(c, rev, relinkOf(location));
 		const at = bytes(id);
-		const [entry, listing, changeset, access] = await Promise.all([
+		const [entry, listing, changeset, access, names] = await Promise.all([
 			path === '' ? Promise.resolve(null) : c.repo.entry({ at, path }),
 			c.repo.listDir({
 				at,
@@ -392,7 +417,8 @@ export async function tree(location: PathLocation, after: string | null) {
 				limit: BigInt(LISTING_PAGE)
 			}),
 			readChangeset(c, id),
-			accessOf(c)
+			accessOf(c),
+			menuNames(c)
 		]);
 		if (entry && !entry.entry) {
 			error(404, { message: `There is no ${path} at ${rev}.` });
@@ -406,6 +432,7 @@ export async function tree(location: PathLocation, after: string | null) {
 			kind: 'tree' as const,
 			repo,
 			at: { rev, changeset } satisfies At,
+			names,
 			path,
 			// The region the folder is in that the forge does not read; null if it reads it.
 			restricted: unread ? { region: unread.id, folder: unread.folder } : null,
@@ -432,15 +459,16 @@ export async function blob(location: PathLocation) {
 	return reading(repo, async () => {
 		const id = await resolve(c, rev, relinkOf(location));
 		const at = bytes(id);
-		const [entry, changeset, regions] = await Promise.all([
+		const [entry, changeset, regions, names] = await Promise.all([
 			c.repo.entry({ at, path }),
 			readChangeset(c, id),
-			regionsOf(c)
+			regionsOf(c),
+			menuNames(c)
 		]);
 		if (!entry.entry) error(404, { message: `There is no ${path} at ${rev}.` });
 		if (entry.entry.kind === ProtoEntryKind.DIR) redirect(307, href({ ...location, view: 'tree' }));
 		const file = await fileView(c, path, entry.entry, regions);
-		return { kind: 'blob' as const, repo, at: { rev, changeset } satisfies At, path, file };
+		return { kind: 'blob' as const, repo, at: { rev, changeset } satisfies At, names, path, file };
 	});
 }
 
@@ -566,14 +594,15 @@ export async function log(location: PathLocation, cursor: string | null) {
 			if (!decoded) error(400, { message: 'This page of history is not one the forge made.' });
 			range = decoded;
 		}
-		const [page, changeset] = await Promise.all([
+		const [page, changeset, names] = await Promise.all([
 			c.view.history({
 				include: range.include.map(bytes),
 				exclude: range.exclude.map(bytes),
 				limit: BigInt(HISTORY_PAGE),
 				path: path === '' ? undefined : path
 			}),
-			readChangeset(c, id)
+			readChangeset(c, id),
+			menuNames(c)
 		]);
 		const rest = page.rest
 			? encodeRange({
@@ -585,6 +614,7 @@ export async function log(location: PathLocation, cursor: string | null) {
 			kind: 'log' as const,
 			repo,
 			at: { rev, changeset } satisfies At,
+			names,
 			path,
 			changesets: page.changesets.map(changesetView),
 			next: rest,
@@ -740,7 +770,7 @@ export async function tags(repo: string, after: string | null) {
 }
 
 /**
- * Where the revision picker sends: the same view at the revision given. A name stays a
+ * Where the menu of revisions sends what is typed: the same view at the revision given. A name stays a
  * name, so the link follows it as it moves; anything else becomes the whole id it names,
  * so the link keeps naming the same changeset when more ids share its first digits.
  */

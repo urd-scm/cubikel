@@ -205,6 +205,7 @@
 .btn:hover,
 .btn.is-hover,
 .btn[aria-expanded='true'],
+.btn:has(+ [popover]:popover-open),
 .btn[aria-busy='true'] {
 	--c: var(--cut);
 	--t: 0px;
@@ -234,6 +235,7 @@
 .btn.is-down,
 .btn[aria-pressed='true'],
 .btn[aria-expanded='true'],
+.btn:has(+ [popover]:popover-open),
 .btn.landed {
 	--c: var(--cut);
 	--t: 0px;
@@ -258,6 +260,7 @@
 		:active,
 		.landed,
 		[aria-expanded='true'],
+		:has(+ [popover]:popover-open),
 		[aria-pressed='true']
 	) {
 	--own: var(--main);
@@ -266,12 +269,20 @@
 		:active,
 		.landed,
 		[aria-expanded='true'],
+		:has(+ [popover]:popover-open),
 		[aria-pressed='true']
 	) {
 	--own: var(--clash);
 }
 .btn:is(.main, .fix, .stop):is(:hover, .is-hover):not(:disabled, [aria-disabled='true']),
-.btn:is(:active, .is-down, [aria-pressed='true'], [aria-expanded='true'], .landed):not(:disabled) {
+.btn:is(
+		:active,
+		.is-down,
+		[aria-pressed='true'],
+		[aria-expanded='true'],
+		:has(+ [popover]:popover-open),
+		.landed
+	):not(:disabled) {
 	--wall: color-mix(in srgb, var(--own) var(--own-wall), var(--plum));
 }
 .btn.is-focus {

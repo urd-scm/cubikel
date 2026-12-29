@@ -3,8 +3,9 @@
 	import PathTrail from '#lib/components/PathTrail.svelte';
 	import Rail from '#lib/components/Rail.svelte';
 	import RepoHeader from '#lib/components/RepoHeader.svelte';
+	import Revisions from '#lib/components/Revisions.svelte';
 	import Button from '#lib/ui/Button.svelte';
-	import { isFullId, shortId } from '#lib/format.ts';
+	import { revisionLabel } from '#lib/revisions.ts';
 	import { href } from '#lib/paths.ts';
 	import type { LogPage } from '#lib/server/pages.ts';
 
@@ -15,29 +16,19 @@
 		rev: page.at.rev,
 		path: page.path
 	});
-	const shownRev = $derived(isFullId(page.at.rev) ? shortId(page.at.rev) : page.at.rev);
 </script>
 
 <svelte:head>
 	<title>History{page.path ? ` of ${page.path}` : ''} · {page.repo} · Urd forge</title>
 </svelte:head>
 
-<RepoHeader
-	repo={page.repo}
-	{description}
-	tab="history"
-	rev={page.at.rev}
-	view="log"
-	path={page.path}
-/>
+<RepoHeader repo={page.repo} {description} tab="history" rev={page.at.rev} />
 
 <div class="intro">
-	<h2>
-		History from <span class={['tag', { main: page.at.rev === 'main' }]}>
-			{shownRev}
-		</span>{#if page.path !== ''}, of{/if}
-	</h2>
+	<h2>History from <span class="hidden">{revisionLabel(page.at.rev)}</span></h2>
+	<Revisions repo={page.repo} rev={page.at.rev} view="log" path={page.path} names={page.names} />
 	{#if page.path !== ''}
+		<span>of</span>
 		<PathTrail repo={page.repo} rev={page.at.rev} path={page.path} view="log" />
 	{/if}
 </div>
