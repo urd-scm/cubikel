@@ -5,6 +5,8 @@
 	import Rail from '#lib/components/Rail.svelte';
 	import Readme from '#lib/components/Readme.svelte';
 	import RepoHeader from '#lib/components/RepoHeader.svelte';
+	import Button from '#lib/ui/Button.svelte';
+	import Empty from '#lib/ui/Empty.svelte';
 	import { shortId } from '#lib/format.ts';
 	import { href } from '#lib/paths.ts';
 	import type { HomePage } from '#lib/server/pages.ts';
@@ -18,13 +20,12 @@
 
 {#if page.empty}
 	<RepoHeader repo={page.repo} {description} tab="files" />
-	<div class="empty">
-		<h2>No history yet</h2>
-		<p>
+	<Empty title="No history yet">
+		<p class="soft">
 			This repository holds no changeset and no ref. Its files will show here once one is published
 			to it.
 		</p>
-	</div>
+	</Empty>
 {:else}
 	<RepoHeader repo={page.repo} {description} tab="files" rev={page.at.rev} view="tree" />
 	<AtBar
@@ -34,7 +35,7 @@
 		permalink={href({ repo: page.repo, view: 'tree', rev: page.at.changeset.id, path: '' })}
 	/>
 	<div class="columns">
-		<div class="files">
+		<div class="content">
 			<Listing repo={page.repo} rev={page.at.rev} path="" entries={page.entries} />
 			{#if page.more}
 				<p class="more">
@@ -59,7 +60,11 @@
 		</div>
 		<aside>
 			<section aria-labelledby="latest">
-				<h2 id="latest">Latest changes on <span class="mono">{page.at.rev}</span></h2>
+				<h2 id="latest">
+					Latest changes on <span class={['tag', { main: page.at.rev === 'main' }]}>
+						{page.at.rev}
+					</span>
+				</h2>
 				<Rail
 					repo={page.repo}
 					changesets={page.history}
@@ -68,9 +73,13 @@
 					continues={page.historyMore}
 				/>
 				<p class="all">
-					<a href={href({ repo: page.repo, view: 'log', rev: page.at.rev, path: '' })}>
+					<Button
+						look="line"
+						size="small"
+						href={href({ repo: page.repo, view: 'log', rev: page.at.rev, path: '' })}
+					>
 						All history
-					</a>
+					</Button>
 				</p>
 			</section>
 			<section aria-labelledby="refs">
@@ -79,12 +88,15 @@
 					{#each page.refs as ref (ref.name)}
 						<li>
 							<a
-								class="mono"
+								class={['tag', 'plain', { main: ref.name === 'main' }]}
 								href={href({ repo: page.repo, view: 'tree', rev: ref.rev, path: '' })}
 							>
 								{ref.name}
 							</a>
-							<a class="id mono" href={href({ repo: page.repo, view: 'changeset', rev: ref.id })}>
+							<a
+								class="id mono plain"
+								href={href({ repo: page.repo, view: 'changeset', rev: ref.id })}
+							>
 								{shortId(ref.id)}
 							</a>
 						</li>
@@ -101,7 +113,7 @@
 						{#each page.tags as tag (tag.name)}
 							<li>
 								<a
-									class="mono"
+									class="tag plain"
 									href={href({
 										repo: page.repo,
 										view: 'tree',
@@ -111,7 +123,10 @@
 								>
 									{tag.name}
 								</a>
-								<a class="id mono" href={href({ repo: page.repo, view: 'changeset', rev: tag.id })}>
+								<a
+									class="id mono plain"
+									href={href({ repo: page.repo, view: 'changeset', rev: tag.id })}
+								>
 									{shortId(tag.id)}
 								</a>
 							</li>
@@ -134,49 +149,44 @@
 		align-items: start;
 	}
 	aside section + section {
-		margin-top: var(--space-5);
+		margin-top: var(--space-6);
 	}
 	h2 {
-		font-size: var(--step-0);
-		font-weight: 700;
-		margin-bottom: var(--space-2);
+		font-size: 1.3rem;
+		margin-bottom: var(--space-3);
 	}
-	h2 .mono {
-		font-weight: 500;
+	h2 .tag {
+		vertical-align: 0.1em;
 	}
 	.names {
 		list-style: none;
 		margin: 0;
 		padding: 0;
-		font-size: var(--step--1);
 	}
 	.names li {
 		display: flex;
 		justify-content: space-between;
+		align-items: center;
 		gap: var(--space-3);
-		padding: var(--space-1) 0;
-		border-bottom: 1px solid var(--line);
+		padding: var(--space-2) 0;
+		border-bottom: 2px solid var(--line);
 	}
-	.names li > a:first-child {
+	.names .tag {
+		color: inherit;
 		overflow-wrap: anywhere;
 	}
+	.names .tag.main {
+		color: var(--plum);
+	}
+	.names .tag:hover {
+		text-decoration: underline;
+	}
 	.id {
-		color: var(--muted);
+		color: var(--soft);
 	}
 	.all,
 	.more {
-		margin: var(--space-2) 0 0;
-		font-size: var(--step--1);
-	}
-	.empty {
-		padding: var(--space-6) 0;
-		max-width: 40rem;
-	}
-	.empty h2 {
-		font-size: var(--step-2);
-	}
-	.empty p {
-		color: var(--muted);
+		margin-top: var(--space-3);
 	}
 	@media (max-width: 60rem) {
 		.columns {

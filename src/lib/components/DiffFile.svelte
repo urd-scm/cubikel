@@ -5,6 +5,7 @@
 <script lang="ts">
 	import { formatBytes } from '#lib/format.ts';
 	import { href } from '#lib/paths.ts';
+	import Icon from '#lib/ui/Icon.svelte';
 	import type { FileDiffView } from '#lib/types.ts';
 
 	let {
@@ -41,19 +42,24 @@
 
 <section class="file {file.change}" id={file.anchor} aria-labelledby="{file.anchor}-path">
 	<header>
-		<h3 id="{file.anchor}-path" class="path">
+		<Icon name="file" />
+		<h3 id="{file.anchor}-path" class="path written">
 			{#if file.fromPath && file.fromPath !== file.path}
 				<span class="from">{file.fromPath}</span><span class="arrow" aria-label="to"> → </span>
 			{/if}
 			{#if file.after}
-				<a href={href({ repo, view: 'blob', rev: changeset, path: file.path })}>{file.path}</a>
+				<a class="plain" href={href({ repo, view: 'blob', rev: changeset, path: file.path })}>
+					{file.path}
+				</a>
 			{:else if parent}
-				<a href={href({ repo, view: 'blob', rev: parent, path: file.path })}>{file.path}</a>
+				<a class="plain" href={href({ repo, view: 'blob', rev: parent, path: file.path })}>
+					{file.path}
+				</a>
 			{:else}
 				{file.path}
 			{/if}
 		</h3>
-		<span class="label">{file.label}</span>
+		<span class="became">{file.label}</span>
 		{#if file.added || file.removed}
 			<span class="counts">
 				<span class="plus">+{file.added}</span>
@@ -79,7 +85,7 @@
 		<div class="hunks">
 			<table>
 				<colgroup><col class="cn" /><col class="cn" /><col class="cs" /><col /></colgroup>
-				<thead class="visually-hidden">
+				<thead class="hidden">
 					<tr>
 						<th scope="col">Line before</th>
 						<th scope="col">Line after</th>
@@ -103,9 +109,7 @@
 
 <style>
 	.file {
-		background: var(--surface);
-		border: 1px solid var(--line);
-		border-radius: var(--radius);
+		border: 2px solid var(--edge);
 		margin-bottom: var(--space-4);
 		overflow: hidden;
 		scroll-margin-top: var(--space-4);
@@ -116,61 +120,55 @@
 	header {
 		display: flex;
 		flex-wrap: wrap;
-		align-items: baseline;
+		align-items: center;
 		gap: var(--space-2) var(--space-3);
 		padding: var(--space-2) var(--space-4);
-		background: var(--sunk);
-		border-bottom: 1px solid var(--line);
+		border-bottom: 2px solid var(--edge);
 	}
 	.path {
-		font-family: var(--font-code);
-		font-size: var(--step--1);
-		font-weight: 600;
+		font-size: 1rem;
 		overflow-wrap: anywhere;
 		flex: 1 1 auto;
 		min-width: 0;
 	}
-	.path a {
-		color: var(--text);
-	}
 	.from {
-		color: var(--muted);
+		color: var(--soft);
 	}
 	.arrow {
-		color: var(--muted);
+		color: var(--soft);
 	}
-	.label {
-		font-size: var(--step--1);
-		color: var(--muted);
+	.became {
+		font-size: var(--small);
+		color: var(--soft);
 	}
-	.added .label {
-		color: var(--added-mark);
+	.added .became {
+		color: var(--link);
 	}
-	.removed .label {
-		color: var(--removed-mark);
+	.removed .became {
+		color: var(--bad);
 	}
 	.counts {
-		font-family: var(--font-code);
-		font-size: var(--step--1);
+		font-family: var(--mono);
+		font-size: var(--small);
 		display: flex;
 		gap: var(--space-2);
 	}
 	.plus {
-		color: var(--added-mark);
+		color: var(--link);
 	}
 	.minus {
-		color: var(--removed-mark);
+		color: var(--bad);
 	}
 	.omitted {
 		margin: 0;
 		padding: var(--space-3) var(--space-4);
-		color: var(--muted);
-		font-size: var(--step--1);
+		color: var(--soft);
+		font-size: var(--small);
 	}
 	.hunks {
 		overflow-x: auto;
-		font-family: var(--font-code);
-		font-size: 0.8125rem;
+		font-family: var(--mono);
+		font-size: 0.875rem;
 		line-height: 1.6;
 		font-variant-ligatures: none;
 		tab-size: 4;
@@ -190,14 +188,14 @@
 		vertical-align: top;
 	}
 	.hunks :global(.h td) {
-		background: var(--hunk-bg);
-		color: var(--muted);
+		background: var(--tint);
+		color: var(--soft);
 		padding: 0.1rem var(--space-4);
 	}
 	.hunks :global(.n) {
 		text-align: right;
 		padding: 0 var(--space-2);
-		color: var(--muted);
+		color: var(--soft);
 		user-select: none;
 		min-width: 3.5rem;
 	}
@@ -211,20 +209,20 @@
 		padding-right: var(--space-4);
 	}
 	.hunks :global(.t i) {
-		color: var(--muted);
+		color: var(--soft);
 	}
 	.hunks :global(tr.a) {
-		background: var(--added-bg);
+		background: var(--add);
 	}
 	.hunks :global(tr.a .s),
 	.hunks :global(tr.a .n) {
-		color: var(--added-mark);
+		color: var(--link);
 	}
 	.hunks :global(tr.r) {
-		background: var(--removed-bg);
+		background: var(--del);
 	}
 	.hunks :global(tr.r .s),
 	.hunks :global(tr.r .n) {
-		color: var(--removed-mark);
+		color: var(--bad);
 	}
 </style>

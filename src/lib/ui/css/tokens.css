@@ -1,0 +1,123 @@
+/* Made from tokens.json: change that file, not this one. */
+:root {
+	--main: #f59ac0; /* main, and what lands on it */
+	--grape: #8440bd; /* agents, work done, what is chosen */
+	--plum: #2c1033; /* walls and text */
+	--paper: #fdf3ea; /* a room at work */
+	--clash: #ffd83a; /* someone must decide */
+	--fail: #d3260f; /* failed, or deletes */
+
+	--ink: var(--plum); /* walls of a drawn room */
+	--agent: var(--grape); /* the diamond of an agent */
+	--person: var(--plum); /* the ring of a person */
+	--done: var(--grape); /* the part of a room that is full */
+
+	--b: 2px; /* a thin wall */
+	--cut: 10px; /* a cut corner: the open tab and the page number, nothing else */
+
+	--quick: 0.14s; /* walls, colours */
+	--slow: 0.32s; /* filling up */
+
+	--body: 'Archivo Variable', 'Archivo', system-ui, sans-serif; /* text */
+	--head:
+		'Urd Walls Cut', 'Archivo Variable', 'Archivo', sans-serif; /* titles; it has no accents */
+	--mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace; /* code */
+
+	--page: #ffffff; /* the background */
+	--text: #2c1033; /* text */
+	--soft: #644e6a; /* details beside the text */
+	--edge: #2c1033; /* walls of fields, cards and menus */
+	--line: #ddd6df; /* thin lines between items */
+	--tint: #fdf3ea; /* under the pointer, quiet blocks */
+	--float: #ffffff; /* what comes over the page */
+	--work: #8440bd; /* grape on the page: chosen, focused, done */
+	--link: #7432ad; /* links */
+	--bad: #c4210c; /* red as text */
+	--add: #eadcf6; /* behind added lines, chosen rows */
+	--del: #fde0da; /* behind removed lines */
+	--shade: #2c103340; /* over the page, behind a dialog */
+	--fail-deep: #8c1405; /* a pressed button that deletes */
+	--own-wall: 0%; /* how much of its own colour a coloured button keeps in its walls */
+	--radio-wall: var(--edge); /* the ring of a chosen radio */
+	--bar-wall: var(--edge); /* the wall of a progress bar */
+	--bar-bed: var(--tint); /* the empty part of a progress bar */
+	--tk-keyword: #7432ad;
+	--tk-string: #a3195b;
+	--tk-string-expression: #a3195b;
+	--tk-comment: #6e5975;
+	--tk-constant: #9a4300;
+	--tk-function: #3b3aa6;
+	--tk-parameter: #7a4b00;
+	--tk-punctuation: #5a4660;
+	--tk-link: #7432ad;
+
+	color-scheme: light;
+}
+
+/* Night: chosen by the reader, or by their system when the page leaves it to it. */
+:root[data-theme='dark'],
+.dark {
+	--page: #1f0b25;
+	--text: #fdf3ea;
+	--soft: #c5b3ca;
+	--edge: #a48dab;
+	--line: #48304f;
+	--tint: #30173a;
+	--float: #30173a;
+	--work: #9552d0;
+	--link: #d3a6f7;
+	--bad: #ff8d7a;
+	--add: #46236a;
+	--del: #5c1d1c;
+	--shade: #00000099;
+	--fail-deep: #a81c0a;
+	--own-wall: 55%;
+	--radio-wall: var(--work);
+	--bar-wall: var(--line);
+	--bar-bed: var(--page);
+	--tk-keyword: #d3a6f7;
+	--tk-string: #ff9fc6;
+	--tk-string-expression: #ff9fc6;
+	--tk-comment: #b09cb6;
+	--tk-constant: #ffd166;
+	--tk-function: #adb9ff;
+	--tk-parameter: #ffc48a;
+	--tk-punctuation: #c5b3ca;
+	--tk-link: #d3a6f7;
+
+	color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+	:root[data-theme='system'] {
+		--page: #1f0b25;
+		--text: #fdf3ea;
+		--soft: #c5b3ca;
+		--edge: #a48dab;
+		--line: #48304f;
+		--tint: #30173a;
+		--float: #30173a;
+		--work: #9552d0;
+		--link: #d3a6f7;
+		--bad: #ff8d7a;
+		--add: #46236a;
+		--del: #5c1d1c;
+		--shade: #00000099;
+		--fail-deep: #a81c0a;
+		--own-wall: 55%;
+		--radio-wall: var(--work);
+		--bar-wall: var(--line);
+		--bar-bed: var(--page);
+		--tk-keyword: #d3a6f7;
+		--tk-string: #ff9fc6;
+		--tk-string-expression: #ff9fc6;
+		--tk-comment: #b09cb6;
+		--tk-constant: #ffd166;
+		--tk-function: #adb9ff;
+		--tk-parameter: #ffc48a;
+		--tk-punctuation: #c5b3ca;
+		--tk-link: #d3a6f7;
+
+		color-scheme: dark;
+	}
+}

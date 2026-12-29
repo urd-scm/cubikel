@@ -13,7 +13,7 @@
 	const rootName = $derived(repo.slice(repo.lastIndexOf('/') + 1));
 </script>
 
-<nav class="trail" aria-label="Path">
+<nav class="trail crumbs" aria-label="Path">
 	<ol>
 		<li><a href={href({ repo, view, rev, path: '' })}>{rootName}</a></li>
 		{#each trail as crumb, i (crumb.path)}
@@ -29,24 +29,10 @@
 </nav>
 
 <style>
-	ol {
-		display: flex;
-		flex-wrap: wrap;
-		list-style: none;
-		margin: 0 0 var(--space-3);
-		padding: 0;
-		font-family: var(--font-code);
-		font-size: var(--step--1);
+	.crumbs {
+		margin-bottom: var(--space-3);
 	}
 	li {
 		overflow-wrap: anywhere;
-	}
-	li + li::before {
-		content: '/';
-		color: var(--muted);
-		padding: 0 0.4em;
-	}
-	[aria-current='page'] {
-		font-weight: 700;
 	}
 </style>

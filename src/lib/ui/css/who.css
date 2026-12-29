@@ -1,0 +1,137 @@
+/* Who and what */
+.who {
+	--s: 2.4rem;
+	width: var(--s);
+	height: var(--s);
+	display: inline-grid;
+	place-items: center;
+	font: 700 calc(var(--s) * 0.5)/1 var(--head);
+	flex: none;
+	user-select: none;
+}
+.who.person {
+	border-radius: 50%;
+	background: var(--text);
+	color: var(--page);
+}
+.who.agent {
+	background: var(--work);
+	color: #fff;
+	clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+	font-size: calc(var(--s) * 0.42);
+}
+/* Side by side, each one is cut where the next begins, so they never touch, on any background. */
+.whos {
+	--s: 2.4rem;
+	--over: calc(var(--s) * 0.12);
+	--gap: 3px;
+	display: inline-flex;
+}
+.whos > .who {
+	--s: inherit;
+}
+.whos > * + * {
+	margin-left: calc(var(--over) * -1);
+}
+.whos > :has(+ .person) {
+	mask: radial-gradient(
+		circle at calc(var(--s) * 1.5 - var(--over)) 50%,
+		#0000 calc(var(--s) / 2 + var(--gap)),
+		#000 calc(var(--s) / 2 + var(--gap) + 0.5px)
+	);
+}
+.whos > :has(+ .agent) {
+	--at: calc(50% + (var(--s) / 2 - var(--over)) * 0.7071 - var(--gap));
+	mask:
+		linear-gradient(135deg, #000 var(--at), #0000 calc(var(--at) + 0.5px)),
+		linear-gradient(45deg, #000 var(--at), #0000 calc(var(--at) + 0.5px));
+}
+.state {
+	display: inline-flex;
+	vertical-align: middle;
+	align-items: center;
+	gap: 0.5rem;
+	font-weight: 600;
+	white-space: nowrap;
+}
+.state svg {
+	width: 1.7rem;
+	height: 1.7rem;
+	flex: none;
+}
+.tag {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.4rem;
+	padding: 0.1rem 0.55rem;
+	font-size: 0.9rem;
+	font-weight: 600;
+	background: var(--tint);
+}
+.tag.work {
+	background: var(--work);
+	color: #fff;
+}
+.tag.main {
+	background: var(--main);
+	color: var(--plum);
+}
+.tag.clash {
+	background: var(--clash);
+	color: var(--plum);
+}
+.tag.fail {
+	background: var(--fail);
+	color: #fff;
+}
+.chip {
+	--b: 2px;
+	--wall: var(--edge);
+	--fill: var(--page);
+	--up: 0%;
+	display: inline-flex;
+	align-items: center;
+	gap: 0.3rem;
+	padding: 0.25rem 0.4rem 0.25rem 0.8rem;
+	font-weight: 600;
+}
+.chip button {
+	border: 0;
+	background: none;
+	padding: 0.3rem;
+	line-height: 0;
+	cursor: pointer;
+}
+.chip button:hover {
+	background: var(--main);
+	color: var(--plum);
+}
+.chip svg {
+	width: 0.8rem;
+	height: 0.8rem;
+}
+.count {
+	min-width: 1.5rem;
+	padding: 0 0.4rem;
+	text-align: center;
+	font-size: 0.85rem;
+	font-weight: 700;
+	background: var(--work);
+	color: #fff;
+	display: inline-block;
+}
+
+.check {
+	display: flex;
+	gap: 0.65rem;
+	align-items: center;
+}
+.check::before {
+	content: '';
+	width: 1.4rem;
+	height: 1.4rem;
+	flex: none;
+	background: var(--work)
+		url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='2.6'%3E%3Cpath d='M3.500 8l3 3 6-6.500'/%3E%3C/svg%3E")
+		center / 100% no-repeat;
+}

@@ -1,0 +1,7 @@
+/* Urd Walls, our own letters, for titles. */
+@font-face {
+	font-family: 'Urd Walls Cut';
+	src: url('../fonts/urd-walls-cut-bold.woff2') format('woff2');
+	font-weight: 700;
+	font-display: swap;
+}

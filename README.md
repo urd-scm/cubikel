@@ -103,6 +103,14 @@ read, and `shared`, which it reads: the tests check that the pages, diffs and ra
 
 CI runs both, against an `urdd` built from the commit of Urd the client is generated from.
 
+## Its look
+
+`src/lib/ui` holds the parts of Urd's UI kit the forge uses: the design tokens (colours by day
+and at night, sizes, fonts), the styles, a few components, and the drawings. They are copies:
+they are made in the kit and not changed here. `src/app.css` adds what only the forge has.
+
+Each repository has a picture, drawn from its name: the same name always gives the same one.
+
 ## The client of Urd's API
 
 `src/lib/gen` is generated with [buf](https://buf.build) and `protoc-gen-es` from Urd's

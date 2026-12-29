@@ -1,0 +1,184 @@
+/* Going around */
+.tabs {
+	display: flex;
+	gap: 0.3rem;
+	padding: 0 1rem;
+	background: linear-gradient(var(--edge) 0 0) bottom / 100% 4px no-repeat;
+	overflow: auto hidden;
+	scrollbar-width: none;
+} /* the line is inside, so the open tab can cover it and nothing scrolls up or down */
+.tab {
+	text-decoration: none;
+	--wall: transparent;
+	--fill: transparent;
+	--b: 4px;
+	padding: 0.7rem 1.2rem 0.8rem;
+	font-weight: 600;
+	cursor: pointer;
+	color: var(--soft);
+	white-space: nowrap;
+	flex: none;
+	transition: --c var(--quick) ease-out;
+}
+/* An open tab is a room: three walls, open on what it shows. */
+.tab::before,
+.tab::after {
+	clip-path: polygon(
+		var(--k) 0,
+		calc(100% - var(--k)) 0,
+		100% var(--k),
+		100% 100%,
+		0 100%,
+		0 var(--k)
+	);
+}
+.tab::after {
+	bottom: 0;
+}
+.tab:not([aria-selected='true'], [aria-current='page'])::before,
+.tab:not([aria-selected='true'], [aria-current='page'])::after {
+	bottom: 4px;
+}
+.tab:hover {
+	--c: var(--cut);
+	--fill: var(--tint);
+	--wall: var(--tint);
+	color: var(--text);
+}
+.tab:is([aria-selected='true'], [aria-current='page']) {
+	--c: var(--cut);
+	--wall: var(--edge);
+	--fill: var(--page);
+	color: var(--text);
+}
+.tab:focus-visible {
+	outline-offset: -8px;
+}
+.panel {
+	padding: 1.4rem 1rem;
+}
+.crumbs ol,
+.pages {
+	display: flex;
+	flex-wrap: wrap;
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	gap: 0.3rem;
+	align-items: center;
+}
+.crumbs li + li::before {
+	content: '/';
+	margin-right: 0.3rem;
+	color: var(--soft);
+}
+.crumbs [aria-current] {
+	font-weight: 600;
+}
+.nav {
+	display: grid;
+	gap: 2px;
+}
+.nav a {
+	display: flex;
+	gap: 0.7rem;
+	align-items: center;
+	padding: 0.55rem 0.8rem;
+	color: var(--text);
+	text-decoration: none;
+	font-weight: 600;
+}
+.nav a:hover {
+	background: var(--tint);
+}
+.nav a[aria-current] {
+	background: var(--text);
+	color: var(--page);
+}
+.nav a > span {
+	margin-left: auto;
+}
+.steps {
+	display: flex;
+	gap: 10px;
+	background: var(--main);
+	padding: 12px 12px 1.6rem;
+	overflow-x: auto;
+	color: var(--plum);
+}
+.steps > div {
+	--c: 16px;
+	--b: 7px;
+	--wall: var(--plum);
+	--fill: var(--paper);
+	flex: 1 0 9rem;
+	min-height: 7rem;
+	padding: 0.5rem 1rem;
+	font-weight: 600;
+	display: flex;
+	align-items: end;
+}
+.steps small {
+	display: block;
+	font-size: 0.85rem;
+	font-weight: 400;
+	color: inherit;
+}
+.steps > .is-full {
+	--up: 100%;
+	color: #fff;
+}
+.steps > .later {
+	--fill: var(--main);
+}
+/* Not started: the walls of a planned room, with small gaps and whole corners. */
+.steps > .later::before {
+	mask:
+		linear-gradient(#000 0 0) no-repeat 26% -1px / 9px calc(var(--b) + 2px),
+		linear-gradient(#000 0 0) no-repeat 50% -1px / 9px calc(var(--b) + 2px),
+		linear-gradient(#000 0 0) no-repeat 74% -1px / 9px calc(var(--b) + 2px),
+		linear-gradient(#000 0 0) no-repeat -1px 42% / calc(var(--b) + 2px) 9px,
+		linear-gradient(#000 0 0) no-repeat calc(100% + 1px) 42% / calc(var(--b) + 2px) 9px,
+		linear-gradient(#000 0 0) no-repeat -1px 76% / calc(var(--b) + 2px) 9px,
+		linear-gradient(#000 0 0) no-repeat calc(100% + 1px) 76% / calc(var(--b) + 2px) 9px,
+		linear-gradient(#000 0 0);
+	mask-composite: exclude;
+}
+.steps > .later::after {
+	bottom: -1px;
+}
+.tree,
+.tree ul {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+.tree ul {
+	padding-left: 1.3rem;
+}
+.tree summary,
+.tree a {
+	display: flex;
+	gap: 0.5rem;
+	align-items: center;
+	padding: 0.28rem 0.5rem;
+	cursor: pointer;
+	color: var(--text);
+	text-decoration: none;
+}
+.tree :is(summary, a):hover,
+.tree [aria-current] {
+	background: var(--tint);
+}
+.tree svg {
+	width: 1.1rem;
+	height: 1.1rem;
+	flex: none;
+}
+.tree summary {
+	list-style: none;
+	font-weight: 600;
+}
+.tree b {
+	margin-left: auto;
+}

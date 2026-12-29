@@ -12,6 +12,8 @@ export default defineConfig(
 	includeIgnoreFile(gitignorePath),
 	// The client generated from Urd's protocol.
 	{ ignores: ['src/lib/gen/**'] },
+	// The drawings of Urd's UI kit, checked where they are made.
+	{ ignores: ['src/lib/ui/draw.js', 'src/lib/ui/draw.d.ts'] },
 	js.configs.recommended,
 	ts.configs.recommendedTypeChecked,
 	svelte.configs.recommended,

@@ -1,9 +1,12 @@
 <!--
-	The top of a repository's pages: its name, what it is, its views, and the revision
+	The top of a repository's pages: its name, what it is, its picture, its views, and the revision
 	picker, which takes a ref, a tag, the start of an id or git#id.
 -->
 <script lang="ts">
+	import Picture from '#lib/components/Picture.svelte';
 	import { href, splitPath } from '#lib/paths.ts';
+	import Button from '#lib/ui/Button.svelte';
+	import Tabs from '#lib/ui/Tabs.svelte';
 
 	type Tab = 'files' | 'history' | 'refs' | 'tags' | null;
 
@@ -43,133 +46,120 @@
 </script>
 
 <div class="head">
-	<div class="title">
+	<div class="naming">
 		<h1>
-			<a href={href({ repo, view: 'home' })}>
+			<a class="plain" href={href({ repo, view: 'home' })}>
 				{#each names as name, i (i)}{#if i > 0}<span class="sep">/</span>{/if}{name}{/each}
 			</a>
 		</h1>
-		{#if description}<p class="description">{description}</p>{/if}
+		{#if description}<p class="soft">{description}</p>{/if}
 	</div>
+	<Picture {repo} />
+</div>
+
+<div class="views">
+	<Tabs
+		label="Views of {repo}"
+		tabs={tabs.map((t) => ({ label: t.label, href: t.to, current: tab === t.id }))}
+	/>
 	<form class="picker" method="GET" action={href({ repo, view: 'go' })} role="search">
 		<label for="rev">Revision</label>
-		<input
-			id="rev"
-			name="rev"
-			value={rev ?? ''}
-			placeholder="main, v1.0, 3f2a91, git#1a2b"
-			autocomplete="off"
-			autocapitalize="off"
-			spellcheck="false"
-			required
-		/>
+		<span class="field">
+			<input
+				id="rev"
+				name="rev"
+				value={rev ?? ''}
+				placeholder="main, v1.0, 3f2a91, git#1a2b"
+				autocomplete="off"
+				autocapitalize="off"
+				spellcheck="false"
+				required
+			/>
+		</span>
 		<input type="hidden" name="view" value={view} />
 		{#if path !== ''}<input type="hidden" name="path" value={path} />{/if}
-		<button type="submit">Go</button>
+		<Button type="submit" look="line" size="small">Go</Button>
 	</form>
 </div>
 
-<nav class="tabs" aria-label="Views of {repo}">
-	{#each tabs as t (t.id)}
-		<a href={t.to} aria-current={tab === t.id ? 'page' : undefined}>{t.label}</a>
-	{/each}
-</nav>
-
 <style>
 	.head {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: flex-end;
-		justify-content: space-between;
-		gap: var(--space-4);
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 32rem);
+		gap: var(--space-5);
+		min-height: 8rem;
+	}
+	.naming {
+		align-self: center;
+		padding: var(--space-3) 0;
+		display: grid;
+		gap: var(--space-2);
 	}
 	h1 {
-		font-size: var(--step-3);
-		font-weight: 750;
-		letter-spacing: -0.01em;
+		font-size: 2.5rem;
+		overflow-wrap: anywhere;
 	}
-	h1 a {
+	h1 a:hover {
 		color: var(--text);
 	}
 	.sep {
-		color: var(--muted);
-		font-weight: 400;
+		color: var(--soft);
 		padding: 0 0.15em;
 	}
-	.description {
-		margin: var(--space-1) 0 0;
-		color: var(--muted);
+	/* The line under the tabs goes on under the picker, and the open tab stands on it. */
+	.views {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: end;
+		justify-content: space-between;
+		gap: 0 var(--space-4);
+		padding-top: var(--space-3);
+		margin-bottom: var(--space-5);
+		background: linear-gradient(var(--edge) 0 0) bottom / 100% 4px no-repeat;
 	}
 	.picker {
 		display: flex;
-		align-items: stretch;
-		border: 1px solid var(--line-strong);
-		border-radius: var(--radius);
-		background: var(--surface);
-		overflow: hidden;
-		min-width: min(100%, 22rem);
-	}
-	.picker:focus-within {
-		outline: 2px solid var(--focus);
-		outline-offset: 1px;
+		align-items: center;
+		gap: var(--space-2);
+		padding-bottom: var(--space-3);
+		font-size: var(--small);
 	}
 	.picker label {
-		display: flex;
-		align-items: center;
+		color: var(--soft);
+	}
+	.picker .field {
+		min-height: 2rem;
+		width: 17rem;
 		padding: 0 var(--space-3);
-		font-size: var(--step--1);
-		color: var(--muted);
-		border-right: 1px solid var(--line);
-		background: var(--sunk);
 	}
-	.picker input {
-		flex: 1;
-		min-width: 0;
-		font: inherit;
-		font-family: var(--font-code);
-		font-size: var(--step--1);
-		color: var(--text);
-		background: none;
-		border: 0;
-		padding: var(--space-2) var(--space-3);
+	.picker .field input {
+		padding: 0.2rem 0;
+		font-family: var(--mono);
+		font-size: 0.85rem;
 	}
-	.picker input:focus {
-		outline: none;
+	@media (max-width: 60rem) {
+		.views {
+			flex-direction: column-reverse;
+			align-items: stretch;
+		}
+		.picker .field {
+			flex: 1;
+			width: auto;
+			min-width: 0;
+		}
 	}
-	.picker button {
-		font: inherit;
-		font-weight: 700;
-		color: var(--text);
-		background: var(--sunk);
-		border: 0;
-		border-left: 1px solid var(--line);
-		padding: 0 var(--space-4);
-		cursor: pointer;
-	}
-	.picker button:hover {
-		color: var(--link);
-	}
-	.tabs {
-		display: flex;
-		gap: var(--space-5);
-		margin: var(--space-4) 0 var(--space-5);
-		border-bottom: 1px solid var(--line);
-		overflow-x: auto;
-	}
-	.tabs a {
-		color: var(--muted);
-		padding: var(--space-2) 0;
-		border-bottom: 3px solid transparent;
-		margin-bottom: -1px;
-		font-weight: 650;
-		white-space: nowrap;
-	}
-	.tabs a:hover {
-		color: var(--text);
-		text-decoration: none;
-	}
-	.tabs a[aria-current='page'] {
-		color: var(--text);
-		border-bottom-color: var(--strand-teal);
+	@media (max-width: 44rem) {
+		.head {
+			grid-template-columns: minmax(0, 1fr);
+			grid-template-rows: 5rem auto;
+			gap: 0;
+			min-height: 0;
+		}
+		.head > :global(.picture) {
+			order: -1;
+		}
+		.naming {
+			padding: var(--space-4) 0 var(--space-2);
+		}
 	}
 </style>

@@ -5,6 +5,8 @@
 	import PathTrail from '#lib/components/PathTrail.svelte';
 	import Readme from '#lib/components/Readme.svelte';
 	import RepoHeader from '#lib/components/RepoHeader.svelte';
+	import Button from '#lib/ui/Button.svelte';
+	import Sign from '#lib/ui/Sign.svelte';
 	import { formatBytes, plural } from '#lib/format.ts';
 	import { href } from '#lib/paths.ts';
 	import type { TreePage } from '#lib/server/pages.ts';
@@ -40,7 +42,7 @@
 	<PathTrail repo={page.repo} rev={page.at.rev} path={page.path} />
 	<p class="links">
 		{#if page.totals}
-			<span class="muted">
+			<span class="soft">
 				{plural(page.totals.files, 'file')}{#if page.totals.dirs > 0}, {plural(
 						page.totals.dirs,
 						'folder'
@@ -52,15 +54,18 @@
 	</p>
 </div>
 {#if page.restricted}
-	<p>
-		This folder is in the restricted region <span class="mono">{page.restricted.region}</span>: the
-		names and sizes of its files are shown, not their contents.
-		{#if page.restricted.folder !== page.path}<a
-				href={href({ ...location, path: page.restricted.folder })}
-			>
-				The folder of the region
-			</a>.{/if}
-	</p>
+	<div class="note">
+		<Sign state="private" />
+		<p>
+			This folder is in the restricted region <span class="mono">{page.restricted.region}</span>:
+			the names and sizes of its files are shown, not their contents.
+			{#if page.restricted.folder !== page.path}<a
+					href={href({ ...location, path: page.restricted.folder })}
+				>
+					The folder of the region
+				</a>.{/if}
+		</p>
+	</div>
 {/if}
 {#if page.after !== null}
 	<p class="paging">
@@ -71,7 +76,9 @@
 <Listing repo={page.repo} rev={page.at.rev} path={page.path} entries={page.entries} />
 {#if page.next !== null}
 	<p class="paging">
-		<a href="{href(location)}?after={encodeURIComponent(page.next)}">More entries</a>
+		<Button look="line" href="{href(location)}?after={encodeURIComponent(page.next)}">
+			More entries
+		</Button>
 	</p>
 {/if}
 {#if page.readme}
@@ -87,17 +94,19 @@
 		flex-wrap: wrap;
 		justify-content: space-between;
 		align-items: baseline;
-		gap: var(--space-2) var(--space-4);
+		gap: 0 var(--space-4);
 	}
 	.links {
 		display: flex;
 		flex-wrap: wrap;
-		gap: var(--space-3);
-		margin: 0 0 var(--space-3);
-		font-size: var(--step--1);
+		gap: var(--space-1) var(--space-3);
+		margin-bottom: var(--space-3);
+		font-size: var(--small);
+	}
+	.note {
+		margin-bottom: var(--space-4);
 	}
 	.paging {
-		font-size: var(--step--1);
 		margin: var(--space-3) 0;
 	}
 </style>

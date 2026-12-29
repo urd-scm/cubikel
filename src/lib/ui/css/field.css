@@ -1,0 +1,136 @@
+/* Fields */
+.label {
+	display: grid;
+	gap: 0.35rem;
+	font-weight: 600;
+}
+.label small,
+.hint {
+	font-weight: 400;
+	color: var(--soft);
+	font-size: 0.92rem;
+}
+.label small.bad {
+	color: var(--bad);
+	font-weight: 600;
+}
+.field {
+	--b: 2px;
+	--t: var(--b);
+	--wall: var(--edge);
+	--fill: var(--page);
+	--up: 0%;
+	display: flex;
+	align-items: center;
+	gap: 0.6rem;
+	min-height: 2.75rem;
+	padding: 0 0.85rem;
+	font-weight: 400;
+}
+.field:hover {
+	--fill: var(--tint);
+}
+.field:focus-within,
+.field.is-focus {
+	--wall: var(--work);
+	--b: 3px;
+	--fill: var(--page);
+}
+.field > input,
+.field > select,
+.field > textarea {
+	flex: 1;
+	min-width: 0;
+	width: 100%;
+	border: 0;
+	background: none;
+	padding: 0.55rem 0;
+	outline: 0;
+	appearance: none;
+}
+.field > textarea {
+	resize: none;
+	min-height: 5.5rem;
+	display: block;
+}
+/* Our own handle to make a text area taller. It also grows by itself while you write. */
+.grip {
+	position: absolute;
+	right: var(--b);
+	bottom: var(--b);
+	width: 1.3rem;
+	height: 1.3rem;
+	cursor: ns-resize;
+	touch-action: none;
+}
+.grip::before {
+	content: '';
+	position: absolute;
+	inset: 0;
+	background: var(--wall);
+	clip-path: polygon(
+		100% 15%,
+		100% 35%,
+		35% 100%,
+		15% 100%,
+		100% 15%,
+		100% 58%,
+		100% 78%,
+		78% 100%,
+		58% 100%,
+		100% 58%
+	);
+}
+.field svg {
+	width: 1.15rem;
+	height: 1.15rem;
+	flex: none;
+}
+.field > select {
+	cursor: pointer;
+}
+.field > select option {
+	background: var(--float);
+	color: var(--text);
+}
+.field > .choose {
+	flex: 1;
+	min-width: 0;
+	align-self: stretch;
+	border: 0;
+	background: none;
+	padding: 0.55rem 0;
+	text-align: left;
+	cursor: pointer;
+	outline: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.field:has(.choose) {
+	cursor: pointer;
+}
+.field:has(.choose) svg {
+	transition: rotate var(--quick) ease-out;
+}
+.field:has(> .choose[aria-expanded='true']) svg {
+	rotate: 180deg;
+}
+.field ::placeholder {
+	color: var(--soft);
+	opacity: 1;
+}
+.field.wrong {
+	--wall: var(--bad);
+	--b: 3px;
+}
+.field:has(:disabled) {
+	--wall: transparent;
+	--fill: transparent;
+	outline: var(--b) dashed var(--edge);
+	outline-offset: calc(var(--b) * -1);
+	color: var(--soft);
+}
+.field input[type='search']::-webkit-search-cancel-button {
+	display: none;
+}
