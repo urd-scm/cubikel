@@ -24,7 +24,6 @@ import {
 	RefsResponseSchema,
 	TagChangesetsResponseSchema,
 	TagResponseSchema,
-	TagsResponseSchema,
 	type Entry
 } from '../gen/urd/repo/v1/repo_pb.js';
 import {
@@ -130,12 +129,11 @@ const answers: Record<string, (body: Buffer) => Answer> = {
 		const ref = refNames.includes(name) ? { head: bytesOf(ID) } : undefined;
 		return { message: ReferenceResponseSchema, value: { ref } };
 	},
-	'urd.repo.v1.Repo/Tags': () => ({
-		message: TagsResponseSchema,
-		value: { tags: [{ name: 'v1.0' }] }
-	}),
 	'urd.repo.v1.Repo/Tag': () => ({ message: TagResponseSchema, value: {} }),
-	'urd.repo.v1.Repo/TagChangesets': () => ({ message: TagChangesetsResponseSchema, value: {} }),
+	'urd.repo.v1.Repo/TagChangesets': () => ({
+		message: TagChangesetsResponseSchema,
+		value: { tags: [{ name: 'v1.0', changeset: bytesOf(ID) }] }
+	}),
 	'urd.regions.v1.Regions/List': () => ({ message: ListResponseSchema, value: { regions } }),
 	'urd.repo.v1.Repo/Caller': () => ({ message: CallerResponseSchema, value: { user: 'forge' } }),
 	'urd.repo.v1.Repo/Entry': (body) => {
@@ -372,10 +370,10 @@ describe('a Markdown file', () => {
 });
 
 describe('the menu of revisions', () => {
-	it('lists main first though other refs come before it, then the first tags', async () => {
+	it('lists main first though other refs come before it, then the newest tags', async () => {
 		const { tree, MENU_NAMES } = await import('./pages');
 		const page = await tree({ repo: 'fixture', view: 'tree', rev: 'main', path: '' }, null);
-		expect(page.names.refs.map((ref) => ref.name)).toEqual(['main', 'a1', 'a2', 'a3', 'a4', 'a5']);
+		expect(page.names.refs.map((ref) => ref.name)).toEqual(['main', 'a7', 'a6', 'a5', 'a4', 'a3']);
 		expect(page.names.refs).toHaveLength(MENU_NAMES);
 		expect(page.names.tags).toEqual([{ name: 'v1.0', rev: 'tag#v1.0' }]);
 	});
@@ -383,7 +381,8 @@ describe('the menu of revisions', () => {
 	it('keeps the names a few seconds, then reads them again', async () => {
 		const { tree } = await import('./pages');
 		const open = () => tree({ repo: 'fixture', view: 'tree', rev: 'main', path: '' }, null);
-		const reads = () => calls.filter((call) => call.method === 'urd.repo.v1.Repo/Tags').length;
+		const reads = () =>
+			calls.filter((call) => call.method === 'urd.repo.v1.Repo/TagChangesets').length;
 		const now = vi.spyOn(Date, 'now');
 		try {
 			const start = 4_000_000_000_000;

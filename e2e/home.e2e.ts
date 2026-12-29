@@ -31,6 +31,11 @@ test('a repository shows its README, its files, its latest changes, refs and tag
 	);
 
 	await expect(page.getByRole('link', { name: 'Count to 120' })).toBeVisible();
+	const latest = page.getByRole('region', { name: /^Latest changes/ });
+	await expect(latest.getByRole('listitem')).toHaveCount(5);
+	await expect(
+		page.getByRole('region', { name: 'Refs' }).getByRole('listitem').first()
+	).toContainText('main');
 	await expect(page.getByRole('link', { name: 'feature/nested-name' })).toHaveAttribute(
 		'href',
 		'/fixture/tree/feature%2Fnested-name'

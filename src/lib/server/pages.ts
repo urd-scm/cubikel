@@ -61,6 +61,7 @@ import { colourDiff } from './diff-colours';
 import { highlightCached, escapeHtml, plainLines, MAX_HIGHLIGHT_LINES } from './highlight';
 import { languagesOf } from './languages';
 import { renderMarkdown } from './markdown';
+import { namesPage } from './names';
 import { callerOf, clients, deniedRegion, failure, regionsOf, type Clients } from './urd';
 
 /** The most entries of a directory on one page. */
@@ -71,6 +72,8 @@ export const HISTORY_PAGE = 50;
 export const DIFF_PAGE = 100;
 /** The most refs or tags on one page. */
 export const NAMES_PAGE = 100;
+/** The most changesets, refs and tags beside the files of a repository's home. */
+export const HOME_NAMES = 5;
 /** The most refs, and the most tags, in the menu of revisions. */
 export const MENU_NAMES = 6;
 /** The largest file the forge shows; a larger one is named, with a link to its bytes. */
@@ -304,23 +307,23 @@ function menuNames(c: Clients): Promise<Names> {
 	return names;
 }
 
-/** The first refs and tags: `main` before the others. */
+/** The newest refs and tags: `main` before the others. */
 async function readNames(c: Clients): Promise<Names> {
-	const limit = BigInt(MENU_NAMES);
-	const [main, refs, tags] = await Promise.all([
-		c.repo.reference({ name: 'main' }),
-		c.repo.refs({ limit }),
-		c.repo.tags({ limit })
+	const [refs, tags, main] = await Promise.all([
+		namesPage(c, 'refs', MENU_NAMES),
+		namesPage(c, 'tags', MENU_NAMES),
+		c.repo.reference({ name: 'main' })
 	]);
+	// Where refs are too many to be ordered, `main` may be past the first ones.
 	const names = mainFirst(
-		refs.refs.map((r) => r.name),
+		refs.names.map((r) => r.name),
 		main.ref !== undefined,
 		MENU_NAMES
 	);
 	const tagged = await taggedNames(c, names);
 	return {
 		refs: names.map((name) => ({ name, rev: refRevision(name, tagged.has(name)) })),
-		tags: tags.tags.map((t) => ({ name: t.name, rev: tagRevision(t.name) }))
+		tags: tags.names.map(({ name }) => ({ name, rev: tagRevision(name) }))
 	};
 }
 
@@ -380,16 +383,16 @@ export async function home(repo: string) {
 		const at = bytes(start.id);
 		const [listing, history, refs, tags, changeset, access, names] = await Promise.all([
 			c.repo.listDir({ at, limit: BigInt(LISTING_PAGE) }),
-			c.view.history({ include: [at], limit: 8n }),
-			c.repo.refs({ limit: 12n }),
-			c.repo.tagChangesets({ limit: 12n }),
+			c.view.history({ include: [at], limit: BigInt(HOME_NAMES) }),
+			namesPage(c, 'refs', HOME_NAMES),
+			namesPage(c, 'tags', HOME_NAMES),
 			readChangeset(c, start.id),
 			accessOf(c),
 			menu
 		]);
 		const tagged = await taggedNames(
 			c,
-			refs.refs.map((r) => r.name)
+			refs.names.map((r) => r.name)
 		);
 		const entries = listing.listing?.entries ?? [];
 		const dirs = entries.reduce(
@@ -412,17 +415,13 @@ export async function home(repo: string) {
 			languages,
 			history: history.changesets.map(changesetView),
 			historyMore: history.rest !== undefined,
-			refs: refs.refs.map((r) => ({
-				name: r.name,
-				rev: refRevision(r.name, tagged.has(r.name)),
-				id: toHex(r.ref?.head ?? new Uint8Array())
+			refs: refs.names.map(({ name, id }) => ({
+				name,
+				rev: refRevision(name, tagged.has(name)),
+				id
 			})),
 			refsMore: refs.more,
-			tags: tags.tags.map((t) => ({
-				name: t.name,
-				rev: tagRevision(t.name),
-				id: toHex(t.changeset)
-			})),
+			tags: tags.names.map(({ name, id }) => ({ name, rev: tagRevision(name), id })),
 			tagsMore: tags.more
 		};
 	});
@@ -787,58 +786,47 @@ async function changesetsOf(c: Clients, ids: string[]): Promise<Map<string, Chan
 	return found;
 }
 
-/** A page of the refs, each with the changeset it is at. */
+/** A page of the refs, `main` first and then the newest, each with the changeset it is at. */
 export async function refs(repo: string, after: string | null) {
 	const c = clients(repo);
 	return reading(repo, async () => {
-		const page = await c.repo.refs({ after: after ?? undefined, limit: BigInt(NAMES_PAGE) });
-		const ids = page.refs.map((r) => toHex(r.ref?.head ?? new Uint8Array()));
+		const page = await namesPage(c, 'refs', NAMES_PAGE, after);
+		const names = page.names.map((r) => r.name);
 		const [found, tagged] = await Promise.all([
-			changesetsOf(c, ids),
-			taggedNames(
+			changesetsOf(
 				c,
-				page.refs.map((r) => r.name)
-			)
+				page.names.map((r) => r.id)
+			),
+			taggedNames(c, names)
 		]);
-		const rows: NamedView[] = page.refs.map((r, i) => ({
-			name: r.name,
-			rev: refRevision(r.name, tagged.has(r.name)),
-			id: ids[i],
-			changeset: found.get(ids[i]) ?? null
+		const rows: NamedView[] = page.names.map(({ name, id }) => ({
+			name,
+			rev: refRevision(name, tagged.has(name)),
+			id,
+			changeset: found.get(id) ?? null
 		}));
-		return {
-			kind: 'refs' as const,
-			repo,
-			rows,
-			after,
-			next: page.more ? (page.refs[page.refs.length - 1]?.name ?? null) : null
-		};
+		const next = page.more ? (names.at(-1) ?? null) : null;
+		return { kind: 'refs' as const, repo, rows, after, next };
 	});
 }
 
-/** A page of the tags, each with the changeset it names. */
+/** A page of the tags, the newest first, each with the changeset it names. */
 export async function tags(repo: string, after: string | null) {
 	const c = clients(repo);
 	return reading(repo, async () => {
-		const page = await c.repo.tagChangesets({
-			after: after ?? undefined,
-			limit: BigInt(NAMES_PAGE)
-		});
-		const ids = page.tags.map((t) => toHex(t.changeset));
-		const found = await changesetsOf(c, ids);
-		const rows: NamedView[] = page.tags.map((t, i) => ({
-			name: t.name,
-			rev: tagRevision(t.name),
-			id: ids[i],
-			changeset: found.get(ids[i]) ?? null
+		const page = await namesPage(c, 'tags', NAMES_PAGE, after);
+		const found = await changesetsOf(
+			c,
+			page.names.map((t) => t.id)
+		);
+		const rows: NamedView[] = page.names.map(({ name, id }) => ({
+			name,
+			rev: tagRevision(name),
+			id,
+			changeset: found.get(id) ?? null
 		}));
-		return {
-			kind: 'tags' as const,
-			repo,
-			rows,
-			after,
-			next: page.more ? (page.tags[page.tags.length - 1]?.name ?? null) : null
-		};
+		const next = page.more ? (page.names.at(-1)?.name ?? null) : null;
+		return { kind: 'tags' as const, repo, rows, after, next };
 	});
 }
 
