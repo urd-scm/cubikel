@@ -101,6 +101,9 @@
 		padding: var(--space-2);
 		margin-left: calc(var(--space-2) * -1);
 	}
+	.home:hover {
+		background: none;
+	}
 	main {
 		max-width: var(--wide);
 		margin: 0 auto;

@@ -40,6 +40,7 @@
 	bottom: 4px;
 }
 .tab:hover {
+	background: none; /* a tab can be a link, and links turn pink */
 	--c: var(--cut);
 	--fill: var(--tint);
 	--wall: var(--tint);
