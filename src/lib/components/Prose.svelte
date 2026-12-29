@@ -119,6 +119,16 @@
 		border: 2px solid var(--line);
 		padding: var(--space-1) var(--space-3);
 	}
+	.prose :global(thead) {
+		background: var(--add);
+	}
+	/* Only a table with a header is one of data: HTML also uses tables to place things. */
+	.prose :global(thead ~ tbody > tr:nth-child(even)) {
+		background: var(--tint);
+	}
+	.prose :global(thead ~ tbody > tr:nth-child(even) code) {
+		background: var(--page);
+	}
 	.prose :global(.align-right) {
 		text-align: right;
 	}
