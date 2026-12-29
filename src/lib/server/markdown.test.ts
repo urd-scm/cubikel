@@ -60,6 +60,15 @@ describe('a README rendered', () => {
 		);
 	});
 
+	it('links a heading of another Markdown file as that file names it, and a line as code', async () => {
+		expect(await render('[a](guide.md#set-up)')).toContain(
+			'href="/urd/blob/main/manual/guide.md#md-set-up"'
+		);
+		expect(await render('[a](guide.md#L12)')).toContain(
+			'href="/urd/blob/main/manual/guide.md?view=code#L12"'
+		);
+	});
+
 	it('shows images of the repository from their raw bytes', async () => {
 		expect(await render('![logo](img/logo.png)')).toContain(
 			'src="/urd/raw/main/manual/img/logo.png"'

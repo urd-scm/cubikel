@@ -313,7 +313,7 @@ describe('a public file', () => {
 	it('is read in the public namespace, as before regions', async () => {
 		const { blob } = await import('./pages');
 		const page = await blob(at('README.md'));
-		expect(page.file.display).toMatchObject({ kind: 'code' });
+		expect(page.file.display).toMatchObject({ kind: 'markdown' });
 		expect(readsOf('ReadContent')).toEqual([null]);
 		expect(readsOf('HasContents')).toEqual([]);
 	});
@@ -350,6 +350,24 @@ describe('a listing', () => {
 		if (page.empty) throw new Error('the home has no history');
 		expect(page.entries.find((e) => e.name === 'vault')?.restricted).toBe('vault');
 		expect(page.entries.find((e) => e.name === 'shared')?.restricted).toBeNull();
+	});
+});
+
+describe('a Markdown file', () => {
+	it('is rendered, or shown as code when asked', async () => {
+		const { blob } = await import('./pages');
+		const preview = await blob(at('README.md'), false);
+		expect(preview.file.display).toMatchObject({
+			kind: 'markdown',
+			html: expect.stringContaining('<h1 id="md-public">Public</h1>') as string
+		});
+		const code = await blob(at('README.md'), true);
+		expect(code.file.display).toMatchObject({ kind: 'code', language: 'markdown', rendered: true });
+	});
+	it('has no preview when it is not Markdown', async () => {
+		const { blob } = await import('./pages');
+		const page = await blob(at('shared/notes.txt'), false);
+		expect(page.file.display).toMatchObject({ kind: 'code', rendered: false });
 	});
 });
 

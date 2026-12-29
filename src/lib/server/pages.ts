@@ -74,7 +74,7 @@ export const NAMES_PAGE = 100;
 export const MENU_NAMES = 6;
 /** The largest file the forge shows; a larger one is named, with a link to its bytes. */
 export const SHOW_BYTES = 1024 * 1024;
-/** The largest README the forge renders. */
+/** The largest Markdown file the forge renders. */
 export const README_BYTES = 512 * 1024;
 
 /** Runs the calls of a page, and turns a failed call into the page that says why. */
@@ -481,8 +481,8 @@ export async function tree(location: PathLocation, after: string | null) {
 	});
 }
 
-/** A file at a revision. */
-export async function blob(location: PathLocation) {
+/** A file at a revision: Markdown is rendered, unless its code is asked for. */
+export async function blob(location: PathLocation, asCode = false) {
 	const { repo, rev, path } = location;
 	const c = clients(repo);
 	return reading(repo, async () => {
@@ -497,10 +497,13 @@ export async function blob(location: PathLocation) {
 		]);
 		if (!entry.entry) error(404, { message: `There is no ${path} at ${rev}.` });
 		if (entry.entry.kind === ProtoEntryKind.DIR) redirect(307, href({ ...location, view: 'tree' }));
-		const file = await fileView(c, path, entry.entry, regions);
+		const file = await fileView(c, path, entry.entry, regions, asCode ? null : { repo, rev });
 		return { kind: 'blob' as const, repo, at: { rev, changeset } satisfies At, names, path, file };
 	});
 }
+
+/** Where a file is rendered, for its links; null to show its code. */
+type Rendered = { repo: string; rev: string } | null;
 
 /**
  * A file as its page shows it. A file in a region the forge does not read is shown as
@@ -510,7 +513,8 @@ async function fileView(
 	c: Clients,
 	path: string,
 	entry: Entry,
-	regions: RegionView[]
+	regions: RegionView[],
+	place: Rendered
 ): Promise<FileView> {
 	const base = {
 		path,
@@ -519,7 +523,7 @@ async function fileView(
 		content: toHex(entry.id)
 	};
 	try {
-		return await shownFile(c, base, entry, namespaceOf(regions, path));
+		return await shownFile(c, base, entry, namespaceOf(regions, path), place);
 	} catch (thrown) {
 		const denied = deniedRegion(thrown);
 		if (denied === null) throw thrown;
@@ -532,7 +536,8 @@ async function shownFile(
 	c: Clients,
 	base: Omit<FileView, 'display'>,
 	entry: Entry,
-	region: string | null
+	region: string | null,
+	place: Rendered
 ): Promise<FileView> {
 	const { path } = base;
 	const image = imageType(path);
@@ -559,6 +564,11 @@ async function shownFile(
 	if (isBinary(content)) return { ...base, display: { kind: 'binary' } };
 	const { text, utf8 } = decodeText(content);
 	const { lines, finalNewline } = splitLines(text);
+	const rendered = languageOf(path) === 'markdown' && entry.size <= BigInt(README_BYTES);
+	if (rendered && place) {
+		const html = await renderMarkdown(text, { ...place, dir: parent(path) ?? '' });
+		return { ...base, display: { kind: 'markdown', html, lines: lines.length, utf8 } };
+	}
 	const language = lines.length <= MAX_HIGHLIGHT_LINES ? languageOf(path) : null;
 	return {
 		...base,
@@ -567,7 +577,8 @@ async function shownFile(
 			lines: language ? await highlightCached(base.content, text, language) : plainLines(text),
 			language,
 			utf8,
-			finalNewline
+			finalNewline,
+			rendered
 		}
 	};
 }
