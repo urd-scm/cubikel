@@ -109,7 +109,8 @@ CI runs both, against an `urdd` built from the commit of Urd the client is gener
 and at night, sizes, fonts), the styles, a few components, and the drawings. They are copies:
 they are made in the kit and not changed here. `src/app.css` adds what only the forge has.
 
-Each repository has a picture, drawn from its name: the same name always gives the same one.
+Each repository has a picture, drawn from its name, in one of twelve sets of colours that the name
+chooses too: the same name always gives the same one. Urd's own colours are kept for `urd`.
 
 ## Languages
 
