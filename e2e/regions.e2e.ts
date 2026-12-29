@@ -117,9 +117,14 @@ test('a file of a region the forge reads is shown as any other, with its raw byt
 	page,
 	request
 }) => {
-	await page.goto('/regions/blob/main/shared/notes.md');
-	await expect(page.locator('.code')).toContainText('SHARED-NOTES: the forge shows these.');
-	await expect(page.locator('main')).not.toContainText('restricted');
+	for (const [url, shown] of [
+		['/regions/blob/main/shared/notes.md', '.prose'],
+		['/regions/blob/main/shared/notes.md?view=code', '.code']
+	]) {
+		await page.goto(url);
+		await expect(page.locator(shown)).toContainText('SHARED-NOTES: the forge shows these.');
+		await expect(page.locator('main')).not.toContainText('restricted');
+	}
 	await expect(page.getByRole('link', { name: 'Raw' })).toHaveAttribute(
 		'href',
 		'/regions/raw/main/shared/notes.md'
