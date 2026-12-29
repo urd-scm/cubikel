@@ -111,6 +111,12 @@ they are made in the kit and not changed here. `src/app.css` adds what only the 
 
 Each repository has a picture, drawn from its name: the same name always gives the same one.
 
+## Diagrams
+
+A `mermaid` block that holds a flowchart is drawn by the server, so that the page needs no
+script (`src/lib/server/flowchart`). Other kinds of diagrams, and flowcharts it cannot read, show
+as text. The Eclipse Layout Kernel (`elkjs`, under the EPL 2.0) places the boxes and the lines.
+
 ## The client of Urd's API
 
 `src/lib/gen` is generated with [buf](https://buf.build) and `protoc-gen-es` from Urd's

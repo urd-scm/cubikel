@@ -151,3 +151,21 @@ describe('the blocks of code of a README', () => {
 		expect(html.indexOf('<span')).toBeGreaterThan(long.length);
 	});
 });
+
+describe('the flowcharts of a README', () => {
+	it('are drawn, with their source beside', async () => {
+		const html = await render('- a\n\n  ```mermaid\n  flowchart LR\n  A --> B\n  ```\n\nAfter.\n');
+		expect(html).toMatch(
+			/<li>[\s\S]*<figure class="diagram">[\s\S]*<svg [\s\S]*<\/figure>[\s\S]*<\/li>/
+		);
+		expect(html).toContain('<pre><code>flowchart LR\nA --&gt; B\n</code></pre>');
+		expect(html).toContain('<p>After.</p>');
+		expect(html).not.toContain('style=');
+	});
+	it('show as text when they are not read', async () => {
+		const html = await render('```mermaid\nsequenceDiagram\nA->>B: hi\n```\n');
+		expect(html).toBe(
+			'<pre><code class="language-mermaid">sequenceDiagram\nA-&gt;&gt;B: hi\n</code></pre>\n'
+		);
+	});
+});
