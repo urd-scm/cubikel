@@ -111,6 +111,13 @@ they are made in the kit and not changed here. `src/app.css` adds what only the 
 
 Each repository has a picture, drawn from its name: the same name always gives the same one.
 
+## Languages
+
+The home of a repository shows the languages it is written in. Urd gives the names and sizes of
+files; what counts as which language, and what is left out (data, prose, vendored folders,
+generated files), is decided here, in `src/lib/languages.ts`. The count of a folder is kept under
+its id, so after a commit only the folders that changed are read again.
+
 ## Diagrams
 
 A `mermaid` block that holds a flowchart is drawn by the server, so that the page needs no

@@ -59,6 +59,7 @@ import {
 } from '../gen/urd/view/v1/view_pb.js';
 import { colourDiff } from './diff-colours';
 import { highlightCached, escapeHtml, plainLines, MAX_HIGHLIGHT_LINES } from './highlight';
+import { languagesOf } from './languages';
 import { renderMarkdown } from './markdown';
 import { callerOf, clients, deniedRegion, failure, regionsOf, type Clients } from './urd';
 
@@ -391,6 +392,14 @@ export async function home(repo: string) {
 			refs.refs.map((r) => r.name)
 		);
 		const entries = listing.listing?.entries ?? [];
+		const dirs = entries.reduce(
+			(sum, e) => sum + (e.kind === ProtoEntryKind.DIR ? 1 + Number(e.dirs) : 0),
+			0
+		);
+		const [languages, shown] = await Promise.all([
+			languagesOf(c, repo, at, dirs),
+			readme(c, repo, start.rev, '', entries, access.regions)
+		]);
 		return {
 			kind: 'home' as const,
 			repo,
@@ -399,7 +408,8 @@ export async function home(repo: string) {
 			names,
 			entries: sortEntries(entries.map((e) => entryView(e, '', access))),
 			more: listing.listing?.more ?? false,
-			readme: await readme(c, repo, start.rev, '', entries, access.regions),
+			readme: shown,
+			languages,
 			history: history.changesets.map(changesetView),
 			historyMore: history.rest !== undefined,
 			refs: refs.refs.map((r) => ({
