@@ -106,3 +106,13 @@ test('a changeset of more files than a page holds shows them a page at a time', 
 	await page.getByRole('link', { name: 'Back to the first files' }).click();
 	await expect(files.first()).toContainText('notes/note-0000.txt');
 });
+
+test('the lines of a diff are coloured, with classes only', async ({ page }) => {
+	const seen = watch(page);
+	await open(page, 'Change all fifty modules', 'many');
+	const first = page.locator('section.file').first();
+	await expect(first.locator('tr.a .t [class^="tk-"]').first()).toBeVisible();
+	await expect(first.locator('tr.r .t [class^="tk-"]').first()).toBeVisible();
+	expect(await page.locator('[style]').count()).toBe(0);
+	await expectInert(page, seen);
+});

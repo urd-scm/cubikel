@@ -36,4 +36,9 @@ describe('highlighted code', () => {
 		expect(plainLines('a\n\nb')).toEqual(['a', '', 'b']);
 		expect(await highlight('a\n\nb', 'rust')).toHaveLength(3);
 	});
+
+	it('colours the blocks of code of a Markdown file in their own language', async () => {
+		const lines = await highlight('# Use\n\n```lua\nlocal x = 1\n```\n', 'markdown');
+		expect(lines[3]).toMatch(/<span class="tk-[a-z-]+">local<\/span>/);
+	});
 });

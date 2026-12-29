@@ -34,6 +34,7 @@ export const LANGUAGES = [
 	'rust',
 	'scss',
 	'shellscript',
+	'shellsession',
 	'sql',
 	'svelte',
 	'swift',
@@ -126,6 +127,31 @@ export function languageOf(path: string): Language | null {
 	if (known) return known;
 	const ext = extension(name);
 	return ext === null ? null : (BY_EXTENSION[ext] ?? null);
+}
+
+const BY_WORD: Record<string, Language> = {
+	'c++': 'cpp',
+	'c#': 'csharp',
+	console: 'shellsession',
+	docker: 'dockerfile',
+	golang: 'go',
+	jsonc: 'json',
+	make: 'makefile',
+	protobuf: 'proto',
+	shell: 'shellscript'
+};
+
+/**
+ * The language a block of code in Markdown is in, from the words after its fence
+ * (`rust`, `ts`, `rust,ignore`); null for none the forge highlights.
+ */
+export function languageNamed(info: string): Language | null {
+	const word = /^[\w+#.-]+/.exec(info.trim())?.[0].toLowerCase();
+	if (!word) return null;
+	const known = LANGUAGES.find((language) => language === word);
+	if (known) return known;
+	for (const names of [BY_WORD, BY_EXTENSION]) if (Object.hasOwn(names, word)) return names[word];
+	return null;
 }
 
 const IMAGES: Record<string, string> = {

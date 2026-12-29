@@ -8,7 +8,14 @@
 import { error, redirect } from '@sveltejs/kit';
 import { decodeRange, encodeRange, type Range } from '../cursor';
 import { isBinary, decodeText, splitLines } from '../content';
-import { changeLabel, isPageOmission, nextDiffAfter, numberLines, omittedText } from '../diff';
+import {
+	changeLabel,
+	isPageOmission,
+	nextDiffAfter,
+	numberLines,
+	omittedText,
+	type NumberedLine
+} from '../diff';
 import { formatBytes, formatCount, isFullId, plural, summary } from '../format';
 import { fromHex, toHex } from '../hex';
 import { imageType, languageOf } from '../language';
@@ -45,10 +52,12 @@ import {
 	UnknownReason,
 	type Changeset,
 	type DiffLimits,
+	type FileDiff,
 	type FileSide,
 	type Person,
 	type ResolveResponse
 } from '../gen/urd/view/v1/view_pb.js';
+import { colourDiff } from './diff-colours';
 import { highlightCached, escapeHtml, plainLines, MAX_HIGHLIGHT_LINES } from './highlight';
 import { renderMarkdown } from './markdown';
 import { callerOf, clients, deniedRegion, failure, regionsOf, type Clients } from './urd';
@@ -345,7 +354,7 @@ async function readme(
 	if (content === undefined || isBinary(content)) return null;
 	const { text } = decodeText(content);
 	if (/\.(md|markdown)$/i.test(entry.name)) {
-		return { path, html: renderMarkdown(text, { repo, rev, dir }), markdown: true };
+		return { path, html: await renderMarkdown(text, { repo, rev, dir }), markdown: true };
 	}
 	return { path, html: escapeHtml(text), markdown: false };
 }
@@ -679,6 +688,25 @@ const CHANGES: Record<number, FileDiffView['change']> = {
 	[Change.COPIED]: 'copied'
 };
 
+/** The HTML of each line of each hunk of a diff's files; null for a line without colours. */
+async function diffColours(
+	c: Clients,
+	files: FileDiff[],
+	numbered: NumberedLine[][][]
+): Promise<(string | null)[][][]> {
+	const contents = (path: string, side: FileSide | undefined) =>
+		side?.content ? { path, id: side.content.hex, size: Number(side.size) } : null;
+	const regions = files.some((file) => file.hunks.length > 0) ? await regionsOf(c) : [];
+	return colourDiff(
+		files.map((file, f) => ({
+			before: contents(file.fromPath ?? file.path, file.before),
+			after: contents(file.path, file.after),
+			hunks: numbered[f]
+		})),
+		({ id, path }) => contentsOf(c, bytes(id), namespaceOf(regions, path))
+	);
+}
+
 /** A changeset, and a page of its diff against its first parent. */
 export async function changeset(
 	location: { repo: string; view: 'changeset'; rev: string },
@@ -697,12 +725,14 @@ export async function changeset(
 			readChangeset(c, id),
 			c.view.diff({ to: bytes(id), after: after ?? undefined, limit: BigInt(DIFF_PAGE) })
 		]);
+		const numbered = page.files.map((file) => file.hunks.map(numberLines));
+		const colours = await diffColours(c, page.files, numbered);
 		const diff: DiffView = {
 			from: page.from?.hex ?? null,
 			after,
 			next: nextDiffAfter(page.files, page.more),
 			limits: limitsText(page.limits),
-			files: page.files.map((file): FileDiffView => ({
+			files: page.files.map((file, f): FileDiffView => ({
 				path: file.path,
 				anchor: anchorOf(file.path),
 				label: changeLabel(file),
@@ -712,9 +742,9 @@ export async function changeset(
 				after: sideView(file.after),
 				omitted: omittedText(file.omitted, page.limits),
 				onNextPage: isPageOmission(file.omitted),
-				hunks: file.hunks.map((hunk) => ({
+				hunks: file.hunks.map((hunk, h) => ({
 					header: `@@ -${hunk.beforeStart},${hunk.beforeLines} +${hunk.afterStart},${hunk.afterLines} @@`,
-					lines: numberLines(hunk)
+					lines: numbered[f][h].map((line, l) => ({ ...line, html: colours[f][h][l] }))
 				})),
 				added: file.addedLines,
 				removed: file.removedLines

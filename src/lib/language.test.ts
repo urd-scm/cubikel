@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { imageType, languageOf, LANGUAGES } from './language';
+import { imageType, languageNamed, languageOf, LANGUAGES } from './language';
 
 describe('the language of a file', () => {
 	it('goes by the extension', () => {
@@ -46,5 +46,22 @@ describe('images', () => {
 		expect(imageType('x.webp')).toBe('image/webp');
 		expect(imageType('x.txt')).toBeNull();
 		expect(imageType('png')).toBeNull();
+	});
+});
+
+describe('the language of a block of code', () => {
+	it('is found by its name, an extension or another word for it', () => {
+		expect(languageNamed('rust')).toBe('rust');
+		expect(languageNamed('ts')).toBe('typescript');
+		expect(languageNamed(' Bash ')).toBe('shellscript');
+		expect(languageNamed('console')).toBe('shellsession');
+		expect(languageNamed('c++')).toBe('cpp');
+		expect(languageNamed('rust,ignore')).toBe('rust');
+		expect(languageNamed('js {1,3}')).toBe('javascript');
+	});
+	it('is none for what the forge does not highlight', () => {
+		for (const info of ['', 'text', 'mermaid', 'constructor', '__proto__', '{.x}']) {
+			expect(languageNamed(info), info).toBeNull();
+		}
 	});
 });
