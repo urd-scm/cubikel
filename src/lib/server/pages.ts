@@ -276,8 +276,18 @@ async function taggedNames(c: Clients, names: string[]): Promise<Set<string>> {
 	return new Set(asked.filter((_, i) => answers[i].tag !== undefined));
 }
 
-/** The first refs and tags, for the menu of revisions: `main` before the others. */
-async function menuNames(c: Clients): Promise<Names> {
+/**
+ * The names for the menu of revisions, asked for while the page's revision is resolved, so
+ * that they add no trip to the server. A page that fails before it reads them leaves them.
+ */
+function menuNames(c: Clients): Promise<Names> {
+	const names = readNames(c);
+	names.catch(() => {});
+	return names;
+}
+
+/** The first refs and tags: `main` before the others. */
+async function readNames(c: Clients): Promise<Names> {
 	const limit = BigInt(MENU_NAMES);
 	const [main, refs, tags] = await Promise.all([
 		c.repo.reference({ name: 'main' }),
@@ -344,6 +354,7 @@ export interface RepoHeader {
 export async function home(repo: string) {
 	const c = clients(repo);
 	return reading(repo, async () => {
+		const menu = menuNames(c);
 		const start = await defaultRevision(c);
 		if (!start) {
 			return { kind: 'home' as const, repo, empty: true as const };
@@ -356,7 +367,7 @@ export async function home(repo: string) {
 			c.repo.tagChangesets({ limit: 12n }),
 			readChangeset(c, start.id),
 			accessOf(c),
-			menuNames(c)
+			menu
 		]);
 		const tagged = await taggedNames(
 			c,
@@ -406,6 +417,7 @@ export async function tree(location: PathLocation, after: string | null) {
 	const { repo, rev, path } = location;
 	const c = clients(repo);
 	return reading(repo, async () => {
+		const menu = menuNames(c);
 		const id = await resolve(c, rev, relinkOf(location));
 		const at = bytes(id);
 		const [entry, listing, changeset, access, names] = await Promise.all([
@@ -418,7 +430,7 @@ export async function tree(location: PathLocation, after: string | null) {
 			}),
 			readChangeset(c, id),
 			accessOf(c),
-			menuNames(c)
+			menu
 		]);
 		if (entry && !entry.entry) {
 			error(404, { message: `There is no ${path} at ${rev}.` });
@@ -457,13 +469,14 @@ export async function blob(location: PathLocation) {
 	const { repo, rev, path } = location;
 	const c = clients(repo);
 	return reading(repo, async () => {
+		const menu = menuNames(c);
 		const id = await resolve(c, rev, relinkOf(location));
 		const at = bytes(id);
 		const [entry, changeset, regions, names] = await Promise.all([
 			c.repo.entry({ at, path }),
 			readChangeset(c, id),
 			regionsOf(c),
-			menuNames(c)
+			menu
 		]);
 		if (!entry.entry) error(404, { message: `There is no ${path} at ${rev}.` });
 		if (entry.entry.kind === ProtoEntryKind.DIR) redirect(307, href({ ...location, view: 'tree' }));
@@ -587,6 +600,7 @@ export async function log(location: PathLocation, cursor: string | null) {
 	const { repo, rev, path } = location;
 	const c = clients(repo);
 	return reading(repo, async () => {
+		const menu = menuNames(c);
 		const id = await resolve(c, rev, relinkOf(location));
 		let range: Range = { include: [id], exclude: [] };
 		if (cursor !== null) {
@@ -602,7 +616,7 @@ export async function log(location: PathLocation, cursor: string | null) {
 				path: path === '' ? undefined : path
 			}),
 			readChangeset(c, id),
-			menuNames(c)
+			menu
 		]);
 		const rest = page.rest
 			? encodeRange({
