@@ -62,6 +62,12 @@
 	.prose :global(img[width]) {
 		height: auto;
 	}
+	/* An image is its own sign: a link around it stays as it is under the pointer. */
+	.prose :global(a:has(img):hover) {
+		background: none;
+		color: var(--link);
+		text-decoration-color: currentcolor;
+	}
 	.prose :global(.float-right) {
 		float: right;
 		margin: 0 0 1em 1.5em;
