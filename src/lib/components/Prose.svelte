@@ -27,10 +27,6 @@
 		padding-bottom: 0.25em;
 		border-bottom: 2px solid var(--line);
 	}
-	/* Text keeps to a width that is easy to read; a diagram takes the room there is. */
-	.prose > :global(*) {
-		max-width: 49rem;
-	}
 	.prose > :global(:first-child) {
 		margin-top: 0;
 	}
@@ -81,7 +77,6 @@
 		text-align: center;
 	}
 	.prose :global(.diagram) {
-		max-width: none;
 		margin: 0 0 1.5em;
 	}
 	.prose :global(.canvas) {
