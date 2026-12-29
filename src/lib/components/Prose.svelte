@@ -11,6 +11,8 @@
 		padding: var(--space-4) var(--space-5) var(--space-5);
 		line-height: 1.65;
 		overflow-wrap: anywhere;
+		/* A floating image stays inside. */
+		display: flow-root;
 	}
 	.prose :global(h1),
 	.prose :global(h2),
@@ -55,7 +57,48 @@
 	}
 	.prose :global(img) {
 		max-width: 100%;
+	}
+	.prose :global(img:not([height])),
+	.prose :global(img[width]) {
 		height: auto;
+	}
+	.prose :global(.float-right) {
+		float: right;
+		margin: 0 0 1em 1.5em;
+	}
+	.prose :global(.float-left) {
+		float: left;
+		margin: 0 1.5em 1em 0;
+	}
+	.prose :global(kbd) {
+		border: 2px solid var(--line);
+		padding: 0 0.35em;
+		font-family: var(--mono);
+		font-size: 0.85em;
+	}
+	.prose :global(mark) {
+		background: var(--add);
+		color: inherit;
+	}
+	.prose :global(sub),
+	.prose :global(sup) {
+		line-height: 0;
+	}
+	.prose :global(details) {
+		margin: 0 0 1em;
+	}
+	.prose :global(summary) {
+		cursor: pointer;
+	}
+	.prose :global(dl),
+	.prose :global(figure) {
+		margin: 0 0 1em;
+	}
+	.prose :global(dt) {
+		font-weight: 600;
+	}
+	.prose :global(dd) {
+		margin-left: var(--space-5);
 	}
 	.prose :global(blockquote) {
 		border-left: 4px solid var(--line);
