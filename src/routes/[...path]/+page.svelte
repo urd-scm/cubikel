@@ -4,6 +4,7 @@
 	import HomeView from '#lib/views/HomeView.svelte';
 	import LogView from '#lib/views/LogView.svelte';
 	import NamesView from '#lib/views/NamesView.svelte';
+	import ProfileView from '#lib/views/ProfileView.svelte';
 	import TreeView from '#lib/views/TreeView.svelte';
 	import type { PageProps } from './$types';
 
@@ -20,6 +21,8 @@
 	<LogView page={data.page} description={data.description} now={data.now} />
 {:else if data.page.kind === 'changeset'}
 	<ChangesetPageView page={data.page} description={data.description} now={data.now} />
+{:else if data.page.kind === 'profile'}
+	<ProfileView page={data.page} />
 {:else}
 	<NamesView page={data.page} description={data.description} now={data.now} />
 {/if}

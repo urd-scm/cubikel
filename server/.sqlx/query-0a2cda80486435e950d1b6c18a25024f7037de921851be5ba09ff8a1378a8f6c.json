@@ -1,0 +1,51 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT name AS \"name!\", false AS \"organization!\", display_name AS \"display_name!\",\n                 about AS \"about!\", (extract(epoch FROM made) * 1000)::bigint AS \"made!\"\n               FROM accounts WHERE name = $1\n               UNION ALL\n               SELECT name, true, display_name, about, (extract(epoch FROM made) * 1000)::bigint\n               FROM organizations WHERE name = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "name!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "organization!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "display_name!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "about!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "made!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "0a2cda80486435e950d1b6c18a25024f7037de921851be5ba09ff8a1378a8f6c"
+}

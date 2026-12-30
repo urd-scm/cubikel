@@ -24,7 +24,33 @@ export interface Happened {
 	by: string | null;
 	/** The account it was done to, or null. */
 	account: string | null;
+	/** The organization or the repository it was done to, or null. */
+	subject: string | null;
 	what: string;
+}
+
+/** A member of an organization, or an organization of a person. */
+export interface Membership {
+	name: string;
+	displayName: string;
+	/** Whether the member runs the organization. */
+	owner: boolean;
+}
+
+/** What anyone sees of a person or an organization. */
+export interface Profile {
+	name: string;
+	organization: boolean;
+	/** Empty for `name`. */
+	displayName: string;
+	about: string;
+	/** In seconds since the epoch. */
+	made: number;
+	memberships: Membership[];
+	/** The names of its repositories. */
+	repositories: string[];
+	/** Whether who is signed in may change it. */
+	changeable: boolean;
 }
 
 /** A place where someone is signed in. */

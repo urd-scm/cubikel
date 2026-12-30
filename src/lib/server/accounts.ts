@@ -23,29 +23,36 @@ import {
 	type Event,
 	type NewSession
 } from '../gen/forge/accounts/v1/accounts_pb.js';
+import { Owners } from '../gen/forge/accounts/v1/owners_pb.js';
 import type { Happened, Person } from '../people';
 import { config } from './config';
 
 /** The longest a call may take: a password takes tens of milliseconds, and may wait its turn. */
 const CALL_TIMEOUT_MS = 10_000;
 
-let client: Client<typeof Accounts> | null = null;
+let clients: { accounts: Client<typeof Accounts>; owners: Client<typeof Owners> } | null = null;
 
-/** The client of the backend. A forge without one has no page about accounts. */
-export function accounts(): Client<typeof Accounts> {
+/** The clients of the backend. A forge without one has no page about accounts. */
+function backend() {
 	const { backend } = config();
 	if (backend === null) error(404, { message: 'This forge has no accounts.' });
-	client ??= createClient(
-		Accounts,
-		createConnectTransport({
+	if (!clients) {
+		const transport = createConnectTransport({
 			baseUrl: backend,
 			httpVersion: '2',
 			useBinaryFormat: true,
 			defaultTimeoutMs: CALL_TIMEOUT_MS
-		})
-	);
-	return client;
+		});
+		clients = {
+			accounts: createClient(Accounts, transport),
+			owners: createClient(Owners, transport)
+		};
+	}
+	return clients;
 }
+
+export const accounts = () => backend().accounts;
+export const owners = () => backend().owners;
 
 /**
  * The name of the cookie. Over HTTPS its prefix makes browsers refuse one that another site of
@@ -108,6 +115,7 @@ export function happened(event: Event): Happened {
 		at: Number(event.at) / 1000,
 		by: event.by ?? null,
 		account: event.account ?? null,
+		subject: event.subject ?? null,
 		what: event.what
 	};
 }
@@ -175,6 +183,9 @@ const FIELDS: Partial<Record<Reason, string>> = {
 	[Reason.NAME_TAKEN]: 'name',
 	[Reason.BAD_PASSWORD]: 'password',
 	[Reason.BAD_DISPLAY_NAME]: 'display-name',
+	[Reason.BAD_ABOUT]: 'about',
+	[Reason.NO_ACCOUNT]: 'name',
+	[Reason.NO_OWNER]: 'owner',
 	[Reason.WRONG_CODE]: 'code'
 };
 

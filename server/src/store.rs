@@ -82,6 +82,8 @@ pub struct Event {
     pub by: Option<String>,
     /// Whose account it is about, if it is about one.
     pub account: Option<String>,
+    /// The organization or the repository it is about, if it is about one.
+    pub subject: Option<String>,
     /// What.
     pub what: String,
 }
@@ -148,6 +150,9 @@ macro_rules! account {
         )
     };
 }
+
+mod owners;
+pub use owners::{Membered, Membership, Organization, Owned, Profile};
 
 impl Store {
     /// Connects to the database at `url`, and brings its schema up to date.
@@ -242,7 +247,7 @@ impl Store {
         sqlx::query_as!(
             Event,
             r#"SELECT l.id, (extract(epoch FROM l.at) * 1000)::bigint AS "at!",
-                 b.name AS "by?", a.name AS "account?", l.what
+                 b.name AS "by?", a.name AS "account?", l.subject, l.what
                FROM account_log l
                LEFT JOIN accounts b ON b.id = l.by
                LEFT JOIN accounts a ON a.id = l.account
@@ -290,34 +295,22 @@ impl Store {
                 (admin, None, by, what)
             }
         };
-        let made = account!(
-            "INSERT INTO accounts (name, admin, password_hash) VALUES ($1, $2, $3)
-             ON CONFLICT (name) DO NOTHING RETURNING",
+        if !take_name(&mut tx, name).await? {
+            return Ok(Err(NotMade::Taken));
+        }
+        let account = account!(
+            "INSERT INTO accounts (name, admin, password_hash) VALUES ($1, $2, $3) RETURNING",
             name,
             admin,
             hash
         )
-        .fetch_optional(&mut *tx)
+        .fetch_one(&mut *tx)
         .await?;
-        let Some(account) = made else {
-            return Ok(Err(NotMade::Taken));
-        };
         // Who signs up is who made the account.
         let by = by.or(hash.is_some().then_some(account.id));
         log(&mut tx, by, Some(account.id), what).await?;
         tx.commit().await?;
         Ok(Ok(account))
-    }
-
-    /// Changes the name an account is shown with.
-    pub async fn set_display_name(&self, id: i64, name: &str) -> Result<Account> {
-        account!(
-            "UPDATE accounts SET display_name = $2 WHERE id = $1 RETURNING",
-            id,
-            name
-        )
-        .fetch_one(&self.pool)
-        .await
     }
 
     /// Changes the password of an account, and ends its sessions but the one kept under
@@ -697,16 +690,39 @@ async fn is_last_admin(tx: &mut Transaction<'_, Postgres>, name: &str) -> Result
     .await
 }
 
+/// Takes a name for an account or an organization. False if it was given already.
+async fn take_name(tx: &mut Transaction<'_, Postgres>, name: &str) -> Result<bool> {
+    let taken = sqlx::query!(
+        "INSERT INTO names (name) VALUES ($1) ON CONFLICT DO NOTHING",
+        name
+    )
+    .execute(&mut **tx)
+    .await?;
+    Ok(taken.rows_affected() == 1)
+}
+
 async fn log(
     tx: &mut Transaction<'_, Postgres>,
     by: Option<i64>,
     account: Option<i64>,
     what: &str,
 ) -> Result<()> {
+    log_of(tx, by, account, None, what).await
+}
+
+/// Logs what was done to an organization or a repository, `subject`.
+async fn log_of(
+    tx: &mut Transaction<'_, Postgres>,
+    by: Option<i64>,
+    account: Option<i64>,
+    subject: Option<&str>,
+    what: &str,
+) -> Result<()> {
     sqlx::query!(
-        "INSERT INTO account_log (by, account, what) VALUES ($1, $2, $3)",
+        "INSERT INTO account_log (by, account, subject, what) VALUES ($1, $2, $3, $4)",
         by,
         account,
+        subject,
         what
     )
     .execute(&mut **tx)

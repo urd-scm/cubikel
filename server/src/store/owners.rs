@@ -1,0 +1,323 @@
+//! The queries about who owns repositories: people and organizations.
+
+use sqlx::{Postgres, Transaction};
+
+use super::{Result, Store, log_of};
+
+/// What everyone sees of a person or an organization.
+#[derive(Clone, Debug)]
+pub struct Profile {
+    /// Its name.
+    pub name: String,
+    /// Whether it is an organization.
+    pub organization: bool,
+    /// The name it is shown with; empty for its name.
+    pub display_name: String,
+    /// A line about it.
+    pub about: String,
+    /// When it was made.
+    pub made: i64,
+}
+
+/// A member of an organization, or an organization of a person.
+#[derive(Clone, Debug)]
+pub struct Membership {
+    /// Its name.
+    pub name: String,
+    /// The name it is shown with; empty for its name.
+    pub display_name: String,
+    /// Whether the member runs the organization.
+    pub owner: bool,
+}
+
+/// An organization, as admins see it in a list.
+#[derive(Clone, Debug)]
+pub struct Organization {
+    /// Its name.
+    pub name: String,
+    /// The name it is shown with; empty for its name.
+    pub display_name: String,
+    /// When it was made.
+    pub made: i64,
+    /// How many people are in it.
+    pub members: i64,
+    /// How many repositories it owns.
+    pub repositories: i64,
+}
+
+/// A repository and its owner.
+#[derive(Clone, Debug)]
+pub struct Owned {
+    /// Its name on the Urd server.
+    pub name: String,
+    /// Who owns it.
+    pub owner: String,
+}
+
+/// What a change of the members of an organization answers.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Membered {
+    /// It is done.
+    Done,
+    /// There is no such account, or it isn't a member.
+    Missing,
+    /// No one would run the organization.
+    LastOwner,
+}
+
+impl Store {
+    /// The person or the organization of this name.
+    pub async fn profile(&self, name: &str) -> Result<Option<Profile>> {
+        sqlx::query_as!(
+            Profile,
+            r#"SELECT name AS "name!", false AS "organization!", display_name AS "display_name!",
+                 about AS "about!", (extract(epoch FROM made) * 1000)::bigint AS "made!"
+               FROM accounts WHERE name = $1
+               UNION ALL
+               SELECT name, true, display_name, about, (extract(epoch FROM made) * 1000)::bigint
+               FROM organizations WHERE name = $1"#,
+            name
+        )
+        .fetch_optional(&self.pool)
+        .await
+    }
+
+    /// The members of an organization, those who run it first.
+    pub async fn members(&self, organization: &str) -> Result<Vec<Membership>> {
+        sqlx::query_as!(
+            Membership,
+            "SELECT a.name, a.display_name, m.owner
+             FROM members m JOIN accounts a ON a.id = m.account
+             WHERE m.organization = $1 ORDER BY m.owner DESC, a.name",
+            organization
+        )
+        .fetch_all(&self.pool)
+        .await
+    }
+
+    /// The organizations of a person.
+    pub async fn organizations_of(&self, person: &str) -> Result<Vec<Membership>> {
+        sqlx::query_as!(
+            Membership,
+            "SELECT o.name, o.display_name, m.owner
+             FROM members m JOIN organizations o ON o.name = m.organization
+             WHERE m.account = (SELECT id FROM accounts WHERE name = $1) ORDER BY o.name",
+            person
+        )
+        .fetch_all(&self.pool)
+        .await
+    }
+
+    /// The names of the repositories of an owner.
+    pub async fn repositories_of(&self, owner: &str) -> Result<Vec<String>> {
+        sqlx::query_scalar!(
+            "SELECT name FROM repositories WHERE owner = $1 ORDER BY name",
+            owner
+        )
+        .fetch_all(&self.pool)
+        .await
+    }
+
+    /// Every repository that has an owner.
+    pub async fn owned(&self) -> Result<Vec<Owned>> {
+        sqlx::query_as!(Owned, "SELECT name, owner FROM repositories ORDER BY name")
+            .fetch_all(&self.pool)
+            .await
+    }
+
+    /// Whether an account runs an organization.
+    pub async fn runs(&self, account: i64, organization: &str) -> Result<bool> {
+        sqlx::query_scalar!(
+            r#"SELECT EXISTS (SELECT FROM members
+                 WHERE organization = $1 AND account = $2 AND owner) AS "runs!""#,
+            organization,
+            account
+        )
+        .fetch_one(&self.pool)
+        .await
+    }
+
+    /// Changes how a person or an organization is shown.
+    pub async fn set_profile(&self, name: &str, display_name: &str, about: &str) -> Result<()> {
+        // A name is of one or the other.
+        sqlx::query!(
+            "WITH person AS (UPDATE accounts SET display_name = $2, about = $3 WHERE name = $1)
+             UPDATE organizations SET display_name = $2, about = $3 WHERE name = $1",
+            name,
+            display_name,
+            about
+        )
+        .execute(&self.pool)
+        .await?;
+        Ok(())
+    }
+
+    /// Makes an organization, which `by` runs. False if the name is taken.
+    pub async fn make_organization(&self, by: i64, name: &str, display_name: &str) -> Result<bool> {
+        let mut tx = self.pool.begin().await?;
+        if !super::take_name(&mut tx, name).await? {
+            return Ok(false);
+        }
+        sqlx::query!(
+            "INSERT INTO organizations (name, display_name) VALUES ($1, $2)",
+            name,
+            display_name
+        )
+        .execute(&mut *tx)
+        .await?;
+        sqlx::query!(
+            "INSERT INTO members (organization, account, owner) VALUES ($1, $2, true)",
+            name,
+            by
+        )
+        .execute(&mut *tx)
+        .await?;
+        log_of(&mut tx, Some(by), None, Some(name), "organization made").await?;
+        tx.commit().await?;
+        Ok(true)
+    }
+
+    /// Adds someone to an organization, or changes whether they run it.
+    pub async fn set_member(
+        &self,
+        by: i64,
+        organization: &str,
+        name: &str,
+        owner: bool,
+    ) -> Result<Membered> {
+        let mut tx = self.pool.begin().await?;
+        lock(&mut tx, organization).await?;
+        if !owner && is_last_owner(&mut tx, organization, name).await? {
+            return Ok(Membered::LastOwner);
+        }
+        let account = sqlx::query_scalar!(
+            "INSERT INTO members (organization, account, owner)
+             SELECT $1, id, $3 FROM accounts WHERE name = $2 AND disabled IS NULL
+             ON CONFLICT (organization, account) DO UPDATE SET owner = $3
+             RETURNING account",
+            organization,
+            name,
+            owner
+        )
+        .fetch_optional(&mut *tx)
+        .await?;
+        let what = if owner {
+            "made an owner of the organization"
+        } else {
+            "made a member of the organization"
+        };
+        finish(tx, by, account, organization, what).await
+    }
+
+    /// Removes someone from an organization.
+    pub async fn remove_member(&self, by: i64, organization: &str, name: &str) -> Result<Membered> {
+        let mut tx = self.pool.begin().await?;
+        lock(&mut tx, organization).await?;
+        if is_last_owner(&mut tx, organization, name).await? {
+            return Ok(Membered::LastOwner);
+        }
+        let account = sqlx::query_scalar!(
+            "DELETE FROM members WHERE organization = $1
+               AND account = (SELECT id FROM accounts WHERE name = $2) RETURNING account",
+            organization,
+            name
+        )
+        .fetch_optional(&mut *tx)
+        .await?;
+        finish(
+            tx,
+            by,
+            account,
+            organization,
+            "removed from the organization",
+        )
+        .await
+    }
+
+    /// `limit` organizations by name, from the one after `after`.
+    pub async fn organizations(&self, after: &str, limit: i64) -> Result<Vec<Organization>> {
+        sqlx::query_as!(
+            Organization,
+            r#"SELECT name, display_name, (extract(epoch FROM made) * 1000)::bigint AS "made!",
+                 (SELECT count(*) FROM members WHERE organization = o.name) AS "members!",
+                 (SELECT count(*) FROM repositories WHERE owner = o.name) AS "repositories!"
+               FROM organizations o WHERE name > $1 ORDER BY name LIMIT $2"#,
+            after,
+            limit
+        )
+        .fetch_all(&self.pool)
+        .await
+    }
+
+    /// Says who owns a repository: `None` for no one. False if there is no such owner.
+    pub async fn set_owner(&self, by: i64, repository: &str, owner: Option<&str>) -> Result<bool> {
+        let mut tx = self.pool.begin().await?;
+        let what = if let Some(owner) = owner {
+            let set = sqlx::query!(
+                "INSERT INTO repositories (name, owner) SELECT $1, name FROM names WHERE name = $2
+                 ON CONFLICT (name) DO UPDATE SET owner = excluded.owner",
+                repository,
+                owner
+            )
+            .execute(&mut *tx)
+            .await?
+            .rows_affected();
+            if set == 0 {
+                return Ok(false);
+            }
+            format!("given to {owner}")
+        } else {
+            sqlx::query!("DELETE FROM repositories WHERE name = $1", repository)
+                .execute(&mut *tx)
+                .await?;
+            "left without an owner".to_owned()
+        };
+        log_of(&mut tx, Some(by), None, Some(repository), &what).await?;
+        tx.commit().await?;
+        Ok(true)
+    }
+}
+
+/// Takes the lock on an organization: its members change one at a time.
+async fn lock(tx: &mut Transaction<'_, Postgres>, organization: &str) -> Result<()> {
+    sqlx::query!(
+        "SELECT name FROM organizations WHERE name = $1 FOR UPDATE",
+        organization
+    )
+    .fetch_optional(&mut **tx)
+    .await?;
+    Ok(())
+}
+
+/// Whether `name` runs the organization and no one else does. Who is disabled doesn't count.
+async fn is_last_owner(
+    tx: &mut Transaction<'_, Postgres>,
+    organization: &str,
+    name: &str,
+) -> Result<bool> {
+    sqlx::query_scalar!(
+        r#"SELECT coalesce(bool_or(a.name = $2), false)
+             AND NOT coalesce(bool_or(a.name <> $2 AND a.disabled IS NULL), false) AS "last!"
+           FROM members m JOIN accounts a ON a.id = m.account
+           WHERE m.organization = $1 AND m.owner"#,
+        organization,
+        name
+    )
+    .fetch_one(&mut **tx)
+    .await
+}
+
+async fn finish(
+    mut tx: Transaction<'_, Postgres>,
+    by: i64,
+    account: Option<i64>,
+    organization: &str,
+    what: &str,
+) -> Result<Membered> {
+    if account.is_none() {
+        return Ok(Membered::Missing);
+    }
+    log_of(&mut tx, Some(by), account, Some(organization), what).await?;
+    tx.commit().await?;
+    Ok(Membered::Done)
+}

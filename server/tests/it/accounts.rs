@@ -192,7 +192,6 @@ async fn who_may_call_what(pool: PgPool) {
     let not_admin = Some(Reason::NotAdmin);
     table! {
         me_with_options(pb::MeRequest::default()): None, None;
-        set_display_name_with_options(pb::SetDisplayNameRequest::default()): None, None;
         change_password_with_options(change("wrong password", PASSWORD)):
             Some(Reason::WrongCredentials), Some(Reason::WrongCredentials);
         sessions_with_options(pb::SessionsRequest::default()): None, None;

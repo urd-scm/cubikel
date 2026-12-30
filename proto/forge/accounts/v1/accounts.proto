@@ -33,8 +33,6 @@ service Accounts {
 
   // The caller's account.
   rpc Me(MeRequest) returns (MeResponse);
-  // Changes the name the caller is shown with.
-  rpc SetDisplayName(SetDisplayNameRequest) returns (SetDisplayNameResponse);
   // Changes the caller's password. Every other session of theirs ends.
   rpc ChangePassword(ChangePasswordRequest) returns (ChangePasswordResponse);
   // The caller's sessions, the last used first.
@@ -66,7 +64,7 @@ enum Reason {
   REASON_UNSPECIFIED = 0;
   // The name breaks the rule of names.
   REASON_BAD_NAME = 1;
-  // An account has the name, or had it, or the name is kept for someone.
+  // An account or an organization has the name, or had it, or the name is kept for someone.
   REASON_NAME_TAKEN = 2;
   // The password is too short or too long.
   REASON_BAD_PASSWORD = 3;
@@ -94,6 +92,14 @@ enum Reason {
   REASON_NO_ACCOUNT = 14;
   // The configuration says who makes accounts.
   REASON_FIXED = 15;
+  // There is no person or organization of that name.
+  REASON_NO_OWNER = 16;
+  // The caller doesn't run the organization.
+  REASON_NOT_OWNER = 17;
+  // It would leave an organization without anyone to run it.
+  REASON_LAST_OWNER = 18;
+  // The line about someone is too long, or isn't one line.
+  REASON_BAD_ABOUT = 19;
 }
 
 // The detail of a refusal.
@@ -195,14 +201,6 @@ message MeResponse {
   Account account = 1;
 }
 
-message SetDisplayNameRequest {
-  // Empty to be shown with the name of the account.
-  string display_name = 1;
-}
-message SetDisplayNameResponse {
-  Account account = 1;
-}
-
 message ChangePasswordRequest {
   string current = 1;
   string password = 2;
@@ -254,6 +252,8 @@ message Event {
   optional string account = 4;
   // What was done, in words.
   string what = 5;
+  // The organization or the repository it was done to; absent for neither.
+  optional string subject = 6;
 }
 
 message EventsRequest {

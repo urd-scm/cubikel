@@ -2,6 +2,7 @@ import { fail, redirect } from '@sveltejs/kit';
 import { config } from '#lib/server/config.ts';
 import { changesetView, defaultRevision } from '#lib/server/pages.ts';
 import { clients, failure } from '#lib/server/urd.ts';
+import { ownersOfRepositories } from '#lib/server/owners.ts';
 import { fromHex } from '#lib/hex.ts';
 import { pathBack } from '#lib/people.ts';
 import type { ChangesetView } from '#lib/types.ts';
@@ -29,9 +30,16 @@ async function latest(repo: string): Promise<Latest> {
 
 export const load: PageServerLoad = async () => {
 	const repositories = config().repositories;
-	const found = await Promise.all(repositories.map((r) => latest(r.name)));
+	const [owners, ...found] = await Promise.all([
+		ownersOfRepositories(),
+		...repositories.map((r) => latest(r.name))
+	]);
 	return {
-		repositories: repositories.map((r, i) => ({ ...r, ...found[i] }))
+		repositories: repositories.map((r, i) => ({
+			...r,
+			...found[i],
+			owner: owners.get(r.name) ?? null
+		}))
 	};
 };
 

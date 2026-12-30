@@ -27,7 +27,7 @@
 	<div>
 		<dt>Repositories</dt>
 		<dd>
-			<a class="plain" href="/">{data.shown}</a>
+			<a class="plain" href="/~admin/repositories">{data.shown}</a>
 			<p class="soft">Listed in the configuration</p>
 		</dd>
 	</div>

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { shortId } from '#lib/format.ts';
 	import { href, splitPath } from '#lib/paths.ts';
+	import Owner from '#lib/components/Owner.svelte';
 	import Picture from '#lib/components/Picture.svelte';
 	import Time from '#lib/components/Time.svelte';
 	import Sign from '#lib/ui/Sign.svelte';
@@ -29,6 +30,9 @@
 						{#each names as name, i (i)}{#if i > 0}<span class="sep">/</span>{/if}{name}{/each}
 					</a>
 				</h2>
+				{#if repo.owner}
+					<p class="owner"><Owner name={repo.owner} /></p>
+				{/if}
 				{#if repo.description}<p class="soft">{repo.description}</p>{/if}
 			</div>
 			<div class="latest">

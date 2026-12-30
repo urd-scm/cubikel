@@ -3,7 +3,10 @@
 use std::path::PathBuf;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    const FILES: [&str; 1] = ["forge/accounts/v1/accounts.proto"];
+    const FILES: [&str; 2] = [
+        "forge/accounts/v1/accounts.proto",
+        "forge/accounts/v1/owners.proto",
+    ];
     println!("cargo::rerun-if-changed=../proto");
     // A migration added is a reason to compile again: they are in the program.
     println!("cargo::rerun-if-changed=migrations");

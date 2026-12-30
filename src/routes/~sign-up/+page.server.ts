@@ -1,6 +1,7 @@
 import { redirect } from '@sveltejs/kit';
 import { pathBack } from '#lib/people.ts';
 import { accounts, asNewcomer, broken, field, keepSession, refused } from '#lib/server/accounts.ts';
+import { keptProblem, nameKept } from '#lib/server/owners.ts';
 import { SignUpPolicy } from '#lib/gen/forge/accounts/v1/accounts_pb.js';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -21,6 +22,8 @@ export const actions: Actions = {
 		const back = pathBack(form.get('back'));
 		const name = field(form, 'name').trim();
 		const code = field(form, 'code').trim();
+		// Who holds the code runs the forge.
+		if (nameKept(name, code !== '')) return keptProblem('up', name, { name, code, back });
 		try {
 			const { session } = await accounts().signUp(
 				{ name, password: field(form, 'password'), code: code || undefined },
