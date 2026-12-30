@@ -50,7 +50,7 @@
 				<Menu id="me" short end name="Your account:" label={account.name}>
 					{#if account.displayName}<p class="group">{account.displayName}</p>{/if}
 					<a href="/~account"><span>Account</span></a>
-					{#if account.admin}<a href="/~people"><span>People</span></a>{/if}
+					{#if account.admin}<a href="/~admin"><span>Admin settings</span></a>{/if}
 					<hr />
 					<button type="submit" form="sign-out">Sign out</button>
 				</Menu>

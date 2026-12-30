@@ -20,9 +20,10 @@ import {
 	Reason,
 	RefusalSchema,
 	type Account,
+	type Event,
 	type NewSession
 } from '../gen/forge/accounts/v1/accounts_pb.js';
-import type { Person } from '../people';
+import type { Happened, Person } from '../people';
 import { config } from './config';
 
 /** The longest a call may take: a password takes tens of milliseconds, and may wait its turn. */
@@ -98,6 +99,16 @@ export function person(account: Account | undefined): Person {
 		made: Number(account.made) / 1000,
 		disabled: account.disabled === undefined ? null : Number(account.disabled) / 1000,
 		hasPassword: account.hasPassword
+	};
+}
+
+export function happened(event: Event): Happened {
+	return {
+		id: String(event.id),
+		at: Number(event.at) / 1000,
+		by: event.by ?? null,
+		account: event.account ?? null,
+		what: event.what
 	};
 }
 

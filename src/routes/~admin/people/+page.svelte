@@ -12,7 +12,7 @@
 </script>
 
 <svelte:head>
-	<title>People · Urd forge</title>
+	<title>People · Admin settings · Urd forge</title>
 </svelte:head>
 
 <h1>People</h1>
@@ -92,14 +92,14 @@
 		</ul>
 		{#if data.people.length === 0}<p class="soft">No one is after this name.</p>{/if}
 		<p class="turns">
-			{#if data.after !== null}<Button look="line" size="small" href="/~people">
+			{#if data.after !== null}<Button look="line" size="small" href="/~admin/people">
 					First page
 				</Button>{/if}
 			{#if data.more}
 				<Button
 					look="line"
 					size="small"
-					href="/~people?after={encodeURIComponent(data.people.at(-1)?.name ?? '')}"
+					href="/~admin/people?after={encodeURIComponent(data.people.at(-1)?.name ?? '')}"
 				>
 					Next page
 				</Button>
@@ -128,29 +128,10 @@
 				<div><Button type="submit">Make the account</Button></div>
 			</form>
 		</section>
-		<section>
-			<h2>Who makes accounts</h2>
-			<form method="POST" action="?/open">
-				{#if data.fixed}
-					<p>{data.open ? 'Anyone can make one.' : 'Only admins do.'}</p>
-					<p class="soft">The configuration of this forge says it.</p>
-				{:else}
-					<div class="segments" role="group" aria-label="Who makes accounts">
-						<button type="submit" name="to" value="anyone" aria-pressed={data.open}>Anyone</button>
-						<button type="submit" name="to" value="admins" aria-pressed={!data.open}>
-							Admins only
-						</button>
-					</div>
-				{/if}
-			</form>
-		</section>
 	</aside>
 </div>
 
 <style>
-	h1 {
-		margin: var(--space-4) 0 var(--space-5);
-	}
 	.told {
 		display: grid;
 		gap: var(--space-3);
@@ -165,7 +146,7 @@
 	}
 	.page {
 		display: grid;
-		grid-template-columns: minmax(0, 1fr) 20rem;
+		grid-template-columns: minmax(0, 1fr) 17rem;
 		gap: var(--space-6);
 		align-items: start;
 	}
@@ -210,9 +191,14 @@
 	aside {
 		gap: var(--space-6);
 	}
-	@media (max-width: 60rem) {
+	@media (max-width: 75rem) {
 		.page {
 			grid-template-columns: minmax(0, 1fr);
+		}
+		/* Before the list, which may be long. */
+		aside {
+			order: -1;
+			max-width: 26rem;
 		}
 	}
 	@media (max-width: 40rem) {

@@ -154,6 +154,14 @@ fn account(account: Account) -> pb::Account {
     }
 }
 
+/// How many items a page holds, when `asked` are asked for.
+fn page(asked: u32) -> u32 {
+    match asked {
+        0 => 100,
+        asked => asked.min(1000),
+    }
+}
+
 fn checked_password(password: &str) -> Answer<()> {
     if rules::is_password(password) {
         return Ok(());
@@ -544,12 +552,46 @@ impl Inner {
         Ok(pb::EndSessionResponse::default())
     }
 
+    async fn overview(&self, client: &Client) -> Answer<pb::OverviewResponse> {
+        self.admin(client).await?;
+        let counts = self.store.counts().await?;
+        Ok(pb::OverviewResponse {
+            accounts: counts.accounts,
+            admins: counts.admins,
+            disabled: counts.disabled,
+            waiting: counts.waiting,
+            ..Default::default()
+        })
+    }
+
+    async fn events(&self, client: &Client, ask: &pb::EventsRequest) -> Answer<pb::EventsResponse> {
+        self.admin(client).await?;
+        let limit = page(ask.limit);
+        let before = ask.before.unwrap_or(i64::MAX);
+        let mut events = self.store.events(before, i64::from(limit) + 1).await?;
+        let more = events.len() > limit as usize;
+        events.truncate(limit as usize);
+        let events = events
+            .into_iter()
+            .map(|event| pb::Event {
+                id: event.id,
+                at: event.at,
+                by: event.by,
+                account: event.account,
+                what: event.what,
+                ..Default::default()
+            })
+            .collect();
+        Ok(pb::EventsResponse {
+            events,
+            more,
+            ..Default::default()
+        })
+    }
+
     async fn people(&self, client: &Client, ask: &pb::PeopleRequest) -> Answer<pb::PeopleResponse> {
         self.admin(client).await?;
-        let limit = match ask.limit {
-            0 => 100,
-            limit => limit.min(1000),
-        };
+        let limit = page(ask.limit);
         let after = ask.after.as_deref().unwrap_or_default();
         let mut accounts = self.store.accounts(after, i64::from(limit) + 1).await?;
         let more = accounts.len() > limit as usize;
@@ -710,6 +752,8 @@ methods! {
     change_password(ChangePasswordRequest) -> ChangePasswordResponse: |this, client, ask| this.change_password(&client, ask);
     sessions(SessionsRequest) -> SessionsResponse: |this, client, ask| this.sessions(&client);
     end_session(EndSessionRequest) -> EndSessionResponse: |this, client, ask| this.end_session(&client, &ask);
+    overview(OverviewRequest) -> OverviewResponse: |this, client, ask| this.overview(&client);
+    events(EventsRequest) -> EventsResponse: |this, client, ask| this.events(&client, &ask);
     people(PeopleRequest) -> PeopleResponse: |this, client, ask| this.people(&client, &ask);
     make_account(MakeAccountRequest) -> MakeAccountResponse: |this, client, ask| this.make_account(&client, ask);
     make_link(MakeLinkRequest) -> MakeLinkResponse: |this, client, ask| this.make_link(&client, &ask);

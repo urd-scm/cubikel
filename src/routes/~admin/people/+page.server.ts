@@ -7,7 +7,6 @@ import {
 	person,
 	refused
 } from '#lib/server/accounts.ts';
-import { SignUpPolicy } from '#lib/gen/forge/accounts/v1/accounts_pb.js';
 import type { RequestEvent } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -18,16 +17,11 @@ export const load: PageServerLoad = async (event) => {
 	// After an action, the page may hold a link that is shown once.
 	event.setHeaders({ 'cache-control': 'no-store' });
 	const after = event.url.searchParams.get('after') ?? undefined;
-	const [people, instance] = await Promise.all([
-		accounts().people({ after, limit: PAGE }, asCaller(event)),
-		accounts().instance({})
-	]).catch(broken);
+	const people = await accounts().people({ after, limit: PAGE }, asCaller(event)).catch(broken);
 	return {
 		people: people.accounts.map(person),
 		after: after ?? null,
 		more: people.more,
-		open: instance.signUp === SignUpPolicy.ANYONE,
-		fixed: instance.signUpFixed,
 		now: Date.now() / 1000
 	};
 };
@@ -84,19 +78,6 @@ export const actions: Actions = {
 			return { done, link: null };
 		} catch (thrown) {
 			return refused(event, 'person', thrown);
-		}
-	},
-	open: async (event) => {
-		const open = field(await event.request.formData(), 'to') === 'anyone';
-		try {
-			const signUp = open ? SignUpPolicy.ANYONE : SignUpPolicy.ADMINS;
-			await accounts().setSignUp({ signUp }, asCaller(event));
-			return {
-				done: open ? 'Anyone can make an account now.' : 'Only admins make accounts now.',
-				link: null
-			};
-		} catch (thrown) {
-			return refused(event, 'open', thrown);
 		}
 	}
 };

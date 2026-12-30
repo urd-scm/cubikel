@@ -58,6 +58,34 @@ pub struct Session {
     pub expires: i64,
 }
 
+/// How many accounts there are.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Counts {
+    /// All of them.
+    pub accounts: i64,
+    /// The admins that aren't disabled.
+    pub admins: i64,
+    /// Those that are disabled.
+    pub disabled: i64,
+    /// Those not disabled whose password isn't chosen yet.
+    pub waiting: i64,
+}
+
+/// Something that was done.
+#[derive(Clone, Debug)]
+pub struct Event {
+    /// What names it.
+    pub id: i64,
+    /// When.
+    pub at: i64,
+    /// Who did it, unless it was done on the machine itself.
+    pub by: Option<String>,
+    /// Whose account it is about, if it is about one.
+    pub account: Option<String>,
+    /// What.
+    pub what: String,
+}
+
 /// How a new account is made.
 pub enum Making<'a> {
     /// By signing up. `code` says whether the code of the first account was given.
@@ -189,6 +217,37 @@ impl Store {
         account!(
             "SELECT" + "FROM accounts WHERE name > $1 ORDER BY name LIMIT $2",
             after,
+            limit
+        )
+        .fetch_all(&self.pool)
+        .await
+    }
+
+    /// How many accounts there are.
+    pub async fn counts(&self) -> Result<Counts> {
+        sqlx::query_as!(
+            Counts,
+            r#"SELECT count(*) AS "accounts!",
+                 count(*) FILTER (WHERE admin AND disabled IS NULL) AS "admins!",
+                 count(*) FILTER (WHERE disabled IS NOT NULL) AS "disabled!",
+                 count(*) FILTER (WHERE disabled IS NULL AND password_hash IS NULL) AS "waiting!"
+               FROM accounts"#
+        )
+        .fetch_one(&self.pool)
+        .await
+    }
+
+    /// `limit` events, the latest first, from the one before `before`.
+    pub async fn events(&self, before: i64, limit: i64) -> Result<Vec<Event>> {
+        sqlx::query_as!(
+            Event,
+            r#"SELECT l.id, (extract(epoch FROM l.at) * 1000)::bigint AS "at!",
+                 b.name AS "by?", a.name AS "account?", l.what
+               FROM account_log l
+               LEFT JOIN accounts b ON b.id = l.by
+               LEFT JOIN accounts a ON a.id = l.account
+               WHERE l.id < $1 ORDER BY l.id DESC LIMIT $2"#,
+            before,
             limit
         )
         .fetch_all(&self.pool)

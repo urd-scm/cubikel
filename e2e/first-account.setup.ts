@@ -24,6 +24,6 @@ test('the first account needs the code, and is an admin', async ({ page, context
 	await page.getByRole('button', { name: 'Make the account' }).click();
 	await expect(page).toHaveURL('/');
 	await account(page).click();
-	await expect(page.getByRole('link', { name: 'People' })).toBeVisible();
+	await expect(page.getByRole('link', { name: 'Admin settings' })).toBeVisible();
 	await context.storageState({ path: ADMIN_STATE });
 });
