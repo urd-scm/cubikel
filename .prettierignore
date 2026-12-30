@@ -15,3 +15,6 @@ bun.lockb
 /.scratch/
 /.urd-src/
 /.urd-bin/
+# Written by sqlx, and by cargo
+/server/.sqlx
+/server/target

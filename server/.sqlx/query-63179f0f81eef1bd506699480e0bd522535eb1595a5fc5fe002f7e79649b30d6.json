@@ -1,0 +1,12 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM password_links WHERE expires <= now()",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": []
+  },
+  "hash": "63179f0f81eef1bd506699480e0bd522535eb1595a5fc5fe002f7e79649b30d6"
+}

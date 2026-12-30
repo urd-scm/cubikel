@@ -129,6 +129,34 @@ A `mermaid` block that holds a flowchart is drawn by the server, so that the pag
 script (`src/lib/server/flowchart`). Other kinds of diagrams, and flowcharts it cannot read, show
 as text. The Eclipse Layout Kernel (`elkjs`, under the EPL 2.0) places the boxes and the lines.
 
+## The backend
+
+`server/` is a Rust program, `urd-forge`, for what a forge knows that Urd doesn't. It has the
+accounts, and will have the reviews; the pages don't use it yet. Its service is defined in
+`proto/`, and it keeps everything in PostgreSQL, 18 or later.
+
+Anyone can make an account, unless an admin or the configuration says that only admins do. The
+first account is an admin, and needs the code `urd-forge serve` prints while there is none. If
+every admin is gone, `urd-forge admin NAME` makes another, and `urd-forge link NAME` a link to
+choose a password.
+
+```sh
+docker compose up -d --wait              # a database for development
+cat > server/forge.toml <<'END'
+listen = "127.0.0.1:7800"
+database = "postgres://forge:forge@127.0.0.1:5433/forge"
+END
+cd server
+export SQLX_OFFLINE=true                 # compile without asking the database
+cargo run -- serve
+DATABASE_URL=postgres://forge:forge@127.0.0.1:5433/forge cargo test
+```
+
+The configuration is described in `server/src/config.rs`. Every query is in
+`server/src/store.rs`, checked when compiling against what `server/.sqlx` keeps of it. After
+changing a query, run `server/queries.sh` with a `DATABASE_URL` whose schema is the one of
+`server/migrations`, and commit what changes.
+
 ## The client of Urd's API
 
 `src/lib/gen` is generated with [buf](https://buf.build) and `protoc-gen-es` from Urd's

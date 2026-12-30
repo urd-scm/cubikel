@@ -31,6 +31,41 @@ jobs:
       - run: npm run lint
       - run: npm run test:unit -- --run
 
+  backend:
+    name: Backend, against PostgreSQL
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: forge
+          POSTGRES_PASSWORD: forge
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U forge -h 127.0.0.1" --health-interval 2s --health-retries 30
+    env:
+      DATABASE_URL: postgres://forge:forge@127.0.0.1:5432/forge
+      # It compiles as it does without a database: against what is kept of each query.
+      SQLX_OFFLINE: 'true'
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: server
+      - run: cargo fmt --check
+      - name: What is kept of each query is what the database says
+        run: |
+          cat migrations/*.sql | psql "$DATABASE_URL" -q -v ON_ERROR_STOP=1
+          ./queries.sh
+          git add --intent-to-add .sqlx && git diff --exit-code -- .sqlx
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo test --locked
+
   e2e:
     name: End to end, against urdd
     runs-on: ubuntu-latest
