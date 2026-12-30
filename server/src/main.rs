@@ -124,6 +124,6 @@ async fn print_link(store: &Store, name: &str) -> Done {
     let token = secret::token()?;
     store.make_link(None, account.id, &token.hash).await?;
     println!("Open this path of the forge within a day to choose the password of {name}:");
-    println!("\n    /-/link/{}\n", token.text);
+    println!("\n    /~link/{}\n", token.text);
     Ok(())
 }

@@ -1,6 +1,7 @@
 {
 	"server": "http://127.0.0.1:7790",
 	"tokenFile": "../.fixture/forge.token",
+	"backend": "http://127.0.0.1:7795",
 	"repositories": [
 		{ "name": "fixture", "description": "Hostile content, binary files, a merge, refs and tags" },
 		{ "name": "team/app", "description": "The same history, under a name with a slash" },

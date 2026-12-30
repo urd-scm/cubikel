@@ -11,6 +11,8 @@ declare global {
 		interface Locals {
 			/** The colour scheme a person chose, or none to follow their system. */
 			theme: 'light' | 'dark' | null;
+			/** The account of who is signed in, or none. */
+			account: import('#lib/people.ts').Person | null;
 		}
 	}
 }

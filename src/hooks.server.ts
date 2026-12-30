@@ -11,6 +11,7 @@ import { isBinary } from '#lib/content.ts';
 import copy from '#lib/copy.js?raw';
 import { imageType } from '#lib/language.ts';
 import { parseLocation } from '#lib/paths.ts';
+import { signedIn } from '#lib/server/accounts.ts';
 import { config } from '#lib/server/config.ts';
 import { compressed } from '#lib/server/compress.ts';
 import { imageAt, imageOf, isImagePath, KEPT_S } from '#lib/server/images.ts';
@@ -133,8 +134,13 @@ export const handle: Handle = async ({ event, resolve }) => {
 		}
 	}
 
+	event.locals.account = await signedIn(event);
 	const response = await resolve(event, {
 		transformPageChunk: ({ html }) => html.replace('%forge.theme%', event.locals.theme ?? 'system')
 	});
+	// A page made for one person is theirs: no cache between keeps it for another.
+	if (event.locals.account && !response.headers.has('cache-control')) {
+		response.headers.set('cache-control', 'private, no-cache');
+	}
 	return compressed(setHeaders(response, PAGE_POLICY), event.request.method, accepted);
 };

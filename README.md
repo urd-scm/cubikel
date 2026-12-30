@@ -78,6 +78,8 @@ A JSON file, `forge.config.json` in the working folder, or the file `FORGE_CONFI
   the forge reads with, sent as `Authorization: Bearer`. The forge's server makes every call;
   the token never reaches a browser. Leave both out for a server that asks for none.
 - `repositories`: the repositories to show, in order. A name may hold `/` (`team/app`).
+- `backend`: the URL of [the forge's backend](#the-backend), which has the accounts. Leave it out
+  for a forge that only shows.
 - `outsideImages`: whether the forge fetches the images of READMEs that are on other sites, so
   that readers' browsers don't; `true` if left out. The forge asks only for images a page shows,
   at public addresses. With `false`, these images are links.
@@ -90,6 +92,7 @@ A key the forge does not know is an error.
 npm run check        # types
 npm run lint         # prettier and eslint
 npm run test:unit -- --run
+docker compose up -d --wait && (cd server && SQLX_OFFLINE=true cargo build)
 npm run build && npm run fixture && npx playwright test
 ```
 
@@ -104,6 +107,9 @@ tests follow links, check that nothing hostile runs, and that the forge's token 
 response. Its repository `regions` has two regions, `secret`, which the forge's user does not
 read, and `shared`, which it reads: the tests check that the pages, diffs and raw answers of
 `secret` hold none of its contents, and that `shared` is shown as any folder.
+
+The tests of accounts run against the forge's backend and a real PostgreSQL
+(`scripts/backend.mjs`), on a database made anew each time.
 
 CI runs both, against an `urdd` built from the commit of Urd the client is generated from.
 
@@ -132,8 +138,14 @@ as text. The Eclipse Layout Kernel (`elkjs`, under the EPL 2.0) places the boxes
 ## The backend
 
 `server/` is a Rust program, `urd-forge`, for what a forge knows that Urd doesn't. It has the
-accounts, and will have the reviews; the pages don't use it yet. Its service is defined in
-`proto/`, and it keeps everything in PostgreSQL, 18 or later.
+accounts, and will have the reviews. Its service is defined in `proto/`, and it keeps
+everything in PostgreSQL, 18 or later. A forge whose configuration names no `backend` works
+without it: it shows repositories, and no one signs in.
+
+The pages call it for the person who is signed in. Every action is a form, which works without
+a script. The session is in a cookie no script reads, and forms sent from another site are
+refused. Behind a proxy, set `ADDRESS_HEADER` (such as `x-forwarded-for`) so that tries are
+counted by the address of each person, and not by the proxy's.
 
 Anyone can make an account, unless an admin or the configuration says that only admins do. The
 first account is an admin, and needs the code `urd-forge serve` prints while there is none. If

@@ -3,6 +3,7 @@ import { config } from '#lib/server/config.ts';
 import { changesetView, defaultRevision } from '#lib/server/pages.ts';
 import { clients, failure } from '#lib/server/urd.ts';
 import { fromHex } from '#lib/hex.ts';
+import { pathBack } from '#lib/people.ts';
 import type { ChangesetView } from '#lib/types.ts';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -54,14 +55,6 @@ export const actions: Actions = {
 				secure: url.protocol === 'https:'
 			});
 		}
-		// Only a path of this site: never `//elsewhere`.
-		const target =
-			typeof back === 'string' &&
-			back.startsWith('/') &&
-			!back.startsWith('//') &&
-			!back.startsWith('/\\')
-				? back
-				: '/';
-		redirect(303, target);
+		redirect(303, pathBack(back));
 	}
 };

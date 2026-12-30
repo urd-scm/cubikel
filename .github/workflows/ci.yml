@@ -69,8 +69,17 @@ jobs:
   e2e:
     name: End to end, against urdd
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: forge
+          POSTGRES_PASSWORD: forge
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U forge -h 127.0.0.1" --health-interval 2s --health-retries 30
     env:
       URD_BIN: .urd-bin
+      FORGE_DATABASE: postgres://forge:forge@127.0.0.1:5432
     steps:
       - uses: actions/checkout@v7
       - name: The commit of Urd the client is generated from
@@ -107,6 +116,15 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: server
+      - name: Build the backend
+        run: cargo build --locked
+        working-directory: server
+        env:
+          SQLX_OFFLINE: 'true'
       - run: npx playwright install --with-deps chromium
       - run: npm run build
       - run: npm run fixture
