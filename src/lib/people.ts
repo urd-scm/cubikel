@@ -15,6 +15,18 @@ export interface Person {
 	hasPassword: boolean;
 }
 
+/** Something that was done to an account or a setting. */
+export interface Happened {
+	id: string;
+	/** In seconds since the epoch. */
+	at: number;
+	/** The name of who did it; null for what was done on the forge's own machine. */
+	by: string | null;
+	/** The account it was done to, or null. */
+	account: string | null;
+	what: string;
+}
+
 /** A place where someone is signed in. */
 export interface Place {
 	id: string;

@@ -197,6 +197,8 @@ async fn who_may_call_what(pool: PgPool) {
             Some(Reason::WrongCredentials), Some(Reason::WrongCredentials);
         sessions_with_options(pb::SessionsRequest::default()): None, None;
         end_session_with_options(pb::EndSessionRequest::default()): None, None;
+        overview_with_options(pb::OverviewRequest::default()): not_admin, None;
+        events_with_options(pb::EventsRequest::default()): not_admin, None;
         people_with_options(pb::PeopleRequest::default()): not_admin, None;
         make_account_with_options(make("new")): not_admin, None;
         make_link_with_options(make_link("new")): not_admin, None;
@@ -720,6 +722,70 @@ async fn what_admins_do_is_logged(pool: PgPool) {
             "admin bob link to choose a password made",
             "admin bob made an admin",
             "admin bob disabled",
+        ]
+    );
+}
+
+#[sqlx::test]
+async fn admins_see_how_many_accounts_there_are_and_what_was_done(pool: PgPool) {
+    let forge = Forge::start(pool, "").await;
+    let alice = forge.sign_up("alice").await;
+    forge.sign_up("bob").await;
+    call!(forge, make_account_with_options, alice, make("carol")).unwrap();
+    call!(
+        forge,
+        set_disabled_with_options,
+        alice,
+        set_disabled("bob", true)
+    )
+    .unwrap();
+    call!(
+        forge,
+        set_sign_up_with_options,
+        alice,
+        open_to(SignUpPolicy::Admins)
+    )
+    .unwrap();
+
+    let ask = pb::OverviewRequest::default();
+    let counts = call!(forge, overview_with_options, alice, ask).unwrap();
+    assert_eq!(
+        (
+            counts.accounts,
+            counts.admins,
+            counts.disabled,
+            counts.waiting
+        ),
+        (3, 1, 1, 1)
+    );
+
+    let mut seen = Vec::new();
+    let mut before = None;
+    loop {
+        let ask = pb::EventsRequest {
+            before,
+            limit: 2,
+            ..Default::default()
+        };
+        let answer = call!(forge, events_with_options, alice, ask).unwrap();
+        before = answer.events.last().map(|e| e.id);
+        seen.extend(answer.events.into_iter().map(|e| {
+            let name = |who: Option<String>| who.unwrap_or_else(|| "-".into());
+            format!("{} {}: {}", name(e.by), name(e.account), e.what)
+        }));
+        if !answer.more {
+            break;
+        }
+    }
+    assert_eq!(
+        seen,
+        [
+            "alice -: sign-up closed: admins only",
+            "alice bob: disabled",
+            "alice carol: link to choose a password made",
+            "alice carol: made",
+            "bob bob: signed up",
+            "alice alice: signed up, first and admin",
         ]
     );
 }

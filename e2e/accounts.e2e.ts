@@ -7,7 +7,7 @@ test('someone makes an account, signs out, and signs in where they were', async 
 	const name = aName('bob');
 	await signUp(page, name);
 	await account(page).click();
-	await expect(page.getByRole('link', { name: 'People' })).toHaveCount(0);
+	await expect(page.getByRole('link', { name: 'Admin settings' })).toHaveCount(0);
 	await page.getByRole('button', { name: 'Sign out' }).click();
 	await expect(account(page)).toHaveCount(0);
 
@@ -57,7 +57,12 @@ test('a form sent from another site is refused', async ({ browser }) => {
 	const page = await openPage(browser);
 	const name = aName('csrf');
 	await signUp(page, name);
-	for (const path of ['/~sign-in?/out', '/~account?/name', '/~people?/open', '/~sign-in?/in']) {
+	for (const path of [
+		'/~sign-in?/out',
+		'/~account?/name',
+		'/~admin/settings?/open',
+		'/~sign-in?/in'
+	]) {
 		const answer = await page.request.post(path, {
 			headers: { origin: 'https://evil.example' },
 			form: { 'display-name': 'Changed', to: 'admins' }
@@ -84,18 +89,20 @@ test('pages about accounts are for who may see them', async ({ browser }) => {
 	const page = await openPage(browser);
 	await page.goto('/~account');
 	await expect(page).toHaveURL('/~sign-in?back=%2F~account');
-	await page.goto('/~people');
-	await expect(page).toHaveURL('/~sign-in?back=%2F~people');
+	await page.goto('/~admin/people');
+	await expect(page).toHaveURL('/~sign-in?back=%2F~admin%2Fpeople');
 	await signUp(page, aName('member'));
-	expect((await page.goto('/~people'))?.status()).toBe(403);
+	for (const path of ['', '/people', '/settings', '/log']) {
+		expect((await page.goto(`/~admin${path}`))?.status(), path).toBe(403);
+	}
 	// Its actions too, whatever the page shows.
-	const answer = await page.request.post('/~people?/admin', {
+	const answer = await page.request.post('/~admin/people?/admin', {
 		headers: { origin: new URL(page.url()).origin, accept: 'text/html' },
 		form: { name: ADMIN, to: 'no' }
 	});
 	expect(await answer.text()).toContain('Only an admin');
 	const admin = await openPage(browser, true);
-	expect((await admin.goto('/~people'))?.status()).toBe(200);
+	expect((await admin.goto('/~admin/people'))?.status()).toBe(200);
 });
 
 test('a person changes their name and password, and signs out elsewhere', async ({ browser }) => {
@@ -140,7 +147,7 @@ test('an admin makes an account, whose person chooses the password with a link',
 	const admin = await openPage(browser, true);
 	const person = await openPage(browser);
 	const name = aName('dan');
-	await admin.goto('/~people');
+	await admin.goto('/~admin/people');
 	await admin.getByLabel('Name').fill(name);
 	await admin.getByRole('button', { name: 'Make the account' }).click();
 	const link = await admin.getByLabel(`Give ${name} this link`).inputValue();
@@ -156,7 +163,7 @@ test('an admin makes an account, whose person chooses the password with a link',
 	expect((await person.goto(link))?.status()).toBe(404);
 
 	// Disabled, they are signed out at once.
-	await admin.goto('/~people');
+	await admin.goto('/~admin/people');
 	await row.getByRole('button', { name: /^Change/ }).click();
 	await row.getByRole('button', { name: 'Disable the account' }).click();
 	await expect(admin.getByRole('status')).toContainText('is disabled');
@@ -171,11 +178,11 @@ test('an admin makes an account, whose person chooses the password with a link',
 
 	await row.getByRole('button', { name: /^Change/ }).click();
 	await row.getByRole('button', { name: 'Make an admin' }).click();
-	await person.goto('/~people');
+	await person.goto('/~admin/people');
 	await expect(person.getByRole('heading', { level: 1 })).toHaveText('People');
 	await row.getByRole('button', { name: /^Change/ }).click();
 	await row.getByRole('button', { name: 'Remove from the admins' }).click();
-	expect((await person.goto('/~people'))?.status()).toBe(403);
+	expect((await person.goto('/~admin/people'))?.status()).toBe(403);
 });
 
 test('a link that was never made leads nowhere', async ({ browser }) => {
@@ -189,7 +196,13 @@ test('pages about accounts hold nothing that runs, and fit a phone', async ({ pa
 	const admin = await openPage(browser, true);
 	await page.context().addCookies(await admin.context().cookies());
 	await page.setViewportSize({ width: 360, height: 700 });
-	for (const path of ['/~account', '/~people']) {
+	for (const path of [
+		'/~account',
+		'/~admin',
+		'/~admin/people',
+		'/~admin/settings',
+		'/~admin/log'
+	]) {
 		await page.goto(path);
 		await expectInert(page, seen);
 		const width = await page.evaluate(() => document.documentElement.scrollWidth);
@@ -202,4 +215,32 @@ test('pages about accounts hold nothing that runs, and fit a phone', async ({ pa
 		const width = await page.evaluate(() => document.documentElement.scrollWidth);
 		expect(width, path).toBeLessThanOrEqual(360);
 	}
+});
+
+test('an admin finds the settings, and what was done', async ({ browser }) => {
+	const admin = await openPage(browser, true);
+	await admin.goto('/');
+	await account(admin).click();
+	await admin.getByRole('link', { name: 'Admin settings' }).click();
+	await expect(admin.getByRole('heading', { level: 1 })).toHaveText('Overview');
+	const menu = admin.getByRole('navigation', { name: 'Admin settings' });
+
+	await menu.getByRole('link', { name: 'People' }).click();
+	const name = aName('erin');
+	await admin.getByLabel('Name').fill(name);
+	await admin.getByRole('button', { name: 'Make the account' }).click();
+	await expect(admin.getByRole('status')).toContainText(`${name} has an account.`);
+
+	await menu.getByRole('link', { name: 'Log' }).click();
+	await expect(menu.getByRole('link', { name: 'Log' })).toHaveAttribute('aria-current', 'page');
+	await expect(admin.locator('main li', { hasText: `${name} made` })).toContainText(`By ${ADMIN}`);
+	expect((await admin.goto('/~admin/log?before=nonsense'))?.status()).toBe(200);
+	await admin.goto('/~admin/log?before=2');
+	await expect(admin.locator('main')).toContainText('signed up, first and admin');
+
+	await menu.getByRole('link', { name: 'Settings' }).click();
+	await expect(admin.getByRole('button', { name: 'Anyone' })).toHaveAttribute(
+		'aria-pressed',
+		'true'
+	);
 });

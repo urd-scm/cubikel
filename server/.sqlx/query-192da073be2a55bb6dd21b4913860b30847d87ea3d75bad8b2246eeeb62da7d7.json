@@ -1,0 +1,42 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT count(*) AS \"accounts!\",\n                 count(*) FILTER (WHERE admin AND disabled IS NULL) AS \"admins!\",\n                 count(*) FILTER (WHERE disabled IS NOT NULL) AS \"disabled!\",\n                 count(*) FILTER (WHERE disabled IS NULL AND password_hash IS NULL) AS \"waiting!\"\n               FROM accounts",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "accounts!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "admins!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "disabled!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "waiting!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "192da073be2a55bb6dd21b4913860b30847d87ea3d75bad8b2246eeeb62da7d7"
+}
