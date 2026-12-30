@@ -7,6 +7,7 @@ import {
 	person,
 	refused
 } from '#lib/server/accounts.ts';
+import { keptProblem, nameKept } from '#lib/server/owners.ts';
 import type { RequestEvent } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -36,6 +37,7 @@ export const actions: Actions = {
 	make: async (event) => {
 		const form = await event.request.formData();
 		const name = field(form, 'name').trim();
+		if (nameKept(name, true)) return keptProblem('make', name, { name });
 		try {
 			const made = await accounts().makeAccount(
 				{ name, admin: form.has('admin') },

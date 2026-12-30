@@ -8,6 +8,8 @@
 	const pages = [
 		{ href: '/~admin', label: 'Overview' },
 		{ href: '/~admin/people', label: 'People' },
+		{ href: '/~admin/organizations', label: 'Organizations' },
+		{ href: '/~admin/repositories', label: 'Repositories' },
 		{ href: '/~admin/settings', label: 'Settings' },
 		{ href: '/~admin/log', label: 'Log' }
 	];

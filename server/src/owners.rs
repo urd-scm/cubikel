@@ -1,0 +1,292 @@
+//! The service `forge.accounts.v1.Owners` (see its definition in `proto/`).
+
+use std::future::Future;
+use std::sync::Arc;
+
+use connectrpc::{ConnectError, RequestContext, Response, ServiceRequest, ServiceResult};
+
+use crate::accounts::{Accounts, Answer, Client, Inner, methods, no_account, page, refused, taken};
+use crate::pb::{self, Reason};
+use crate::rules;
+use crate::store::{Account, Limit, Membered, Membership};
+
+/// The service, over what the one of the accounts holds.
+#[derive(Clone)]
+pub struct Owners(Arc<Inner>);
+
+impl Owners {
+    /// The service beside `accounts`.
+    pub fn new(accounts: &Accounts) -> Self {
+        Self(accounts.inner())
+    }
+}
+
+fn no_organization(name: &str) -> crate::accounts::Failure {
+    refused(
+        Reason::NoOwner,
+        format!("There is no organization named {name}."),
+    )
+}
+
+fn membership(of: Membership) -> pb::Membership {
+    pb::Membership {
+        name: of.name,
+        display_name: of.display_name,
+        owner: of.owner,
+        ..Default::default()
+    }
+}
+
+fn shown(name: &str) -> Answer<&str> {
+    rules::display_name(name).ok_or_else(|| {
+        refused(
+            Reason::BadDisplayName,
+            format!(
+                "A display name has {} characters at most, all of them visible.",
+                rules::MAX_DISPLAY_NAME
+            ),
+        )
+    })
+}
+
+impl Inner {
+    async fn profile(
+        &self,
+        client: &Client,
+        ask: &pb::ProfileRequest,
+    ) -> Answer<pb::ProfileResponse> {
+        let found = self.store.profile(&ask.name).await?;
+        let Some(profile) = found else {
+            return Err(refused(
+                Reason::NoOwner,
+                format!("There is no one named {}.", ask.name),
+            ));
+        };
+        let changeable = match self.caller(client).await {
+            Ok((caller, _)) => {
+                if profile.organization {
+                    caller.admin || self.store.runs(caller.id, &profile.name).await?
+                } else {
+                    caller.name == profile.name
+                }
+            }
+            Err(_) => false,
+        };
+        let memberships = if profile.organization {
+            self.store.members(&profile.name).await?
+        } else {
+            self.store.organizations_of(&profile.name).await?
+        };
+        let profile = pb::Profile {
+            memberships: memberships.into_iter().map(membership).collect(),
+            repositories: self.store.repositories_of(&profile.name).await?,
+            changeable,
+            name: profile.name,
+            organization: profile.organization,
+            display_name: profile.display_name,
+            about: profile.about,
+            made: profile.made,
+            ..Default::default()
+        };
+        Ok(pb::ProfileResponse {
+            profile: Some(profile).into(),
+            ..Default::default()
+        })
+    }
+
+    async fn owned_repositories(&self) -> Answer<pb::OwnedRepositoriesResponse> {
+        let owned = self.store.owned().await?.into_iter();
+        Ok(pb::OwnedRepositoriesResponse {
+            repositories: owned
+                .map(|repository| pb::OwnedRepository {
+                    name: repository.name,
+                    owner: repository.owner,
+                    ..Default::default()
+                })
+                .collect(),
+            ..Default::default()
+        })
+    }
+
+    /// The caller, who runs `organization` or is an admin of the forge.
+    async fn runner(&self, client: &Client, organization: &str) -> Answer<Account> {
+        let (caller, _) = self.caller(client).await?;
+        let found = self.store.profile(organization).await?;
+        if !found.is_some_and(|found| found.organization) {
+            return Err(no_organization(organization));
+        }
+        if caller.admin || self.store.runs(caller.id, organization).await? {
+            return Ok(caller);
+        }
+        Err(refused(
+            Reason::NotOwner,
+            format!("Only an owner of {organization} can do this."),
+        ))
+    }
+
+    async fn set_profile(
+        &self,
+        client: &Client,
+        ask: &pb::SetProfileRequest,
+    ) -> Answer<pb::SetProfileResponse> {
+        let (caller, _) = self.caller(client).await?;
+        if ask.name != caller.name {
+            self.runner(client, &ask.name).await?;
+        }
+        let display_name = shown(&ask.display_name)?;
+        let about = rules::about(&ask.about).ok_or_else(|| {
+            refused(
+                Reason::BadAbout,
+                format!(
+                    "It has {} characters at most, on one line.",
+                    rules::MAX_ABOUT
+                ),
+            )
+        })?;
+        self.store
+            .set_profile(&ask.name, display_name, about)
+            .await?;
+        Ok(pb::SetProfileResponse::default())
+    }
+
+    async fn make_organization(
+        &self,
+        client: &Client,
+        ask: &pb::MakeOrganizationRequest,
+    ) -> Answer<pb::MakeOrganizationResponse> {
+        let (caller, _) = self.caller(client).await?;
+        self.checked_name(&ask.name, caller.admin)?;
+        let display_name = shown(&ask.display_name)?;
+        // A name is given once and for all: no one must take many.
+        self.count_try(&[Limit {
+            key: format!("organization {}", caller.id),
+            most: 20,
+            within_s: 86400.0,
+        }])
+        .await?;
+        if !self
+            .store
+            .make_organization(caller.id, &ask.name, display_name)
+            .await?
+        {
+            return Err(taken(&ask.name));
+        }
+        Ok(pb::MakeOrganizationResponse::default())
+    }
+
+    async fn set_member(
+        &self,
+        client: &Client,
+        ask: &pb::SetMemberRequest,
+    ) -> Answer<pb::SetMemberResponse> {
+        let by = self.runner(client, &ask.organization).await?;
+        let done = self
+            .store
+            .set_member(by.id, &ask.organization, &ask.name, ask.owner)
+            .await?;
+        membered(done, &ask.organization, &ask.name)?;
+        Ok(pb::SetMemberResponse::default())
+    }
+
+    async fn remove_member(
+        &self,
+        client: &Client,
+        ask: &pb::RemoveMemberRequest,
+    ) -> Answer<pb::RemoveMemberResponse> {
+        let (caller, _) = self.caller(client).await?;
+        if caller.name != ask.name {
+            self.runner(client, &ask.organization).await?;
+        }
+        let done = self
+            .store
+            .remove_member(caller.id, &ask.organization, &ask.name)
+            .await?;
+        membered(done, &ask.organization, &ask.name)?;
+        Ok(pb::RemoveMemberResponse::default())
+    }
+
+    async fn organizations(
+        &self,
+        client: &Client,
+        ask: &pb::OrganizationsRequest,
+    ) -> Answer<pb::OrganizationsResponse> {
+        self.admin(client).await?;
+        let limit = page(ask.limit);
+        let after = ask.after.as_deref().unwrap_or_default();
+        let mut found = self
+            .store
+            .organizations(after, i64::from(limit) + 1)
+            .await?;
+        let more = found.len() > limit as usize;
+        found.truncate(limit as usize);
+        let organizations = found
+            .into_iter()
+            .map(|organization| pb::Organization {
+                name: organization.name,
+                display_name: organization.display_name,
+                made: organization.made,
+                members: organization.members,
+                repositories: organization.repositories,
+                ..Default::default()
+            })
+            .collect();
+        Ok(pb::OrganizationsResponse {
+            organizations,
+            more,
+            ..Default::default()
+        })
+    }
+
+    async fn set_owner(
+        &self,
+        client: &Client,
+        ask: &pb::SetOwnerRequest,
+    ) -> Answer<pb::SetOwnerResponse> {
+        let admin = self.admin(client).await?;
+        if !rules::is_repository(&ask.repository) {
+            return Err(refused(
+                Reason::BadName,
+                "This can't be the name of a repository.",
+            ));
+        }
+        let owner = ask.owner.as_deref();
+        if !self
+            .store
+            .set_owner(admin.id, &ask.repository, owner)
+            .await?
+        {
+            return Err(refused(
+                Reason::NoOwner,
+                format!(
+                    "There is no person or organization named {}.",
+                    owner.unwrap_or_default()
+                ),
+            ));
+        }
+        Ok(pb::SetOwnerResponse::default())
+    }
+}
+
+fn membered(done: Membered, organization: &str, name: &str) -> Answer<()> {
+    match done {
+        Membered::Done => Ok(()),
+        Membered::Missing => Err(no_account(name)),
+        Membered::LastOwner => Err(refused(
+            Reason::LastOwner,
+            format!(
+                "{name} is the only owner of {organization}. Make someone else an owner first."
+            ),
+        )),
+    }
+}
+
+methods! { Owners:
+    profile(ProfileRequest) -> ProfileResponse: |this, client, ask| this.profile(&client, &ask);
+    owned_repositories(OwnedRepositoriesRequest) -> OwnedRepositoriesResponse: |this, client, ask| this.owned_repositories();
+    set_profile(SetProfileRequest) -> SetProfileResponse: |this, client, ask| this.set_profile(&client, &ask);
+    make_organization(MakeOrganizationRequest) -> MakeOrganizationResponse: |this, client, ask| this.make_organization(&client, &ask);
+    set_member(SetMemberRequest) -> SetMemberResponse: |this, client, ask| this.set_member(&client, &ask);
+    remove_member(RemoveMemberRequest) -> RemoveMemberResponse: |this, client, ask| this.remove_member(&client, &ask);
+    organizations(OrganizationsRequest) -> OrganizationsResponse: |this, client, ask| this.organizations(&client, &ask);
+    set_owner(SetOwnerRequest) -> SetOwnerResponse: |this, client, ask| this.set_owner(&client, &ask);
+}

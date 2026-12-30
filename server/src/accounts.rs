@@ -33,8 +33,8 @@ const HOUR: f64 = 60.0 * MINUTE;
 #[derive(Clone)]
 pub struct Accounts(Arc<Inner>);
 
-struct Inner {
-    store: Store,
+pub(crate) struct Inner {
+    pub(crate) store: Store,
     passwords: Passwords,
     /// Who makes accounts, if the configuration says it.
     fixed: Option<SignUp>,
@@ -44,7 +44,7 @@ struct Inner {
 }
 
 /// Why a call fails: refused, with words for a person, or broken.
-enum Failure {
+pub(crate) enum Failure {
     Refused(Reason, String, Option<u32>),
     Broken(String),
 }
@@ -72,14 +72,16 @@ impl From<Failure> for ConnectError {
             }
         };
         let error = match reason {
-            Reason::BadName | Reason::BadPassword | Reason::BadDisplayName => {
+            Reason::BadName | Reason::BadPassword | Reason::BadDisplayName | Reason::BadAbout => {
                 Self::invalid_argument(words)
             }
             Reason::NameTaken => Self::already_exists(words),
             Reason::NotSignedIn | Reason::WrongCredentials => Self::unauthenticated(words),
             Reason::TooManyTries => Self::resource_exhausted(words),
-            Reason::NoAccount | Reason::BadLink => Self::not_found(words),
-            Reason::LastAdmin | Reason::Fixed => Self::failed_precondition(words),
+            Reason::NoAccount | Reason::BadLink | Reason::NoOwner => Self::not_found(words),
+            Reason::LastAdmin | Reason::LastOwner | Reason::Fixed => {
+                Self::failed_precondition(words)
+            }
             _ => Self::permission_denied(words),
         };
         let detail = pb::Refusal {
@@ -94,15 +96,15 @@ impl From<Failure> for ConnectError {
     }
 }
 
-fn refused(reason: Reason, words: impl Into<String>) -> Failure {
+pub(crate) fn refused(reason: Reason, words: impl Into<String>) -> Failure {
     Failure::Refused(reason, words.into(), None)
 }
 
-type Answer<T> = Result<T, Failure>;
+pub(crate) type Answer<T> = Result<T, Failure>;
 
 /// Who calls: what the headers of a call say.
 #[derive(Default)]
-struct Client {
+pub(crate) struct Client {
     /// What is kept of the token of their session.
     token_hash: Option<Vec<u8>>,
     address: String,
@@ -125,7 +127,7 @@ fn place(address: &str) -> String {
 }
 
 impl Client {
-    fn of(context: &RequestContext) -> Self {
+    pub(crate) fn of(context: &RequestContext) -> Self {
         let header = |name: &str| context.header(name).and_then(|value| value.to_str().ok());
         Self {
             token_hash: header("authorization")
@@ -155,7 +157,7 @@ fn account(account: Account) -> pb::Account {
 }
 
 /// How many items a page holds, when `asked` are asked for.
-fn page(asked: u32) -> u32 {
+pub(crate) fn page(asked: u32) -> u32 {
     match asked {
         0 => 100,
         asked => asked.min(1000),
@@ -177,11 +179,11 @@ fn checked_password(password: &str) -> Answer<()> {
     Err(refused(Reason::BadPassword, words))
 }
 
-fn taken(name: &str) -> Failure {
+pub(crate) fn taken(name: &str) -> Failure {
     refused(Reason::NameTaken, format!("The name {name} is taken."))
 }
 
-fn no_account(name: &str) -> Failure {
+pub(crate) fn no_account(name: &str) -> Failure {
     refused(
         Reason::NoAccount,
         format!("There is no account named {name}."),
@@ -221,11 +223,15 @@ impl Accounts {
     pub fn code(&self) -> &str {
         &self.0.code
     }
+
+    pub(crate) fn inner(&self) -> Arc<Inner> {
+        Arc::clone(&self.0)
+    }
 }
 
 impl Inner {
     /// The caller's account, and what is kept of the token of their session.
-    async fn caller(&self, client: &Client) -> Answer<(Account, Vec<u8>)> {
+    pub(crate) async fn caller(&self, client: &Client) -> Answer<(Account, Vec<u8>)> {
         if let Some(hash) = &client.token_hash
             && let Some(account) = self.store.session_account(hash).await?
         {
@@ -234,7 +240,7 @@ impl Inner {
         Err(refused(Reason::NotSignedIn, "Sign in first."))
     }
 
-    async fn admin(&self, client: &Client) -> Answer<Account> {
+    pub(crate) async fn admin(&self, client: &Client) -> Answer<Account> {
         let (account, _) = self.caller(client).await?;
         if account.admin {
             Ok(account)
@@ -243,7 +249,7 @@ impl Inner {
         }
     }
 
-    async fn count_try(&self, limits: &[Limit]) -> Answer<()> {
+    pub(crate) async fn count_try(&self, limits: &[Limit]) -> Answer<()> {
         let Some(wait) = self.store.count_try(limits).await? else {
             return Ok(());
         };
@@ -278,7 +284,7 @@ impl Inner {
         })
     }
 
-    fn checked_name(&self, name: &str, by_admin: bool) -> Answer<()> {
+    pub(crate) fn checked_name(&self, name: &str, by_admin: bool) -> Answer<()> {
         if !rules::is_name(name) {
             return Err(refused(
                 Reason::BadName,
@@ -459,28 +465,6 @@ impl Inner {
         })
     }
 
-    async fn set_display_name(
-        &self,
-        client: &Client,
-        ask: pb::SetDisplayNameRequest,
-    ) -> Answer<pb::SetDisplayNameResponse> {
-        let (caller, _) = self.caller(client).await?;
-        let name = rules::display_name(&ask.display_name).ok_or_else(|| {
-            refused(
-                Reason::BadDisplayName,
-                format!(
-                    "A display name has {} characters at most, all of them visible.",
-                    rules::MAX_DISPLAY_NAME
-                ),
-            )
-        })?;
-        let changed = self.store.set_display_name(caller.id, name).await?;
-        Ok(pb::SetDisplayNameResponse {
-            account: Some(account(changed)).into(),
-            ..Default::default()
-        })
-    }
-
     async fn change_password(
         &self,
         client: &Client,
@@ -578,6 +562,7 @@ impl Inner {
                 at: event.at,
                 by: event.by,
                 account: event.account,
+                subject: event.subject,
                 what: event.what,
                 ..Default::default()
             })
@@ -720,9 +705,9 @@ fn bad_link() -> Failure {
 
 /// The methods of the service, each as the method of [`Inner`] that does its work.
 macro_rules! methods {
-    ($($name:ident($request:ident) -> $response:ident: |$this:ident, $client:ident, $ask:ident| $work:expr;)*) => {
+    ($service:ident: $($name:ident($request:ident) -> $response:ident: |$this:ident, $client:ident, $ask:ident| $work:expr;)*) => {
         #[allow(refining_impl_trait, reason = "each answer is of the call's own message")]
-        impl pb::Accounts for Accounts {
+        impl pb::$service for $service {
             $(fn $name(
                 &self,
                 context: RequestContext,
@@ -740,7 +725,9 @@ macro_rules! methods {
     };
 }
 
-methods! {
+pub(crate) use methods;
+
+methods! { Accounts:
     instance(InstanceRequest) -> InstanceResponse: |this, client, ask| this.instance();
     sign_up(SignUpRequest) -> SignUpResponse: |this, client, ask| this.sign_up(&client, ask);
     sign_in(SignInRequest) -> SignInResponse: |this, client, ask| this.sign_in(&client, ask);
@@ -748,7 +735,6 @@ methods! {
     link(LinkRequest) -> LinkResponse: |this, client, ask| this.link(&ask);
     use_link(UseLinkRequest) -> UseLinkResponse: |this, client, ask| this.use_link(&client, ask);
     me(MeRequest) -> MeResponse: |this, client, ask| this.me(&client);
-    set_display_name(SetDisplayNameRequest) -> SetDisplayNameResponse: |this, client, ask| this.set_display_name(&client, ask);
     change_password(ChangePasswordRequest) -> ChangePasswordResponse: |this, client, ask| this.change_password(&client, ask);
     sessions(SessionsRequest) -> SessionsResponse: |this, client, ask| this.sessions(&client);
     end_session(EndSessionRequest) -> EndSessionResponse: |this, client, ask| this.end_session(&client, &ask);

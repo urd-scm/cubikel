@@ -2,6 +2,8 @@
 	The top of a repository's pages: its name, what it is, its picture and its views.
 -->
 <script lang="ts">
+	import { page } from '$app/state';
+	import Owner from '#lib/components/Owner.svelte';
 	import Picture from '#lib/components/Picture.svelte';
 	import { href, splitPath } from '#lib/paths.ts';
 	import Tabs from '#lib/ui/Tabs.svelte';
@@ -21,6 +23,8 @@
 		rev?: string | null;
 	} = $props();
 
+	/** Who owns it, by the forge. */
+	const owner = $derived(page.data.owner as string | null | undefined);
 	const names = $derived(splitPath(repo));
 	const tabs = $derived([
 		{
@@ -40,6 +44,7 @@
 
 <div class="head">
 	<div class="naming">
+		{#if owner}<p><Owner name={owner} /></p>{/if}
 		<h1>
 			<a class="plain" href={href({ repo, view: 'home' })}>
 				{#each names as name, i (i)}{#if i > 0}<span class="sep">/</span>{/if}{name}{/each}

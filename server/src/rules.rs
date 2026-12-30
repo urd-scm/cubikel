@@ -9,6 +9,11 @@ pub const MAX_PASSWORD: usize = 1024;
 /// The most characters of a display name.
 pub const MAX_DISPLAY_NAME: usize = 64;
 
+/// The most characters of the line about someone.
+pub const MAX_ABOUT: usize = 160;
+/// The most bytes of a repository's name, as on the Urd server.
+const MAX_REPOSITORY: usize = 255;
+
 /// Names no account ever has: Urd's server and the forge act under them.
 const NEVER: [&str; 4] = ["forge", "root", "urd", "urdd"];
 
@@ -40,6 +45,27 @@ pub fn is_password(password: &str) -> bool {
 /// character that changes the direction of text or doesn't show could pass one person for
 /// another.
 pub fn display_name(name: &str) -> Option<&str> {
+    line(name, MAX_DISPLAY_NAME)
+}
+
+/// `about` as the line about someone, by the same rule; `None` if it can't be one.
+pub fn about(about: &str) -> Option<&str> {
+    line(about, MAX_ABOUT)
+}
+
+/// Whether `name` can be the name of a repository. The Urd server says more; this keeps out
+/// what could be no name at all.
+pub fn is_repository(name: &str) -> bool {
+    name.len() <= MAX_REPOSITORY
+        && name.split('/').all(|part| {
+            part.starts_with(|c: char| c.is_ascii_lowercase() || c.is_ascii_digit())
+                && part.bytes().all(|c| {
+                    c.is_ascii_lowercase() || c.is_ascii_digit() || matches!(c, b'.' | b'_' | b'-')
+                })
+        })
+}
+
+fn line(name: &str, most: usize) -> Option<&str> {
     let name = name.trim();
     let hidden = |c: char| {
         c.is_control()
@@ -47,7 +73,7 @@ pub fn display_name(name: &str) -> Option<&str> {
                 | '\u{2028}'..='\u{202e}' | '\u{2060}'..='\u{206f}' | '\u{feff}' | '\u{fff9}'..='\u{fffb}'
                 | '\u{e0000}'..='\u{e007f}')
     };
-    (name.chars().count() <= MAX_DISPLAY_NAME && !name.chars().any(hidden)).then_some(name)
+    (name.chars().count() <= most && !name.chars().any(hidden)).then_some(name)
 }
 
 #[cfg(test)]
@@ -84,6 +110,16 @@ mod tests {
         assert!(is_password("éééééééééééé"));
         assert!(!is_password("eleven char"));
         assert!(!is_password(&"a".repeat(MAX_PASSWORD + 1)));
+    }
+
+    #[test]
+    fn repositories() {
+        for name in ["urd", "team/app", "a/b/c", "7.x"] {
+            assert!(is_repository(name), "{name}");
+        }
+        for name in ["", "/a", "a/", "a//b", "../a", "A", "a b", &"a".repeat(256)] {
+            assert!(!is_repository(name), "{name}");
+        }
     }
 
     #[test]

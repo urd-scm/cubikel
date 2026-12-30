@@ -1,10 +1,21 @@
 import { browserName, type Place } from '#lib/people.ts';
-import { accounts, asCaller, broken, field, refused, signedInOnly } from '#lib/server/accounts.ts';
+import {
+	accounts,
+	asCaller,
+	broken,
+	field,
+	owners,
+	refused,
+	signedInOnly
+} from '#lib/server/accounts.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async (event) => {
 	const me = signedInOnly(event);
-	const { sessions } = await accounts().sessions({}, asCaller(event)).catch(broken);
+	const [{ sessions }, { profile }] = await Promise.all([
+		accounts().sessions({}, asCaller(event)),
+		owners().profile({ name: me.name }, asCaller(event))
+	]).catch(broken);
 	const places = sessions.map((session): Place => ({
 		id: String(session.id),
 		browser: browserName(session.agent),
@@ -12,18 +23,21 @@ export const load: PageServerLoad = async (event) => {
 		used: Number(session.used) / 1000,
 		current: session.current
 	}));
-	return { me, places, now: Date.now() / 1000 };
+	return { me, about: profile?.about ?? '', places, now: Date.now() / 1000 };
 };
 
 export const actions: Actions = {
 	name: async (event) => {
-		const displayName = field(await event.request.formData(), 'display-name');
+		const me = signedInOnly(event);
+		const form = await event.request.formData();
+		const displayName = field(form, 'display-name');
+		const about = field(form, 'about');
 		try {
-			const { account } = await accounts().setDisplayName({ displayName }, asCaller(event));
+			await owners().setProfile({ name: me.name, displayName, about }, asCaller(event));
 			// The page is drawn with what was just changed.
-			if (event.locals.account) event.locals.account.displayName = account?.displayName ?? '';
+			me.displayName = displayName.trim();
 		} catch (thrown) {
-			return refused(event, 'name', thrown, { 'display-name': displayName });
+			return refused(event, 'name', thrown, { 'display-name': displayName, about });
 		}
 		return { done: 'name' };
 	},

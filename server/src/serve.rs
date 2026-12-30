@@ -11,6 +11,7 @@ use connectrpc::ConnectRpcService;
 use tokio::net::TcpListener;
 
 use crate::accounts::Accounts;
+use crate::owners::Owners;
 use crate::pb;
 use crate::store::Store;
 
@@ -19,8 +20,13 @@ const CLEAN_EVERY: Duration = Duration::from_hours(1);
 
 /// The router of the services.
 pub fn router(store: Store, accounts: Accounts) -> Router {
+    let owners = pb::OwnersServer::new(Owners::new(&accounts));
     Router::new()
         .route("/healthz", get(health))
+        .route_service(
+            "/forge.accounts.v1.Owners/{method}",
+            ConnectRpcService::new(owners),
+        )
         .with_state(store)
         .fallback_service(ConnectRpcService::new(pb::AccountsServer::new(accounts)))
 }

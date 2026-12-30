@@ -19,11 +19,11 @@
 
 <div class="parts">
 	<section>
-		<h2>Name</h2>
+		<h2>Profile</h2>
 		<form method="POST" action="?/name">
 			<p>
 				You are <b>{data.me.name}</b> on this forge{data.me.admin ? ', and one of its admins' : ''}.
-				This name can't be changed.
+				This name can't be changed. <a href="/{data.me.name}">See your profile</a>.
 			</p>
 			<TextField
 				label="Display name"
@@ -34,8 +34,16 @@
 				autocomplete="name"
 				maxlength={64}
 			/>
+			<TextField
+				label="About you"
+				name="about"
+				value={problem?.typed.about ?? data.about}
+				hint="A line anyone can read on your profile"
+				problem={about('name', 'about')}
+				maxlength={160}
+			/>
 			<div class="act">
-				<Button type="submit" look="line">Save the name</Button>
+				<Button type="submit" look="line">Save the profile</Button>
 				{#if done === 'name'}<p role="status">Saved.</p>{/if}
 			</div>
 		</form>

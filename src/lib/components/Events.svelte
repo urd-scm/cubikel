@@ -10,8 +10,9 @@
 	{#each events as event (event.id)}
 		<li>
 			<span class="what">
-				{#if event.account}<b>{event.account}</b>{/if}
+				{#if event.account}<b>{event.account}</b>{:else if event.subject}<b>{event.subject}</b>{/if}
 				{event.what}
+				{#if event.account && event.subject}<b>{event.subject}</b>{/if}
 			</span>
 			<span class="soft">
 				{event.by === null ? 'On the machine' : event.by === event.account ? '' : `By ${event.by}`}

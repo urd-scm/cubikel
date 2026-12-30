@@ -1,0 +1,156 @@
+<!-- What anyone sees of a person or an organization: who it is, and what it owns. -->
+<script lang="ts">
+	import Picture from '#lib/components/Picture.svelte';
+	import { formatDay } from '#lib/format.ts';
+	import type { Profile } from '#lib/people.ts';
+	import { href } from '#lib/paths.ts';
+	import type { Repository } from '#lib/server/config.ts';
+	import Button from '#lib/ui/Button.svelte';
+	import Who from '#lib/ui/Who.svelte';
+
+	let { page }: { page: { profile: Profile; repositories: Repository[] } } = $props();
+	const { profile, repositories } = $derived(page);
+	const title = $derived(profile.displayName || profile.name);
+</script>
+
+<svelte:head>
+	<title>{title} · Urd forge</title>
+</svelte:head>
+
+<div class="head">
+	<div class="naming">
+		<h1>{title}</h1>
+		<p class="soft">
+			{#if profile.displayName}{profile.name},{/if}
+			{profile.organization ? 'an organization' : 'on this forge'} since {formatDay(profile.made)}
+		</p>
+		{#if profile.about}<p>{profile.about}</p>{/if}
+		{#if profile.changeable}
+			<p class="act">
+				{#if profile.organization}
+					<Button look="line" size="small" href="/~organization/{profile.name}">
+						Organization settings
+					</Button>
+				{:else}
+					<Button look="line" size="small" href="/~account">Edit your profile</Button>
+				{/if}
+			</p>
+		{/if}
+	</div>
+	<Picture repo={profile.name} />
+</div>
+
+<div class="columns">
+	<section>
+		<h2>Repositories</h2>
+		{#if repositories.length === 0}
+			<p class="soft">{title} owns no repository of this forge yet.</p>
+		{:else}
+			<ul>
+				{#each repositories as repo (repo.name)}
+					<li class="repo">
+						<Picture repo={repo.name} />
+						<div>
+							<h3>
+								<a class="plain" href={href({ repo: repo.name, view: 'home' })}>{repo.name}</a>
+							</h3>
+							{#if repo.description}<p class="soft">{repo.description}</p>{/if}
+						</div>
+					</li>
+				{/each}
+			</ul>
+		{/if}
+	</section>
+	<section>
+		<h2>{profile.organization ? 'Members' : 'Organizations'}</h2>
+		{#if profile.memberships.length === 0}
+			<p class="soft">{profile.organization ? 'No one.' : 'None.'}</p>
+		{:else}
+			<ul>
+				{#each profile.memberships as { name, displayName, owner } (name)}
+					<li class="one">
+						<Who {name} />
+						<div>
+							<a class="plain" href="/{name}"><b>{name}</b></a>
+							{#if displayName}<p class="soft">{displayName}</p>{/if}
+						</div>
+						{#if owner}<span class="tag">Owner</span>{/if}
+					</li>
+				{/each}
+			</ul>
+		{/if}
+	</section>
+</div>
+
+<style>
+	.head {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 32rem);
+		gap: var(--space-5);
+		min-height: 10rem;
+		margin-bottom: var(--space-6);
+	}
+	.naming {
+		align-self: center;
+		display: grid;
+		gap: var(--space-2);
+		padding: var(--space-3) 0;
+		overflow-wrap: anywhere;
+	}
+	h1 {
+		font-size: 2.5rem;
+	}
+	.act {
+		margin-top: var(--space-2);
+	}
+	.columns {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 21rem;
+		gap: var(--space-6);
+		align-items: start;
+	}
+	h2 {
+		margin-bottom: var(--space-3);
+	}
+	ul {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		border-top: 2px solid var(--line);
+	}
+	li {
+		display: grid;
+		gap: var(--space-4);
+		align-items: center;
+		padding: var(--space-3) 0;
+		border-bottom: 2px solid var(--line);
+		overflow-wrap: anywhere;
+	}
+	.repo {
+		grid-template-columns: 9rem minmax(0, 1fr);
+	}
+	.repo > :global(.picture) {
+		height: 4.5rem;
+	}
+	.one {
+		grid-template-columns: auto minmax(0, 1fr) auto;
+	}
+	@media (max-width: 60rem) {
+		.columns {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+	@media (max-width: 44rem) {
+		.head {
+			grid-template-columns: minmax(0, 1fr);
+			grid-template-rows: 5rem auto;
+			gap: 0;
+		}
+		.head > :global(.picture) {
+			order: -1;
+		}
+		.repo {
+			grid-template-columns: 5rem minmax(0, 1fr);
+		}
+	}
+</style>

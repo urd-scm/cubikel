@@ -40,7 +40,7 @@
 				<li class={{ off: person.disabled !== null }}>
 					<Who name={person.name} />
 					<div class="names">
-						<b>{person.name}</b>
+						<a class="plain" href="/{person.name}"><b>{person.name}</b></a>
 						{#if person.displayName}<span class="soft">{person.displayName}</span>{/if}
 						<p class="soft">
 							{#if person.disabled !== null}

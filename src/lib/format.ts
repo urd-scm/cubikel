@@ -98,3 +98,11 @@ export function formatTime(time: RecordedTime): string {
 export function isoTime(time: RecordedTime): string {
 	return formatTime(time).replace(' ', 'T').replace(' ', '');
 }
+
+/** A day, by UTC: `30 December 2026`. */
+export function formatDay(seconds: number): string {
+	return new Date(seconds * 1000).toLocaleDateString('en-GB', {
+		dateStyle: 'long',
+		timeZone: 'UTC'
+	});
+}

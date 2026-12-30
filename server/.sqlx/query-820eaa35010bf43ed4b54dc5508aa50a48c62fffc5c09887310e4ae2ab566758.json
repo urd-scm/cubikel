@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH person AS (UPDATE accounts SET display_name = $2, about = $3 WHERE name = $1)\n             UPDATE organizations SET display_name = $2, about = $3 WHERE name = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "820eaa35010bf43ed4b54dc5508aa50a48c62fffc5c09887310e4ae2ab566758"
+}

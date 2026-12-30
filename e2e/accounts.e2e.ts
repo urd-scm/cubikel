@@ -114,7 +114,7 @@ test('a person changes their name and password, and signs out elsewhere', async 
 	await page.goto('/~account');
 	const hostile = '<b onclick=alert(1)>Zoé</b>';
 	await page.getByLabel('Display name').fill(hostile);
-	await page.getByRole('button', { name: 'Save the name' }).click();
+	await page.getByRole('button', { name: 'Save the profile' }).click();
 	await expect(page.getByRole('status')).toHaveText('Saved.');
 	await expect(page.getByLabel('Display name')).toHaveValue(hostile);
 
