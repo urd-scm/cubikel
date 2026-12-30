@@ -20,8 +20,18 @@ describe('the configuration', () => {
 				{ name: 'urd', description: 'The core' },
 				{ name: 'team/app', description: '' }
 			],
-			outsideImages: true
+			outsideImages: true,
+			backend: null
 		});
+	});
+
+	it('takes the backend, which must be a URL', () => {
+		const given = (backend: unknown) =>
+			parseConfig(json({ server: 'http://x', repositories: [{ name: 'a' }], backend })).backend;
+		expect(given('http://127.0.0.1:7800/')).toBe('http://127.0.0.1:7800');
+		for (const wrong of ['127.0.0.1:7800', '', 7, null, 'http://user:pass@x']) {
+			expect(() => given(wrong)).toThrow('`backend` must');
+		}
 	});
 
 	it('takes a server with a path, and drops a trailing slash', () => {

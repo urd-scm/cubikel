@@ -19,6 +19,9 @@
  * `"outsideImages": false` keeps the forge from fetching the images of READMEs that are on
  * other sites: they are links then.
  *
+ * `"backend": "http://127.0.0.1:7800"` is the URL of the forge's backend, which has the
+ * accounts. Without it no one signs in, and the forge only shows.
+ *
  * A key the forge does not know is an error, not a warning: a mistyped key must not leave
  * the forge running without what it says.
  */
@@ -44,6 +47,8 @@ export interface Config {
 	repositories: Repository[];
 	/** Whether the forge fetches the images of READMEs that are on other sites. */
 	outsideImages: boolean;
+	/** The URL of the forge's backend, without a trailing slash; null for a forge without accounts. */
+	backend: string | null;
 }
 
 /** Why a configuration is not valid. */
@@ -65,6 +70,23 @@ function isObject(value: unknown): value is Record<string, unknown> {
 	return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
+/** The URL `key` gives, without a trailing slash. */
+function serverUrl(value: unknown, key: string, what: string): string {
+	let url: URL;
+	try {
+		url = new URL(value as string);
+	} catch {
+		fail(`\`${key}\` must be the URL of ${what}`);
+	}
+	if (url.protocol !== 'http:' && url.protocol !== 'https:') {
+		fail(`\`${key}\` must be an http or https URL`);
+	}
+	if (url.search !== '' || url.hash !== '' || url.username !== '' || url.password !== '') {
+		fail(`\`${key}\` must hold no query, fragment or credentials`);
+	}
+	return (value as string).replace(/\/+$/, '');
+}
+
 /**
  * Reads a configuration from its text. `readToken` reads the file `tokenFile` names.
  */
@@ -79,25 +101,14 @@ export function parseConfig(
 		fail(`the configuration is not JSON: ${(error as Error).message}`);
 	}
 	if (!isObject(value)) fail('the configuration must be an object');
-	onlyKeys(value, ['server', 'token', 'tokenFile', 'repositories', 'outsideImages'], '');
+	onlyKeys(value, ['server', 'token', 'tokenFile', 'repositories', 'outsideImages', 'backend'], '');
 
 	const outsideImages = value.outsideImages ?? true;
 	if (typeof outsideImages !== 'boolean') fail('`outsideImages` must be true or false');
 
-	const server = value.server;
-	if (typeof server !== 'string') fail('`server` must be the URL of the Urd server');
-	let url: URL;
-	try {
-		url = new URL(server);
-	} catch {
-		fail('`server` must be the URL of the Urd server');
-	}
-	if (url.protocol !== 'http:' && url.protocol !== 'https:') {
-		fail('`server` must be an http or https URL');
-	}
-	if (url.search !== '' || url.hash !== '' || url.username !== '' || url.password !== '') {
-		fail('`server` must hold no query, fragment or credentials');
-	}
+	const server = serverUrl(value.server, 'server', 'the Urd server');
+	const backend =
+		value.backend === undefined ? null : serverUrl(value.backend, 'backend', "the forge's backend");
 
 	let token: string | null = null;
 	if (value.token !== undefined && value.tokenFile !== undefined) {
@@ -135,7 +146,7 @@ export function parseConfig(
 		return { name, description };
 	});
 
-	return { server: server.replace(/\/+$/, ''), token, repositories, outsideImages };
+	return { server, token, repositories, outsideImages, backend };
 }
 
 /** A component of a name that is `.`, `..`, or ends with a dot, which Urd refuses. */

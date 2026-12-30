@@ -7,6 +7,8 @@
 	import textFont from '@fontsource-variable/archivo/files/archivo-latin-wght-normal.woff2?url';
 	import titleFont from '#lib/ui/fonts/urd-walls-cut-bold.woff2?url';
 	import codeFont from '@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2?url';
+	import Button from '#lib/ui/Button.svelte';
+	import Menu from '#lib/ui/Menu.svelte';
 	import Wordmark from '#lib/ui/Wordmark.svelte';
 	import { page } from '$app/state';
 	import type { LayoutProps } from './$types';
@@ -19,6 +21,13 @@
 		{ value: 'dark', label: 'Dark' }
 	] as const;
 	const current = $derived(data.theme ?? 'system');
+	// Back to the page being read, unless it is one of those about accounts.
+	const here = $derived(page.url.pathname + page.url.search);
+	const signIn = $derived(
+		here === '/' || here.startsWith('/~')
+			? '/~sign-in'
+			: `/~sign-in?back=${encodeURIComponent(here)}`
+	);
 </script>
 
 <svelte:head>
@@ -35,6 +44,23 @@
 		<a class="home" href="/" aria-label="Urd forge: all repositories">
 			<Wordmark height={24} />
 		</a>
+		{#if data.account}
+			{const account = $derived(data.account)}
+			<div class="me">
+				<Menu id="me" short end name="Your account:" label={account.name}>
+					{#if account.displayName}<p class="group">{account.displayName}</p>{/if}
+					<a href="/~account"><span>Account</span></a>
+					{#if account.admin}<a href="/~people"><span>People</span></a>{/if}
+					<hr />
+					<button type="submit" form="sign-out">Sign out</button>
+				</Menu>
+				<form id="sign-out" method="POST" action="/~sign-in?/out"></form>
+			</div>
+		{:else if data.accounts}
+			<div class="me">
+				<Button look="line" size="small" href={signIn}>Sign in</Button>
+			</div>
+		{/if}
 	</div>
 </header>
 
@@ -45,9 +71,7 @@
 <footer class="site">
 	<div class="inner">
 		<p class="about">
-			A read-only forge for Urd repositories. <a href="https://github.com/urd-scm/forge">
-				Its source
-			</a>.
+			A forge for Urd repositories. <a href="https://github.com/urd-scm/forge"> Its source </a>.
 		</p>
 		<form method="POST" action="/?/theme" class="themes">
 			<input type="hidden" name="back" value={page.url.pathname + page.url.search} />
@@ -103,6 +127,10 @@
 	}
 	.home:hover {
 		background: none;
+	}
+	.me {
+		margin-left: auto;
+		min-width: 0;
 	}
 	main {
 		max-width: var(--wide);

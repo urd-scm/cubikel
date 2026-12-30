@@ -88,6 +88,15 @@
 	position-try-fallbacks: flip-block;
 	margin: 6px 1rem 6px 0;
 }
+.menus > .menu.short {
+	width: max-content;
+	max-width: min(22rem, calc(100vw - 2rem));
+	min-height: max-content;
+}
+.menus > .menu.end {
+	position-area: bottom span-left;
+	margin: 6px 0 6px 1rem;
+}
 .menu > .group {
 	margin: 0.9rem 0 0.2rem;
 	padding: 0 0.7rem;
