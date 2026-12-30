@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM tries WHERE ctid =\n                   (SELECT ctid FROM tries WHERE key = $1 ORDER BY at DESC LIMIT 1)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "58cb22e8ca523ac48cf3f1c92602cedadeede3c0cdf7950c3edd76c94f831d35"
+}

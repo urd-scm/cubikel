@@ -1,0 +1,25 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO password_links (token_hash, account, expires)\n               VALUES ($1, $2, now() + make_interval(secs => $3))\n               RETURNING (extract(epoch FROM expires) * 1000)::bigint AS \"expires!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "expires!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Bytea",
+        "Int8",
+        "Float8"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "fc6cac3922b7bda91baceb349361e3e50fb721c9cf6e698dfafefc115f637893"
+}

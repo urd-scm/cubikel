@@ -1,0 +1,25 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT ceil(extract(epoch FROM at + make_interval(secs => $2) - now()))::int AS \"wait!\"\n                   FROM tries WHERE key = $1 AND at > now() - make_interval(secs => $2)\n                   ORDER BY at DESC OFFSET $3 LIMIT 1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "wait!",
+        "type_info": "Int4",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Float8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "316b971849e1c831139307ccf0c1c7b4396c27cef193b1f744269a7ad36bcc2d"
+}

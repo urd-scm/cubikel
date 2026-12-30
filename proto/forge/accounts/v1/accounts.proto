@@ -1,0 +1,279 @@
+// The accounts of a forge: making one, signing in, and what its admins do with them.
+//
+// A caller is known by a session, whose token it sends as `Authorization: Bearer <token>`.
+// `SignUp`, `SignIn` and `UseLink` give one. A token is shown once: the forge keeps only its
+// hash.
+//
+// A call that is refused answers with a Connect error whose message says why in words a
+// person can read, and whose detail is a `Refusal`, for a program.
+//
+// Times are milliseconds since the Unix epoch, by the clock of the forge's database.
+
+syntax = "proto3";
+
+package forge.accounts.v1;
+
+// The accounts of a forge.
+service Accounts {
+  // What someone who isn't signed in needs to know: whether they can make an account.
+  rpc Instance(InstanceRequest) returns (InstanceResponse);
+
+  // Makes an account, and signs it in. The first account of a forge is an admin, and needs
+  // the code the backend prints when it starts.
+  rpc SignUp(SignUpRequest) returns (SignUpResponse);
+  // Signs in with a name and a password.
+  rpc SignIn(SignInRequest) returns (SignInResponse);
+  // Ends the caller's session. Nothing happens if it has ended already.
+  rpc SignOut(SignOutRequest) returns (SignOutResponse);
+  // The name of the account a link to choose a password is for.
+  rpc Link(LinkRequest) returns (LinkResponse);
+  // Chooses the password of an account with a link, which works once, and signs in. Every
+  // other session of the account ends.
+  rpc UseLink(UseLinkRequest) returns (UseLinkResponse);
+
+  // The caller's account.
+  rpc Me(MeRequest) returns (MeResponse);
+  // Changes the name the caller is shown with.
+  rpc SetDisplayName(SetDisplayNameRequest) returns (SetDisplayNameResponse);
+  // Changes the caller's password. Every other session of theirs ends.
+  rpc ChangePassword(ChangePasswordRequest) returns (ChangePasswordResponse);
+  // The caller's sessions, the last used first.
+  rpc Sessions(SessionsRequest) returns (SessionsResponse);
+  // Ends one of the caller's sessions.
+  rpc EndSession(EndSessionRequest) returns (EndSessionResponse);
+
+  // A page of the accounts, by name. Admins only, as every call below.
+  rpc People(PeopleRequest) returns (PeopleResponse);
+  // Makes an account without a password, and a link to choose it.
+  rpc MakeAccount(MakeAccountRequest) returns (MakeAccountResponse);
+  // Makes a link to choose the password of an account, in place of the links it had.
+  rpc MakeLink(MakeLinkRequest) returns (MakeLinkResponse);
+  // Makes an account an admin, or no longer one. The last admin stays one.
+  rpc SetAdmin(SetAdminRequest) returns (SetAdminResponse);
+  // Disables an account, which ends its sessions, or enables it again. The last admin can't
+  // be disabled.
+  rpc SetDisabled(SetDisabledRequest) returns (SetDisabledResponse);
+  // Says who makes accounts, unless the configuration does.
+  rpc SetSignUp(SetSignUpRequest) returns (SetSignUpResponse);
+}
+
+// Why a call was refused.
+enum Reason {
+  REASON_UNSPECIFIED = 0;
+  // The name breaks the rule of names.
+  REASON_BAD_NAME = 1;
+  // An account has the name, or had it, or the name is kept for someone.
+  REASON_NAME_TAKEN = 2;
+  // The password is too short or too long.
+  REASON_BAD_PASSWORD = 3;
+  // The display name is too long, or holds a character it can't.
+  REASON_BAD_DISPLAY_NAME = 4;
+  // The code of the first account isn't the one the backend printed.
+  REASON_WRONG_CODE = 5;
+  // Only admins make accounts on this forge.
+  REASON_SIGN_UP_CLOSED = 6;
+  // The name and the password don't go together. It doesn't say which one is wrong.
+  REASON_WRONG_CREDENTIALS = 7;
+  // The account is disabled. Said only to who gave its password.
+  REASON_DISABLED = 8;
+  // Too many tries: wait.
+  REASON_TOO_MANY_TRIES = 9;
+  // The link was used, is too old, or never was.
+  REASON_BAD_LINK = 10;
+  // The caller isn't signed in, or no longer.
+  REASON_NOT_SIGNED_IN = 11;
+  // The caller isn't an admin.
+  REASON_NOT_ADMIN = 12;
+  // It would leave the forge without an admin.
+  REASON_LAST_ADMIN = 13;
+  // There is no account of that name.
+  REASON_NO_ACCOUNT = 14;
+  // The configuration says who makes accounts.
+  REASON_FIXED = 15;
+}
+
+// The detail of a refusal.
+message Refusal {
+  Reason reason = 1;
+  // How many seconds to wait, for too many tries.
+  optional uint32 wait_seconds = 2;
+}
+
+// Who makes accounts.
+enum SignUpPolicy {
+  SIGN_UP_POLICY_UNSPECIFIED = 0;
+  // Anyone, by themselves.
+  SIGN_UP_POLICY_ANYONE = 1;
+  // Admins only.
+  SIGN_UP_POLICY_ADMINS = 2;
+}
+
+// An account.
+message Account {
+  // Its name, which never changes: what Urd knows the person by.
+  string name = 1;
+  // The name it is shown with; empty for its name.
+  string display_name = 2;
+  bool admin = 3;
+  // When it was made.
+  int64 made = 4;
+  // When it was disabled; absent if it isn't.
+  optional int64 disabled = 5;
+  // Whether its password was chosen.
+  bool has_password = 6;
+}
+
+// A session just made.
+message NewSession {
+  // Its token, which only this answer holds.
+  string token = 1;
+  // When it ends.
+  int64 expires = 2;
+  Account account = 3;
+}
+
+// A link just made.
+message NewLink {
+  // Its token, which only this answer holds.
+  string token = 1;
+  // When it stops working.
+  int64 expires = 2;
+}
+
+message InstanceRequest {}
+message InstanceResponse {
+  // Whether the forge has no account yet: the first one is to be made, with the code.
+  bool empty = 1;
+  // Who makes accounts.
+  SignUpPolicy sign_up = 2;
+  // Whether the configuration says it, so that no admin can change it.
+  bool sign_up_fixed = 3;
+}
+
+message SignUpRequest {
+  string name = 1;
+  string password = 2;
+  // The code the backend printed: for the first account only.
+  optional string code = 3;
+}
+message SignUpResponse {
+  NewSession session = 1;
+}
+
+message SignInRequest {
+  string name = 1;
+  string password = 2;
+}
+message SignInResponse {
+  NewSession session = 1;
+}
+
+message SignOutRequest {}
+message SignOutResponse {}
+
+message LinkRequest {
+  string token = 1;
+}
+message LinkResponse {
+  string name = 1;
+}
+
+message UseLinkRequest {
+  string token = 1;
+  string password = 2;
+}
+message UseLinkResponse {
+  NewSession session = 1;
+}
+
+message MeRequest {}
+message MeResponse {
+  Account account = 1;
+}
+
+message SetDisplayNameRequest {
+  // Empty to be shown with the name of the account.
+  string display_name = 1;
+}
+message SetDisplayNameResponse {
+  Account account = 1;
+}
+
+message ChangePasswordRequest {
+  string current = 1;
+  string password = 2;
+}
+message ChangePasswordResponse {}
+
+// A session of the caller.
+message Session {
+  // What names it, which is not its token.
+  int64 id = 1;
+  int64 made = 2;
+  // When it was last used, to a few minutes.
+  int64 used = 3;
+  int64 expires = 4;
+  // The program that made it, as it named itself; empty if it didn't.
+  string agent = 5;
+  // Whether it is the one that asks.
+  bool current = 6;
+}
+
+message SessionsRequest {}
+message SessionsResponse {
+  repeated Session sessions = 1;
+}
+
+message EndSessionRequest {
+  int64 id = 1;
+}
+message EndSessionResponse {}
+
+message PeopleRequest {
+  // The names after this one; from the first if absent.
+  optional string after = 1;
+  // The most accounts to give: 100 if 0, cut to 1,000.
+  uint32 limit = 2;
+}
+message PeopleResponse {
+  repeated Account accounts = 1;
+  // Whether more follow.
+  bool more = 2;
+}
+
+message MakeAccountRequest {
+  string name = 1;
+  bool admin = 2;
+}
+message MakeAccountResponse {
+  Account account = 1;
+  NewLink link = 2;
+}
+
+message MakeLinkRequest {
+  string name = 1;
+}
+message MakeLinkResponse {
+  NewLink link = 1;
+}
+
+message SetAdminRequest {
+  string name = 1;
+  bool admin = 2;
+}
+message SetAdminResponse {
+  Account account = 1;
+}
+
+message SetDisabledRequest {
+  string name = 1;
+  bool disabled = 2;
+}
+message SetDisabledResponse {
+  Account account = 1;
+}
+
+message SetSignUpRequest {
+  SignUpPolicy sign_up = 1;
+}
+message SetSignUpResponse {}

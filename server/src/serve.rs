@@ -1,0 +1,65 @@
+//! The server: the services, and `/healthz`, which says whether the database answers.
+
+use std::future::Future;
+use std::time::Duration;
+
+use axum::Router;
+use axum::extract::State;
+use axum::http::StatusCode;
+use axum::routing::get;
+use connectrpc::ConnectRpcService;
+use tokio::net::TcpListener;
+
+use crate::accounts::Accounts;
+use crate::pb;
+use crate::store::Store;
+
+/// How often what no longer counts is deleted.
+const CLEAN_EVERY: Duration = Duration::from_hours(1);
+
+/// The router of the services.
+pub fn router(store: Store, accounts: Accounts) -> Router {
+    Router::new()
+        .route("/healthz", get(health))
+        .with_state(store)
+        .fallback_service(ConnectRpcService::new(pb::AccountsServer::new(accounts)))
+}
+
+async fn health(State(store): State<Store>) -> (StatusCode, &'static str) {
+    if store.is_up().await {
+        (StatusCode::OK, "ok\n")
+    } else {
+        (
+            StatusCode::SERVICE_UNAVAILABLE,
+            "the database does not answer\n",
+        )
+    }
+}
+
+/// Serves until `stop`, then answers the calls under way.
+///
+/// # Errors
+///
+/// If the listener fails.
+pub async fn serve(
+    listener: TcpListener,
+    store: Store,
+    accounts: Accounts,
+    stop: impl Future<Output = ()> + Send + 'static,
+) -> std::io::Result<()> {
+    let cleaned = store.clone();
+    let cleaning = tokio::spawn(async move {
+        let mut every = tokio::time::interval(CLEAN_EVERY);
+        loop {
+            every.tick().await;
+            if let Err(why) = cleaned.clean().await {
+                tracing::warn!("what no longer counts is not deleted: {why}");
+            }
+        }
+    });
+    let served = axum::serve(listener, router(store, accounts))
+        .with_graceful_shutdown(stop)
+        .await;
+    cleaning.abort();
+    served
+}
