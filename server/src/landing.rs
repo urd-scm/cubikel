@@ -155,11 +155,8 @@ fn counted(
 }
 
 fn id_of(changeset: &Changeset) -> Vec<u8> {
-    changeset
-        .id
-        .as_option()
-        .map(|id| id.value.clone())
-        .unwrap_or_default()
+    let id = changeset.id.as_option();
+    id.map_or_else(Vec::new, |id| id.value.clone())
 }
 
 /// Whether a path is under one of `prefixes`, or is one.
@@ -491,7 +488,7 @@ impl Inner {
                 }
             })
             .collect());
-        let prefixes = rule.map(|rule| rule.paths.clone()).unwrap_or_default();
+        let prefixes = rule.map_or_else(Vec::new, |rule| rule.paths.clone());
         let needing = async {
             if prefixes.is_empty() {
                 return Ok(vec![rule.is_some(); changes.len()]);
