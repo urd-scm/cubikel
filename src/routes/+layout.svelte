@@ -8,8 +8,8 @@
 	import titleFont from '#lib/ui/fonts/urd-walls-cut-bold.woff2?url';
 	import codeFont from '@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2?url';
 	import Button from '#lib/ui/Button.svelte';
+	import Logo from '#lib/ui/Logo.svelte';
 	import Menu from '#lib/ui/Menu.svelte';
-	import Wordmark from '#lib/ui/Wordmark.svelte';
 	import { page } from '$app/state';
 	import type { LayoutProps } from './$types';
 
@@ -41,8 +41,8 @@
 
 <header class="site">
 	<div class="inner">
-		<a class="home" href="/" aria-label="Urd forge: all repositories">
-			<Wordmark height={24} />
+		<a class="home" href="/" aria-label="Cubikel: all repositories">
+			<Logo />
 		</a>
 		{#if data.account}
 			{const account = $derived(data.account)}
@@ -73,7 +73,9 @@
 <footer class="site">
 	<div class="inner">
 		<p class="about">
-			A forge for Urd repositories. <a href="https://github.com/urd-scm/forge"> Its source </a>.
+			Cubikel, a forge for Urd repositories. <a href="https://github.com/urd-scm/forge">
+				Its source
+			</a>.
 		</p>
 		<form method="POST" action="/?/theme" class="themes">
 			<input type="hidden" name="back" value={page.url.pathname + page.url.search} />
@@ -124,7 +126,7 @@
 	.home {
 		display: block;
 		color: var(--text);
-		padding: var(--space-2);
+		padding: var(--space-1) var(--space-2);
 		margin-left: calc(var(--space-2) * -1);
 	}
 	.home:hover {

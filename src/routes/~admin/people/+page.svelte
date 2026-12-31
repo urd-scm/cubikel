@@ -12,7 +12,7 @@
 </script>
 
 <svelte:head>
-	<title>People · Admin settings · Urd forge</title>
+	<title>People · Admin settings · Cubikel</title>
 </svelte:head>
 
 <h1>People</h1>

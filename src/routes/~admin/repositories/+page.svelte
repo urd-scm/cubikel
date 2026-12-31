@@ -10,7 +10,7 @@
 </script>
 
 <svelte:head>
-	<title>Repositories · Admin settings · Urd forge</title>
+	<title>Repositories · Admin settings · Cubikel</title>
 </svelte:head>
 
 <h1>Repositories</h1>

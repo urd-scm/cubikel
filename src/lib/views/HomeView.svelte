@@ -16,7 +16,7 @@
 </script>
 
 <svelte:head>
-	<title>{page.repo} · Urd forge</title>
+	<title>{page.repo} · Cubikel</title>
 </svelte:head>
 
 {#if page.empty}

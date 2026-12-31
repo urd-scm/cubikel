@@ -14,7 +14,7 @@
 </script>
 
 <svelte:head>
-	<title>Settings of {profile.name} · Urd forge</title>
+	<title>Settings of {profile.name} · Cubikel</title>
 </svelte:head>
 
 <h1><a class="plain" href="/{profile.name}">{profile.displayName || profile.name}</a></h1>

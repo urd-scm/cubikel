@@ -12,7 +12,7 @@
 </script>
 
 <svelte:head>
-	<title>Your account · Urd forge</title>
+	<title>Your account · Cubikel</title>
 </svelte:head>
 
 <h1>Your account</h1>

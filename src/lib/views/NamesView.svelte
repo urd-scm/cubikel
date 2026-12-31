@@ -15,7 +15,7 @@
 </script>
 
 <svelte:head>
-	<title>{title} · {page.repo} · Urd forge</title>
+	<title>{title} · {page.repo} · Cubikel</title>
 </svelte:head>
 
 <RepoHeader repo={page.repo} {description} tab={page.kind} />

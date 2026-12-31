@@ -70,7 +70,7 @@
 </script>
 
 <svelte:head>
-	<title>{review.title} · Review {review.number} of {repo} · Urd forge</title>
+	<title>{review.title} · Review {review.number} of {repo} · Cubikel</title>
 </svelte:head>
 
 <RepoHeader {repo} {description} tab="reviews" />

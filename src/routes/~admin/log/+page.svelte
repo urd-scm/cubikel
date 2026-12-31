@@ -7,7 +7,7 @@
 </script>
 
 <svelte:head>
-	<title>Log · Admin settings · Urd forge</title>
+	<title>Log · Admin settings · Cubikel</title>
 </svelte:head>
 
 <h1>Log</h1>

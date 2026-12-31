@@ -1,4 +1,4 @@
-# Urd forge
+# Cubikel
 
 A web forge for [Urd](https://github.com/urd-scm/urd) repositories: browse files, history and
 changesets with their diffs, served by an `urdd` server.

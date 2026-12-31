@@ -19,7 +19,7 @@
 </script>
 
 <svelte:head>
-	<title>History{page.path ? ` of ${page.path}` : ''} · {page.repo} · Urd forge</title>
+	<title>History{page.path ? ` of ${page.path}` : ''} · {page.repo} · Cubikel</title>
 </svelte:head>
 
 <RepoHeader repo={page.repo} {description} tab="history" rev={page.at.rev} />

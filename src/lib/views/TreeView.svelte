@@ -21,7 +21,7 @@
 </script>
 
 <svelte:head>
-	<title>{page.path === '' ? page.repo : `${page.path} · ${page.repo}`} · Urd forge</title>
+	<title>{page.path === '' ? page.repo : `${page.path} · ${page.repo}`} · Cubikel</title>
 </svelte:head>
 
 <RepoHeader repo={page.repo} {description} tab="files" rev={page.at.rev} />

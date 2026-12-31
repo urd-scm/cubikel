@@ -26,7 +26,7 @@
 </script>
 
 <svelte:head>
-	<title>Reviews · {repo} · Urd forge</title>
+	<title>Reviews · {repo} · Cubikel</title>
 </svelte:head>
 
 <RepoHeader {repo} {description} tab="reviews" />

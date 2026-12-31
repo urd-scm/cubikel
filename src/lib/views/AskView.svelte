@@ -23,7 +23,7 @@
 </script>
 
 <svelte:head>
-	<title>Ask for a review · {repo} · Urd forge</title>
+	<title>Ask for a review · {repo} · Cubikel</title>
 	<meta name="robots" content="noindex" />
 </svelte:head>
 

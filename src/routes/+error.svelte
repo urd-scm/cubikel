@@ -8,7 +8,7 @@
 </script>
 
 <svelte:head>
-	<title>{page.status} · Urd forge</title>
+	<title>{page.status} · Cubikel</title>
 </svelte:head>
 
 <section class="error">
