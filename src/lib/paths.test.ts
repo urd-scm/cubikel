@@ -25,6 +25,15 @@ describe('parseLocation', () => {
 		}
 	});
 
+	it('reads the workspaces of a repository', () => {
+		expect(parseLocation('/urd/workspaces', repos)).toEqual({ repo: 'urd', view: 'workspaces' });
+		const workspace = { repo: 'team/app', view: 'workspace' as const, name: 'retry-uploads' };
+		expect(parseLocation('/team/app/workspaces/retry-uploads', repos)).toEqual(workspace);
+		expect(href(workspace)).toBe('/team/app/workspaces/retry-uploads');
+		expect(href({ repo: 'urd', view: 'workspaces' })).toBe('/urd/workspaces');
+		expect(parseLocation('/urd/workspaces/a/b', repos)).toBeNull();
+	});
+
 	it('reads a repository home', () => {
 		expect(parseLocation('/urd', repos)).toEqual({ repo: 'urd', view: 'home' });
 	});
