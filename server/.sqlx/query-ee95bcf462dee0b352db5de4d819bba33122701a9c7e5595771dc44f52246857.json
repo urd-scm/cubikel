@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO review_versions (review, number, workspace_version, head, base, made)\n                 SELECT $1, max(number) + 1, $2, $3, $4, to_timestamp($5::bigint / 1000.0)\n                 FROM review_versions WHERE review = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8",
+        "Bytea",
+        "Bytea",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "ee95bcf462dee0b352db5de4d819bba33122701a9c7e5595771dc44f52246857"
+}

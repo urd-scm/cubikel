@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE reviews SET state = 'closed', ended = now(), ended_by = $2\n             WHERE id = $1 AND state = 'open'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "a9c4dd3a4e9fdb2c4a56b1ad88cf9ecd9e8c5b97b199d2511adde09a0a0e88b7"
+}

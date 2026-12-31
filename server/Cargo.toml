@@ -22,10 +22,13 @@ base64 = "0.22.1"
 # The messages of the services.
 buffa = { version = "0.9.2", default-features = false, features = ["std", "json"] }
 clap = { version = "4.6.1", default-features = false, features = ["std", "derive", "help", "usage", "error-context", "suggestions"] }
-connectrpc = { version = "0.10.0", default-features = false, features = ["json", "server"] }
+connectrpc = { version = "0.10.0", default-features = false, features = ["client-tls", "json", "server"] }
 getrandom = "0.3.4"
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.157"
+# How the Urd server is trusted.
+rustls = { version = "0.23.49", default-features = false, features = ["std", "ring", "tls12"] }
+rustls-native-certs = "0.8.5"
 sha2 = "0.11.3"
 # The database, with SQL checked when compiling: against DATABASE_URL, or against `.sqlx`.
 sqlx = { version = "0.9.1", default-features = false, features = ["macros", "migrate", "postgres", "runtime-tokio", "tls-rustls-ring-native-roots"] }
@@ -35,6 +38,8 @@ tokio = { version = "1.54.1", default-features = false, features = ["macros", "n
 toml = { version = "1.1.2", default-features = false, features = ["std", "parse", "serde"] }
 tracing = { version = "0.1.44", default-features = false, features = ["std"] }
 tracing-subscriber = { version = "0.3.24", default-features = false, features = ["fmt", "std"] }
+# The client of the Urd server, at the commit `buf.gen.yaml` names for the web part.
+urd-proto = { git = "https://github.com/urd-scm/urd.git", rev = "927738e5480870d11203ccce911225acd6beccd9", features = ["client"] }
 
 [dev-dependencies]
 connectrpc = { version = "0.10.0", default-features = false, features = ["client"] }

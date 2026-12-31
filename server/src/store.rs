@@ -152,7 +152,9 @@ macro_rules! account {
 }
 
 mod owners;
+mod reviews;
 pub use owners::{Membered, Membership, Organization, Owned, Profile};
+pub use reviews::{Asked, Followed, Moved, Review, ReviewCounts, Version};
 
 impl Store {
     /// Connects to the database at `url`, and brings its schema up to date.

@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE reviews SET seen = $2, state = $3,\n               ended = CASE WHEN $3 = 'open' THEN NULL\n                 ELSE to_timestamp($4::bigint / 1000.0) END\n             WHERE id = $1 AND state = 'open' AND seen < $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8",
+        "Text",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "13e3c2a49dadcfc756a3cdb08a966632e81ac3404e3ab02dcdb795ee24a78b99"
+}

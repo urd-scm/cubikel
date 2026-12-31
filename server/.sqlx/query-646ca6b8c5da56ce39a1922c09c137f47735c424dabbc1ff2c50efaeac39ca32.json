@@ -1,0 +1,37 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT count(*) FILTER (WHERE state = 'open') AS \"open!\",\n                 count(*) FILTER (WHERE state = 'landed') AS \"landed!\",\n                 count(*) FILTER (WHERE state = 'closed') AS \"closed!\"\n               FROM reviews WHERE repository = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "open!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "landed!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "closed!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "646ca6b8c5da56ce39a1922c09c137f47735c424dabbc1ff2c50efaeac39ca32"
+}

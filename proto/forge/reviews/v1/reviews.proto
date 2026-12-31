@@ -1,0 +1,114 @@
+// The reviews of a forge: a workspace whose owner asks others to read it before it lands.
+//
+// Callers and times are those of `forge.accounts.v1`, and so are refusals. What Urd knows is
+// not repeated here: the changes of a review are read from the Urd server, at the head and
+// the base its versions name.
+
+syntax = "proto3";
+
+package forge.reviews.v1;
+
+// The reviews of the repositories the forge shows.
+service Reviews {
+  // Asks for a review of a workspace. Only its owner may. A workspace has one open review
+  // at most onto each ref.
+  rpc Ask(AskRequest) returns (AskResponse);
+  // A page of the reviews of a repository, newest first. Anyone may ask.
+  rpc List(ListRequest) returns (ListResponse);
+  // A review and its versions. Anyone may ask.
+  rpc Show(ShowRequest) returns (ShowResponse);
+  // Closes an open review without landing it. The one who asked for it may, and admins.
+  rpc Close(CloseRequest) returns (CloseResponse);
+}
+
+enum State {
+  STATE_UNSPECIFIED = 0;
+  STATE_OPEN = 1;
+  // The workspace landed.
+  STATE_LANDED = 2;
+  // Closed by someone, or because the workspace was deleted.
+  STATE_CLOSED = 3;
+}
+
+message Review {
+  string repository = 1;
+  // Its number in the repository, from 1.
+  uint32 number = 2;
+  string title = 3;
+  // What its author says of it, in Markdown; may be empty.
+  string message = 4;
+  // The account that asked for it, which owns the workspace.
+  string author = 5;
+  string workspace = 6;
+  // The ref its work goes onto.
+  string onto = 7;
+  State state = 8;
+  int64 made = 9;
+  // When it landed or was closed.
+  optional int64 ended = 10;
+  // Who closed it; absent if it landed, or if the workspace was deleted.
+  optional string ended_by = 11;
+  // The number of its latest version.
+  uint32 version = 12;
+}
+
+// What a review held at one time: the changesets from the base to the head.
+message Version {
+  // From 1, one more for each move of the workspace while the review is open.
+  uint32 number = 1;
+  // The version of the workspace, by the Urd server.
+  uint64 workspace_version = 2;
+  // The 32 bytes of the ids of two changesets.
+  bytes head = 3;
+  bytes base = 4;
+  int64 made = 5;
+}
+
+message AskRequest {
+  string repository = 1;
+  string workspace = 2;
+  // The ref; empty for the one the workspace names, and `main` if it names none.
+  string onto = 3;
+  string title = 4;
+  string message = 5;
+}
+message AskResponse {
+  Review review = 1;
+}
+
+message ListRequest {
+  string repository = 1;
+  State state = 2;
+  // The number the page starts below; 0 for the first page.
+  uint32 below = 3;
+  // How many at most; 0 for 50.
+  uint32 limit = 4;
+}
+message ListResponse {
+  repeated Review reviews = 1;
+  bool more = 2;
+  // How many of each state the repository has.
+  uint32 open = 3;
+  uint32 landed = 4;
+  uint32 closed = 5;
+}
+
+message ShowRequest {
+  string repository = 1;
+  uint32 number = 2;
+}
+message ShowResponse {
+  Review review = 1;
+  // Oldest first.
+  repeated Version versions = 2;
+  // Whether the caller may close it.
+  bool closable = 3;
+}
+
+message CloseRequest {
+  string repository = 1;
+  uint32 number = 2;
+}
+message CloseResponse {
+  Review review = 1;
+}

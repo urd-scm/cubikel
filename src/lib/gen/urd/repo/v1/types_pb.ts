@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file urd/repo/v1/types.proto.
  */
 export const file_urd_repo_v1_types: GenFile = /*@__PURE__*/
-  fileDesc("Chd1cmQvcmVwby92MS90eXBlcy5wcm90bxILdXJkLnJlcG8udjEiBwoFRW1wdHkiNQoLQ29udGVudEluZm8SDAoEc2l6ZRgBIAEoBBIQCgNnaXQYAiABKAxIAIgBAUIGCgRfZ2l0IjgKCVdvcmtzcGFjZRIRCgRoZWFkGAEgASgMSACIAQESDwoHdmVyc2lvbhgCIAEoBEIHCgVfaGVhZCKwAQoNV29ya3NwYWNlSW5mbxIRCgRoZWFkGAEgASgMSACIAQESDwoHdmVyc2lvbhgCIAEoBBISCgVvd25lchgDIAEoCUgBiAEBEhEKBGJhc2UYBCABKAxIAogBARIRCgRtYWRlGAUgASgDSAOIAQESEgoFbW92ZWQYBiABKANIBIgBAUIHCgVfaGVhZEIICgZfb3duZXJCBwoFX2Jhc2VCBwoFX21hZGVCCAoGX21vdmVkIvEBCg1Xb3Jrc3BhY2VNb3ZlEg8KB3ZlcnNpb24YASABKAQSEwoGYmVmb3JlGAIgASgMSACIAQESEgoFYWZ0ZXIYAyABKAxIAYgBARIOCgZtaWxsaXMYBCABKAMSIQoFY2F1c2UYBSABKA4yEi51cmQucmVwby52MS5DYXVzZRIPCgJieRgGIAEoCUgCiAEBEhUKCHByZXZpb3VzGAcgASgESAOIAQESFQoIcmVzdG9yZWQYCCABKARIBIgBAUIJCgdfYmVmb3JlQggKBl9hZnRlckIFCgNfYnlCCwoJX3ByZXZpb3VzQgsKCV9yZXN0b3JlZCItCghSZWZSdWxlcxIhCgVtb3ZlcxgBIAEoDjISLnVyZC5yZXBvLnYxLk1vdmVzIkoKA1JlZhIMCgRoZWFkGAEgASgMEiQKBXJ1bGVzGAIgASgLMhUudXJkLnJlcG8udjEuUmVmUnVsZXMSDwoHdmVyc2lvbhgDIAEoBCpoCgVDYXVzZRIVChFDQVVTRV9VTlNQRUNJRklFRBAAEg4KCkNBVVNFX01BREUQARIRCg1DQVVTRV9DUkVBVEVEEAISEgoOQ0FVU0VfUkVTVE9SRUQQAxIRCg1DQVVTRV9ERUxFVEVEEAQqLgoFTW92ZXMSEQoNTU9WRVNfRk9SV0FSRBAAEhIKDk1PVkVTX0FOWVdIRVJFEAFiBnByb3RvMw");
+  fileDesc("Chd1cmQvcmVwby92MS90eXBlcy5wcm90bxILdXJkLnJlcG8udjEiBwoFRW1wdHkiNQoLQ29udGVudEluZm8SDAoEc2l6ZRgBIAEoBBIQCgNnaXQYAiABKAxIAIgBAUIGCgRfZ2l0IjgKCVdvcmtzcGFjZRIRCgRoZWFkGAEgASgMSACIAQESDwoHdmVyc2lvbhgCIAEoBEIHCgVfaGVhZCLMAQoNV29ya3NwYWNlSW5mbxIRCgRoZWFkGAEgASgMSACIAQESDwoHdmVyc2lvbhgCIAEoBBISCgVvd25lchgDIAEoCUgBiAEBEhEKBGJhc2UYBCABKAxIAogBARIRCgRtYWRlGAUgASgDSAOIAQESEgoFbW92ZWQYBiABKANIBIgBARIRCgRvbnRvGAcgASgJSAWIAQFCBwoFX2hlYWRCCAoGX293bmVyQgcKBV9iYXNlQgcKBV9tYWRlQggKBl9tb3ZlZEIHCgVfb250byLxAQoNV29ya3NwYWNlTW92ZRIPCgd2ZXJzaW9uGAEgASgEEhMKBmJlZm9yZRgCIAEoDEgAiAEBEhIKBWFmdGVyGAMgASgMSAGIAQESDgoGbWlsbGlzGAQgASgDEiEKBWNhdXNlGAUgASgOMhIudXJkLnJlcG8udjEuQ2F1c2USDwoCYnkYBiABKAlIAogBARIVCghwcmV2aW91cxgHIAEoBEgDiAEBEhUKCHJlc3RvcmVkGAggASgESASIAQFCCQoHX2JlZm9yZUIICgZfYWZ0ZXJCBQoDX2J5QgsKCV9wcmV2aW91c0ILCglfcmVzdG9yZWQirgEKCFJlZlJ1bGVzEiEKBW1vdmVzGAEgASgOMhIudXJkLnJlcG8udjEuTW92ZXMSEwoGdGVzdGVkGAIgASgJSACIAQESLAoJYXBwcm92YWxzGAMgASgLMhkudXJkLnJlcG8udjEuQXBwcm92YWxSdWxlEg4KBnN0cmljdBgEIAEoCBIOCgZzcXVhc2gYBSABKAgSEQoJdGVzdGVkX2J5GAYgAygJQgkKB190ZXN0ZWQirwEKDEFwcHJvdmFsUnVsZRINCgVjb3VudBgBIAEoDRIMCgRraW5kGAIgASgJEg0KBXBhdGhzGAMgAygJEhEKCWFwcHJvdmVycxgEIAMoCRITCgtyZWZ1c2Vfc2VsZhgFIAEoCBIiCgJieRgGIAMoCzIWLnVyZC5yZXBvLnYxLkFwcHJvdmVCeRInCghjb3VudGluZxgHIAEoDjIVLnVyZC5yZXBvLnYxLkNvdW50aW5nImAKCUFwcHJvdmVCeRIRCgR1c2VyGAEgASgJSACIAQESJwoIYXBwcm92ZXIYAiABKA4yFS51cmQucmVwby52MS5BcHByb3ZlchIOCgZtb2RlbHMYAyADKAlCBwoFX3VzZXIiUAoFQWdlbnQSDQoFbW9kZWwYASABKAkSDwoCaWQYAiABKAlIAIgBARIUCgdwcm9ncmFtGAMgASgJSAGIAQFCBQoDX2lkQgoKCF9wcm9ncmFtIkoKA1JlZhIMCgRoZWFkGAEgASgMEiQKBXJ1bGVzGAIgASgLMhUudXJkLnJlcG8udjEuUmVmUnVsZXMSDwoHdmVyc2lvbhgDIAEoBCJKCgRGaWxlEg8KB2NvbnRlbnQYASABKAwSDAoEc2l6ZRgCIAEoBBIjCgRraW5kGAMgASgOMhUudXJkLnJlcG8udjEuRmlsZUtpbmQiJQoGUGVyc29uEgwKBG5hbWUYASABKAkSDQoFZW1haWwYAiABKAkirQEKCENvbmZsaWN0EgwKBHBhdGgYASABKAkSJwoEa2luZBgCIAEoDjIZLnVyZC5yZXBvLnYxLkNvbmZsaWN0S2luZBISCgVvdGhlchgDIAEoCUgAiAEBEg4KBmxhbmRlZBgEIAMoDBINCgV0cmllZBhGIAMoCRItCgdjb250ZXh0GEcgASgLMhwudXJkLnJlcG8udjEuQ29uZmxpY3RDb250ZXh0QggKBl9vdGhlciLbAQoPQ29uZmxpY3RDb250ZXh0Eh8KBGJhc2UYASABKAsyES51cmQucmVwby52MS5GaWxlEh8KBG91cnMYAiABKAsyES51cmQucmVwby52MS5GaWxlEiEKBnRoZWlycxgDIAEoCzIRLnVyZC5yZXBvLnYxLkZpbGUSKAoFaHVua3MYBCADKAsyGS51cmQucmVwby52MS5Db25mbGljdEh1bmsSEgoKbW9yZV9odW5rcxgFIAEoCBIlCgN3aHkYBiADKAsyGC51cmQucmVwby52MS5PdGhlckNoYW5nZSInCglMaW5lUmFuZ2USDQoFc3RhcnQYASABKAQSCwoDZW5kGAIgASgEIrcBCgxDb25mbGljdEh1bmsSJAoEYmFzZRgBIAEoCzIWLnVyZC5yZXBvLnYxLkxpbmVSYW5nZRIkCgRvdXJzGAIgASgLMhYudXJkLnJlcG8udjEuTGluZVJhbmdlEiYKBnRoZWlycxgDIAEoCzIWLnVyZC5yZXBvLnYxLkxpbmVSYW5nZRIRCglvdXJzX3RleHQYBCABKAwSEwoLdGhlaXJzX3RleHQYBSABKAwSCwoDY3V0GAYgASgIIn4KC090aGVyQ2hhbmdlEgoKAmlkGAEgASgMEhMKBmNoYW5nZRgCIAEoDEgAiAEBEg8KB21lc3NhZ2UYAyABKAkSIwoGYXV0aG9yGAQgASgLMhMudXJkLnJlcG8udjEuUGVyc29uEg0KBXBsYW5zGAUgAygJQgkKB19jaGFuZ2UqxwEKBUNhdXNlEhUKEUNBVVNFX1VOU1BFQ0lGSUVEEAASDgoKQ0FVU0VfTUFERRABEhEKDUNBVVNFX0NSRUFURUQQAhISCg5DQVVTRV9SRVNUT1JFRBADEhEKDUNBVVNFX0RFTEVURUQQBBIQCgxDQVVTRV9MQU5ERUQQBRIRCg1DQVVTRV9BTUVOREVEEAYSEAoMQ0FVU0VfVU5ET05FEAcSEAoMQ0FVU0VfU1lOQ0VEEAgSFAoQQ0FVU0VfUkVUQVJHRVRFRBAJKi4KBU1vdmVzEhEKDU1PVkVTX0ZPUldBUkQQABISCg5NT1ZFU19BTllXSEVSRRABKkgKCEFwcHJvdmVyEhMKD0FQUFJPVkVSX0VJVEhFUhAAEhMKD0FQUFJPVkVSX1BFUlNPThABEhIKDkFQUFJPVkVSX0FHRU5UEAIqPgoIQ291bnRpbmcSGQoVQ09VTlRJTkdfUEVSX0lERU5USVRZEAASFwoTQ09VTlRJTkdfUEVSX1BFUlNPThABKlIKCEZpbGVLaW5kEhUKEUZJTEVfS0lORF9SRUdVTEFSEAASGAoURklMRV9LSU5EX0VYRUNVVEFCTEUQARIVChFGSUxFX0tJTkRfU1lNTElOSxACKsoCCgxDb25mbGljdEtpbmQSHQoZQ09ORkxJQ1RfS0lORF9VTlNQRUNJRklFRBAAEh4KGkNPTkZMSUNUX0tJTkRfQk9USF9DSEFOR0VEEAESHwobQ09ORkxJQ1RfS0lORF9ERUxFVEVfQ0hBTkdFEAISGAoUQ09ORkxJQ1RfS0lORF9ORVNURUQQAxIWChJDT05GTElDVF9LSU5EX0NBU0UQBBIaChZDT05GTElDVF9LSU5EX1JFU0VSVkVEEAUSGAoUQ09ORkxJQ1RfS0lORF9CSU5BUlkQBhIWChJDT05GTElDVF9LSU5EX0tJTkQQBxIbChdDT05GTElDVF9LSU5EX1RPT19MQVJHRRAIEhwKGENPTkZMSUNUX0tJTkRfVElNRV9MSU1JVBAJEh8KG0NPTkZMSUNUX0tJTkRfTkVFRFNfQ09NTUFORBAKYgZwcm90bzM");
 
 /**
  * Nothing more to say.
@@ -133,6 +133,13 @@ export type WorkspaceInfo = Message<"urd.repo.v1.WorkspaceInfo"> & {
    * @generated from field: optional int64 moved = 6;
    */
   moved?: bigint | undefined;
+
+  /**
+   * The name of the ref its work goes onto; absent if it has none.
+   *
+   * @generated from field: optional string onto = 7;
+   */
+  onto?: string | undefined;
 };
 
 /**
@@ -198,7 +205,7 @@ export type WorkspaceMove = Message<"urd.repo.v1.WorkspaceMove"> & {
   previous?: bigint | undefined;
 
   /**
-   * For a restore, the version whose head it put back.
+   * For a restore or an undo, the version whose head it put back.
    *
    * @generated from field: optional uint64 restored = 8;
    */
@@ -213,7 +220,8 @@ export const WorkspaceMoveSchema: GenMessage<WorkspaceMove> = /*@__PURE__*/
   messageDesc(file_urd_repo_v1_types, 4);
 
 /**
- * The rules of a ref, set when it is made.
+ * The rules of a ref, set when it is made and changed by an admin (`SetRefRules`). Each
+ * rule of lands absent is off: a ref with one moves only by a land, which checks them.
  *
  * @generated from message urd.repo.v1.RefRules
  */
@@ -224,6 +232,44 @@ export type RefRules = Message<"urd.repo.v1.RefRules"> & {
    * @generated from field: urd.repo.v1.Moves moves = 1;
    */
   moves: Moves;
+
+  /**
+   * A land needs an attestation of this kind (such as `ci`), holding, of the tree the ref
+   * would move to, by one of `tested_by`; absent for no such need.
+   *
+   * @generated from field: optional string tested = 2;
+   */
+  tested?: string | undefined;
+
+  /**
+   * A land needs approvals of the changesets of its stack; absent for no such need.
+   *
+   * @generated from field: urd.repo.v1.ApprovalRule approvals = 3;
+   */
+  approvals?: ApprovalRule | undefined;
+
+  /**
+   * A land is refused for any file both its stack and what landed since its base changed,
+   * even one a merge would settle.
+   *
+   * @generated from field: bool strict = 4;
+   */
+  strict: boolean;
+
+  /**
+   * A land must be squashed.
+   *
+   * @generated from field: bool squash = 5;
+   */
+  squash: boolean;
+
+  /**
+   * The users whose attestations of the kind `tested` count: at least one when `tested` is
+   * set, at most 64, in their order, each once; none when it is absent.
+   *
+   * @generated from field: repeated string tested_by = 6;
+   */
+  testedBy: string[];
 };
 
 /**
@@ -232,6 +278,150 @@ export type RefRules = Message<"urd.repo.v1.RefRules"> & {
  */
 export const RefRulesSchema: GenMessage<RefRules> = /*@__PURE__*/
   messageDesc(file_urd_repo_v1_types, 5);
+
+/**
+ * The rule of approvals of a ref: each changeset of a stack that changes a path under one of
+ * `paths` (any path, if none) needs `count` attestations of the kind `kind` of its change
+ * that count: holding, by users who wrote the repository when they made them, among
+ * `approvers` if it names some, of the changeset's own people only if `refuse_self` is
+ * false, as `by` says of persons and agents, counted as `counting` says.
+ *
+ * @generated from message urd.repo.v1.ApprovalRule
+ */
+export type ApprovalRule = Message<"urd.repo.v1.ApprovalRule"> & {
+  /**
+   * How many: 1 to 64.
+   *
+   * @generated from field: uint32 count = 1;
+   */
+  count: number;
+
+  /**
+   * The kind of attestation that counts, such as `approval`.
+   *
+   * @generated from field: string kind = 2;
+   */
+  kind: string;
+
+  /**
+   * The path prefixes that need them, at most 64: none for every path.
+   *
+   * @generated from field: repeated string paths = 3;
+   */
+  paths: string[];
+
+  /**
+   * The users whose approvals count, at most 64, in their order, each once: none for any
+   * user who writes the repository.
+   *
+   * @generated from field: repeated string approvers = 4;
+   */
+  approvers: string[];
+
+  /**
+   * Whether the approvals of the changeset's own people (its author, the workspace's
+   * owner, who lands it, and their agents) are refused: they count if not.
+   *
+   * @generated from field: bool refuse_self = 5;
+   */
+  refuseSelf: boolean;
+
+  /**
+   * Who may approve, for everyone and per user: the entry for everyone first, without a
+   * user, then by user, each once, at most 64 users. None: either, of any model.
+   *
+   * @generated from field: repeated urd.repo.v1.ApproveBy by = 6;
+   */
+  by: ApproveBy[];
+
+  /**
+   * How the approvals are counted.
+   *
+   * @generated from field: urd.repo.v1.Counting counting = 7;
+   */
+  counting: Counting;
+};
+
+/**
+ * Describes the message urd.repo.v1.ApprovalRule.
+ * Use `create(ApprovalRuleSchema)` to create a new message.
+ */
+export const ApprovalRuleSchema: GenMessage<ApprovalRule> = /*@__PURE__*/
+  messageDesc(file_urd_repo_v1_types, 6);
+
+/**
+ * Who may approve, for one user or for everyone: an entry of `ApprovalRule.by`.
+ *
+ * @generated from message urd.repo.v1.ApproveBy
+ */
+export type ApproveBy = Message<"urd.repo.v1.ApproveBy"> & {
+  /**
+   * The user it is for; absent for everyone, a user's entry winning over it.
+   *
+   * @generated from field: optional string user = 1;
+   */
+  user?: string | undefined;
+
+  /**
+   * Whose approvals count.
+   *
+   * @generated from field: urd.repo.v1.Approver approver = 2;
+   */
+  approver: Approver;
+
+  /**
+   * The models an agent's approval must be of, one of them matching, each
+   * `provider,family,version`, followed by `+` for that version or a later one of its
+   * provider and family: any model if none. At most 16, in their order, each once; none
+   * with `APPROVER_PERSON`.
+   *
+   * @generated from field: repeated string models = 3;
+   */
+  models: string[];
+};
+
+/**
+ * Describes the message urd.repo.v1.ApproveBy.
+ * Use `create(ApproveBySchema)` to create a new message.
+ */
+export const ApproveBySchema: GenMessage<ApproveBy> = /*@__PURE__*/
+  messageDesc(file_urd_repo_v1_types, 7);
+
+/**
+ * An agent working for a user, with the user's token, as it names itself: declared, never
+ * proven, and checked for its form alone.
+ *
+ * @generated from message urd.repo.v1.Agent
+ */
+export type Agent = Message<"urd.repo.v1.Agent"> & {
+  /**
+   * Its model, exactly `provider,family,version`, as `acme,large,2.1`.
+   *
+   * @generated from field: string model = 1;
+   */
+  model: string;
+
+  /**
+   * Its id, which tells two agents of one user apart; absent if it gave none.
+   *
+   * @generated from field: optional string id = 2;
+   */
+  id?: string | undefined;
+
+  /**
+   * Its program with its version, as `acme-cli/3.1`; absent if it gave none.
+   *
+   * @generated from field: optional string program = 3;
+   */
+  program?: string | undefined;
+};
+
+/**
+ * Describes the message urd.repo.v1.Agent.
+ * Use `create(AgentSchema)` to create a new message.
+ */
+export const AgentSchema: GenMessage<Agent> = /*@__PURE__*/
+  messageDesc(file_urd_repo_v1_types, 8);
 
 /**
  * A ref: its head, its rules, and its version.
@@ -266,7 +456,320 @@ export type Ref = Message<"urd.repo.v1.Ref"> & {
  * Use `create(RefSchema)` to create a new message.
  */
 export const RefSchema: GenMessage<Ref> = /*@__PURE__*/
-  messageDesc(file_urd_repo_v1_types, 6);
+  messageDesc(file_urd_repo_v1_types, 9);
+
+/**
+ * A file of a tree.
+ *
+ * @generated from message urd.repo.v1.File
+ */
+export type File = Message<"urd.repo.v1.File"> & {
+  /**
+   * Its contents.
+   *
+   * @generated from field: bytes content = 1;
+   */
+  content: Uint8Array;
+
+  /**
+   * The size of the contents, in bytes.
+   *
+   * @generated from field: uint64 size = 2;
+   */
+  size: bigint;
+
+  /**
+   * What kind of file it is.
+   *
+   * @generated from field: urd.repo.v1.FileKind kind = 3;
+   */
+  kind: FileKind;
+};
+
+/**
+ * Describes the message urd.repo.v1.File.
+ * Use `create(FileSchema)` to create a new message.
+ */
+export const FileSchema: GenMessage<File> = /*@__PURE__*/
+  messageDesc(file_urd_repo_v1_types, 10);
+
+/**
+ * A person: the author of a changeset.
+ *
+ * @generated from message urd.repo.v1.Person
+ */
+export type Person = Message<"urd.repo.v1.Person"> & {
+  /**
+   * The display name.
+   *
+   * @generated from field: string name = 1;
+   */
+  name: string;
+
+  /**
+   * The email address.
+   *
+   * @generated from field: string email = 2;
+   */
+  email: string;
+};
+
+/**
+ * Describes the message urd.repo.v1.Person.
+ * Use `create(PersonSchema)` to create a new message.
+ */
+export const PersonSchema: GenMessage<Person> = /*@__PURE__*/
+  messageDesc(file_urd_repo_v1_types, 11);
+
+/**
+ * A path of a stack that clashes with the ref.
+ *
+ * @generated from message urd.repo.v1.Conflict
+ */
+export type Conflict = Message<"urd.repo.v1.Conflict"> & {
+  /**
+   * The path.
+   *
+   * @generated from field: string path = 1;
+   */
+  path: string;
+
+  /**
+   * How.
+   *
+   * @generated from field: urd.repo.v1.ConflictKind kind = 2;
+   */
+  kind: ConflictKind;
+
+  /**
+   * For a clash of case, the other path.
+   *
+   * @generated from field: optional string other = 3;
+   */
+  other?: string | undefined;
+
+  /**
+   * The changesets that landed and touched it, newest first: their ids.
+   *
+   * @generated from field: repeated bytes landed = 4;
+   */
+  landed: Uint8Array[];
+
+  /**
+   * The steps of the merge the land tried on the file, in their order, each by its word
+   * (`re-align`, `union`, `ours`, `theirs`, `syntax`, `known`): none but where it merged
+   * lines. A number apart from the others, so that the fields added beside it keep theirs.
+   *
+   * @generated from field: repeated string tried = 70;
+   */
+  tried: string[];
+
+  /**
+   * What whoever resolves it reads first: left out for a clash of names, and past the
+   * conflicts an answer gives context to.
+   *
+   * @generated from field: urd.repo.v1.ConflictContext context = 71;
+   */
+  context?: ConflictContext | undefined;
+};
+
+/**
+ * Describes the message urd.repo.v1.Conflict.
+ * Use `create(ConflictSchema)` to create a new message.
+ */
+export const ConflictSchema: GenMessage<Conflict> = /*@__PURE__*/
+  messageDesc(file_urd_repo_v1_types, 12);
+
+/**
+ * What whoever resolves a conflict reads first.
+ *
+ * @generated from message urd.repo.v1.ConflictContext
+ */
+export type ConflictContext = Message<"urd.repo.v1.ConflictContext"> & {
+  /**
+   * The file at the base, if one is there.
+   *
+   * @generated from field: urd.repo.v1.File base = 1;
+   */
+  base?: File | undefined;
+
+  /**
+   * Our side's file: the stack's; left out where it removed the file.
+   *
+   * @generated from field: urd.repo.v1.File ours = 2;
+   */
+  ours?: File | undefined;
+
+  /**
+   * The other side's file: that of the head merged against; left out where it removed
+   * the file.
+   *
+   * @generated from field: urd.repo.v1.File theirs = 3;
+   */
+  theirs?: File | undefined;
+
+  /**
+   * When the three are text, the hunks the merge by lines leaves in conflict, in their
+   * order, bounded.
+   *
+   * @generated from field: repeated urd.repo.v1.ConflictHunk hunks = 4;
+   */
+  hunks: ConflictHunk[];
+
+  /**
+   * Whether more hunks follow those given.
+   *
+   * @generated from field: bool more_hunks = 5;
+   */
+  moreHunks: boolean;
+
+  /**
+   * The changesets of the other side that touched the path, newest first.
+   *
+   * @generated from field: repeated urd.repo.v1.OtherChange why = 6;
+   */
+  why: OtherChange[];
+};
+
+/**
+ * Describes the message urd.repo.v1.ConflictContext.
+ * Use `create(ConflictContextSchema)` to create a new message.
+ */
+export const ConflictContextSchema: GenMessage<ConflictContext> = /*@__PURE__*/
+  messageDesc(file_urd_repo_v1_types, 13);
+
+/**
+ * Lines of a file, counted from 0, the end excluded.
+ *
+ * @generated from message urd.repo.v1.LineRange
+ */
+export type LineRange = Message<"urd.repo.v1.LineRange"> & {
+  /**
+   * The first.
+   *
+   * @generated from field: uint64 start = 1;
+   */
+  start: bigint;
+
+  /**
+   * The one after the last.
+   *
+   * @generated from field: uint64 end = 2;
+   */
+  end: bigint;
+};
+
+/**
+ * Describes the message urd.repo.v1.LineRange.
+ * Use `create(LineRangeSchema)` to create a new message.
+ */
+export const LineRangeSchema: GenMessage<LineRange> = /*@__PURE__*/
+  messageDesc(file_urd_repo_v1_types, 14);
+
+/**
+ * A hunk both sides changed differently.
+ *
+ * @generated from message urd.repo.v1.ConflictHunk
+ */
+export type ConflictHunk = Message<"urd.repo.v1.ConflictHunk"> & {
+  /**
+   * Its lines on the base.
+   *
+   * @generated from field: urd.repo.v1.LineRange base = 1;
+   */
+  base?: LineRange | undefined;
+
+  /**
+   * Its lines on our side.
+   *
+   * @generated from field: urd.repo.v1.LineRange ours = 2;
+   */
+  ours?: LineRange | undefined;
+
+  /**
+   * Its lines on the other side.
+   *
+   * @generated from field: urd.repo.v1.LineRange theirs = 3;
+   */
+  theirs?: LineRange | undefined;
+
+  /**
+   * Our side's text, bounded.
+   *
+   * @generated from field: bytes ours_text = 4;
+   */
+  oursText: Uint8Array;
+
+  /**
+   * The other side's text, bounded.
+   *
+   * @generated from field: bytes theirs_text = 5;
+   */
+  theirsText: Uint8Array;
+
+  /**
+   * Whether a side's text was cut.
+   *
+   * @generated from field: bool cut = 6;
+   */
+  cut: boolean;
+};
+
+/**
+ * Describes the message urd.repo.v1.ConflictHunk.
+ * Use `create(ConflictHunkSchema)` to create a new message.
+ */
+export const ConflictHunkSchema: GenMessage<ConflictHunk> = /*@__PURE__*/
+  messageDesc(file_urd_repo_v1_types, 15);
+
+/**
+ * A changeset of the other side that touched a conflict's path.
+ *
+ * @generated from message urd.repo.v1.OtherChange
+ */
+export type OtherChange = Message<"urd.repo.v1.OtherChange"> & {
+  /**
+   * Its id.
+   *
+   * @generated from field: bytes id = 1;
+   */
+  id: Uint8Array;
+
+  /**
+   * Its change id, if it has one.
+   *
+   * @generated from field: optional bytes change = 2;
+   */
+  change?: Uint8Array | undefined;
+
+  /**
+   * Its message, bounded.
+   *
+   * @generated from field: string message = 3;
+   */
+  message: string;
+
+  /**
+   * Its author.
+   *
+   * @generated from field: urd.repo.v1.Person author = 4;
+   */
+  author?: Person | undefined;
+
+  /**
+   * The names of its change's `plan` attachments, in order.
+   *
+   * @generated from field: repeated string plans = 5;
+   */
+  plans: string[];
+};
+
+/**
+ * Describes the message urd.repo.v1.OtherChange.
+ * Use `create(OtherChangeSchema)` to create a new message.
+ */
+export const OtherChangeSchema: GenMessage<OtherChange> = /*@__PURE__*/
+  messageDesc(file_urd_repo_v1_types, 16);
 
 /**
  * Why the head of a workspace moved.
@@ -308,6 +811,44 @@ export enum Cause {
    * @generated from enum value: CAUSE_DELETED = 4;
    */
   DELETED = 4,
+
+  /**
+   * Its stack landed on a ref: its head and base are the last changeset landed.
+   *
+   * @generated from enum value: CAUSE_LANDED = 5;
+   */
+  LANDED = 5,
+
+  /**
+   * A changeset of its stack was amended: its head is the new version, or the last
+   * changeset rebased onto it.
+   *
+   * @generated from enum value: CAUSE_AMENDED = 6;
+   */
+  AMENDED = 6,
+
+  /**
+   * Its head was put back to that of the version before the last move: the last move
+   * undone.
+   *
+   * @generated from enum value: CAUSE_UNDONE = 7;
+   */
+  UNDONE = 7,
+
+  /**
+   * Its stack was rebased onto a newer base: its head is the last changeset rebased, or
+   * the base for a workspace of no changesets of its own.
+   *
+   * @generated from enum value: CAUSE_SYNCED = 8;
+   */
+  SYNCED = 8,
+
+  /**
+   * The ref its work goes onto was set: its head did not move.
+   *
+   * @generated from enum value: CAUSE_RETARGETED = 9;
+   */
+  RETARGETED = 9,
 }
 
 /**
@@ -342,4 +883,195 @@ export enum Moves {
  */
 export const MovesSchema: GenEnum<Moves> = /*@__PURE__*/
   enumDesc(file_urd_repo_v1_types, 1);
+
+/**
+ * Whose approvals count.
+ *
+ * @generated from enum urd.repo.v1.Approver
+ */
+export enum Approver {
+  /**
+   * The person's, or an agent's working for them: the default.
+   *
+   * @generated from enum value: APPROVER_EITHER = 0;
+   */
+  EITHER = 0,
+
+  /**
+   * The person's alone.
+   *
+   * @generated from enum value: APPROVER_PERSON = 1;
+   */
+  PERSON = 1,
+
+  /**
+   * An agent's alone.
+   *
+   * @generated from enum value: APPROVER_AGENT = 2;
+   */
+  AGENT = 2,
+}
+
+/**
+ * Describes the enum urd.repo.v1.Approver.
+ */
+export const ApproverSchema: GenEnum<Approver> = /*@__PURE__*/
+  enumDesc(file_urd_repo_v1_types, 2);
+
+/**
+ * How approvals are counted.
+ *
+ * @generated from enum urd.repo.v1.Counting
+ */
+export enum Counting {
+  /**
+   * Once per identity: the person, and each model and id of their agents, the same model
+   * without an id being one. The default.
+   *
+   * @generated from enum value: COUNTING_PER_IDENTITY = 0;
+   */
+  PER_IDENTITY = 0,
+
+  /**
+   * Once per person, whoever of the person and their agents gave it.
+   *
+   * @generated from enum value: COUNTING_PER_PERSON = 1;
+   */
+  PER_PERSON = 1,
+}
+
+/**
+ * Describes the enum urd.repo.v1.Counting.
+ */
+export const CountingSchema: GenEnum<Counting> = /*@__PURE__*/
+  enumDesc(file_urd_repo_v1_types, 3);
+
+/**
+ * The kind of a file.
+ *
+ * @generated from enum urd.repo.v1.FileKind
+ */
+export enum FileKind {
+  /**
+   * A regular file.
+   *
+   * @generated from enum value: FILE_KIND_REGULAR = 0;
+   */
+  REGULAR = 0,
+
+  /**
+   * A regular file with the executable bit.
+   *
+   * @generated from enum value: FILE_KIND_EXECUTABLE = 1;
+   */
+  EXECUTABLE = 1,
+
+  /**
+   * A symbolic link; the contents are its target.
+   *
+   * @generated from enum value: FILE_KIND_SYMLINK = 2;
+   */
+  SYMLINK = 2,
+}
+
+/**
+ * Describes the enum urd.repo.v1.FileKind.
+ */
+export const FileKindSchema: GenEnum<FileKind> = /*@__PURE__*/
+  enumDesc(file_urd_repo_v1_types, 4);
+
+/**
+ * How a path of a stack clashes with the ref.
+ *
+ * @generated from enum urd.repo.v1.ConflictKind
+ */
+export enum ConflictKind {
+  /**
+   * Not given: never sent.
+   *
+   * @generated from enum value: CONFLICT_KIND_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * The file was changed on both sides.
+   *
+   * @generated from enum value: CONFLICT_KIND_BOTH_CHANGED = 1;
+   */
+  BOTH_CHANGED = 1,
+
+  /**
+   * One side deleted the file, the other changed it.
+   *
+   * @generated from enum value: CONFLICT_KIND_DELETE_CHANGE = 2;
+   */
+  DELETE_CHANGE = 2,
+
+  /**
+   * A file on one side, a directory on the other.
+   *
+   * @generated from enum value: CONFLICT_KIND_NESTED = 3;
+   */
+  NESTED = 3,
+
+  /**
+   * A name beside another that differs only in case.
+   *
+   * @generated from enum value: CONFLICT_KIND_CASE = 4;
+   */
+  CASE = 4,
+
+  /**
+   * A name some systems reserve.
+   *
+   * @generated from enum value: CONFLICT_KIND_RESERVED = 5;
+   */
+  RESERVED = 5,
+
+  /**
+   * The file was changed on both sides, and is not text, or the rules merge it whole, and
+   * no rule settled it.
+   *
+   * @generated from enum value: CONFLICT_KIND_BINARY = 6;
+   */
+  BINARY = 6,
+
+  /**
+   * Both sides changed the kind of the file (regular, executable, a link), differently; or
+   * both changed a link.
+   *
+   * @generated from enum value: CONFLICT_KIND_KIND = 7;
+   */
+  KIND = 7,
+
+  /**
+   * The file was changed on both sides, and a version of it has more lines or bytes than a
+   * land merges.
+   *
+   * @generated from enum value: CONFLICT_KIND_TOO_LARGE = 8;
+   */
+  TOO_LARGE = 8,
+
+  /**
+   * The file was changed on both sides, and the time the land may take to merge ran out
+   * before it was merged.
+   *
+   * @generated from enum value: CONFLICT_KIND_TIME_LIMIT = 9;
+   */
+  TIME_LIMIT = 9,
+
+  /**
+   * The file was changed on both sides, and its rule is `regenerate`: its command, which a
+   * server never runs, would make it again where a working copy merges it.
+   *
+   * @generated from enum value: CONFLICT_KIND_NEEDS_COMMAND = 10;
+   */
+  NEEDS_COMMAND = 10,
+}
+
+/**
+ * Describes the enum urd.repo.v1.ConflictKind.
+ */
+export const ConflictKindSchema: GenEnum<ConflictKind> = /*@__PURE__*/
+  enumDesc(file_urd_repo_v1_types, 5);
 

@@ -11,6 +11,10 @@ pub const MAX_DISPLAY_NAME: usize = 64;
 
 /// The most characters of the line about someone.
 pub const MAX_ABOUT: usize = 160;
+/// The most characters of the title of a review.
+pub const MAX_TITLE: usize = 200;
+/// The most bytes of the message of a review.
+pub const MAX_MESSAGE: usize = 65_536;
 /// The most bytes of a repository's name, as on the Urd server.
 const MAX_REPOSITORY: usize = 255;
 
@@ -51,6 +55,11 @@ pub fn display_name(name: &str) -> Option<&str> {
 /// `about` as the line about someone, by the same rule; `None` if it can't be one.
 pub fn about(about: &str) -> Option<&str> {
     line(about, MAX_ABOUT)
+}
+
+/// `title` as the title of a review, by the same rule; `None` if it can't be one, or is empty.
+pub fn title(title: &str) -> Option<&str> {
+    line(title, MAX_TITLE).filter(|title| !title.is_empty())
 }
 
 /// Whether `name` can be the name of a repository. The Urd server says more; this keeps out
