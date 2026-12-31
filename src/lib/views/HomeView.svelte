@@ -1,6 +1,7 @@
-<!-- A repository's home: its root and README, beside its latest changes, workspaces, refs and tags. -->
+<!-- A repository's home: its root and README, beside its latest changes, workspaces, contributors, refs and tags. -->
 <script lang="ts">
 	import AtBar from '#lib/components/AtBar.svelte';
+	import ContributorList from '#lib/components/ContributorList.svelte';
 	import Languages from '#lib/components/Languages.svelte';
 	import Listing from '#lib/components/Listing.svelte';
 	import Rail from '#lib/components/Rail.svelte';
@@ -125,6 +126,29 @@
 							All workspaces
 						</Button>
 					</p>
+				</section>
+			{/if}
+			{#if page.contributors !== null}
+				<section aria-labelledby="contributors">
+					<h2 id="contributors">
+						Contributors {#if page.contributors !== 'counting'}<span class="number">
+								({formatCount(page.contributors.count)})
+							</span>{/if}
+					</h2>
+					{#if page.contributors === 'counting'}
+						<p class="soft">Being counted. Reload the page in a moment to see them.</p>
+					{:else}
+						<ContributorList of={page.contributors.shown} />
+						<p class="all">
+							<Button
+								look="line"
+								size="small"
+								href={href({ repo: page.repo, view: 'contributors' })}
+							>
+								All contributors
+							</Button>
+						</p>
+					{/if}
 				</section>
 			{/if}
 			<section aria-labelledby="refs">

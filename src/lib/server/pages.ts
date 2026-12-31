@@ -61,6 +61,7 @@ import {
 } from '../gen/urd/view/v1/view_pb.js';
 import { colourDiff } from './diff-colours';
 import { highlightCached, escapeHtml, plainLines, MAX_HIGHLIGHT_LINES } from './highlight';
+import { contributorsOfRepository } from './contributors';
 import { languagesOf } from './languages';
 import { config } from './config';
 import { imagePath } from './images';
@@ -419,9 +420,10 @@ export async function home(repo: string) {
 			(sum, e) => sum + (e.kind === ProtoEntryKind.DIR ? 1 + Number(e.dirs) : 0),
 			0
 		);
-		const [languages, shown] = await Promise.all([
+		const [languages, shown, contributors] = await Promise.all([
 			languagesOf(c, repo, at, dirs),
-			readme(c, repo, start.rev, '', entries, access.regions)
+			readme(c, repo, start.rev, '', entries, access.regions),
+			contributorsOfRepository(c, repo, at)
 		]);
 		return {
 			kind: 'home' as const,
@@ -436,6 +438,16 @@ export async function home(repo: string) {
 			history: history.changesets.map(changesetView),
 			historyMore: history.rest !== undefined,
 			workspaces,
+			contributors:
+				contributors === null || contributors === 'counting'
+					? contributors
+					: {
+							shown: [
+								...contributors.people.slice(0, HOME_NAMES),
+								...contributors.agents.slice(0, HOME_NAMES)
+							],
+							count: contributors.people.length + contributors.agents.length
+						},
 			refs: refs.names.map(({ name, id }) => ({
 				name,
 				rev: refRevision(name, tagged.has(name)),
@@ -447,6 +459,26 @@ export async function home(repo: string) {
 		};
 	});
 }
+
+/** How long the page of the contributors waits for their count. */
+const COUNT_PATIENCE_MS = 8000;
+
+/** Everyone who made changes of a repository, on its default revision. */
+export async function contributors(repo: string) {
+	const c = clients(repo);
+	return reading(repo, async () => {
+		const start = await defaultRevision(c);
+		return {
+			kind: 'contributors' as const,
+			repo,
+			rev: start?.rev ?? 'main',
+			contributors: start
+				? await contributorsOfRepository(c, repo, bytes(start.id), COUNT_PATIENCE_MS)
+				: { people: [], agents: [] }
+		};
+	});
+}
+export type ContributorsPage = Awaited<ReturnType<typeof contributors>>;
 
 /** Directories first, then files, each in the order of names. */
 function sortEntries(entries: EntryView[]): EntryView[] {

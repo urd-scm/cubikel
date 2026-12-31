@@ -76,6 +76,18 @@ test('a repository the configuration does not list is not found', async ({ page 
 	expect(response?.status()).toBe(404);
 });
 
+test('the contributors of a repository are shown, and all of them on a page', async ({ page }) => {
+	const seen = watch(page);
+	await page.goto('/fixture');
+	const some = page.getByRole('region', { name: /^Contributors \(\d+\)$/ });
+	await expect(some.getByRole('listitem').first()).toHaveText(/\d+ changes?\s*$/);
+	await some.getByRole('link', { name: 'All contributors' }).click();
+	await expect(page).toHaveURL('/fixture/contributors');
+	const people = page.getByRole('region', { name: /^People \(\d+\)$/ });
+	await expect(people.getByRole('listitem').first()).toHaveText(/\d+ changes?\s*$/);
+	await expectInert(page, seen);
+});
+
 test('the languages of a repository are shown with their shares', async ({ page }) => {
 	const seen = watch(page);
 	await page.goto('/fixture');
