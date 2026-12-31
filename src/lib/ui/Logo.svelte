@@ -18,21 +18,11 @@
 			stroke-width="12"
 			stroke-linejoin="miter"
 		/><path
-			d="M8 91L64 35L258 35L288 65L288 148L272 164L34 164L8 138Z"
+			d="M8 91L64 35L258 35L288 65L288 148L272 164L228 164L228 184L220 192L198 192L190 184L190 164L74 164L74 184L66 192L44 192L36 184L36 166L8 138Z"
 			fill="#b58cb4"
 			class="walls"
 			stroke-width="12"
 			stroke-linejoin="miter"
-		/><path d="M36 146L74 146L74 184L66 192L44 192L36 184Z" fill="#b58cb4" /><path
-			d="M36 160V184L44 192H66L74 184V160"
-			fill="none"
-			class="walls"
-			stroke-width="12"
-		/><path d="M190 146L228 146L228 184L220 192L198 192L190 184Z" fill="#b58cb4" /><path
-			d="M190 160V184L198 192H220L228 184V160"
-			fill="none"
-			class="walls"
-			stroke-width="12"
 		/><g transform="translate(152 8) scale(1)">
 			<path
 				d="M10 16L20 6L30 6L38 14L38 40L10 40Z"
