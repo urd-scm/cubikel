@@ -199,3 +199,6 @@ run `npm run gen`, and commit what changes.
 
 Licensed under either of [Apache License, Version 2.0](LICENSE-APACHE) or
 [MIT license](LICENSE-MIT) at your option.
+
+The signs of models (`src/lib/assets/models.svg`) belong to their makers; the drawings are of
+[Lobe Icons](https://github.com/lobehub/lobe-icons), under the MIT license.

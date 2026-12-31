@@ -12,7 +12,7 @@ import {
 } from '../gen/forge/reviews/v1/reviews_pb.js';
 import type { WorkspaceInfo } from '../gen/urd/repo/v1/types_pb.js';
 import { toHex } from '../hex';
-import { agentName, type LandingView, type VouchView } from '../landing';
+import type { LandingView, VouchView } from '../landing';
 import { href } from '../paths';
 import type { ReviewState, ReviewView, VersionView } from '../reviews';
 import type { ChangesetView } from '../types';
@@ -154,7 +154,7 @@ async function threadView(repo: string, onto: string, thread: Thread): Promise<T
 
 const vouchView = (of: Vouch): VouchView => ({
 	by: of.by,
-	agent: of.model === undefined ? null : agentName(of.model),
+	model: of.model ?? null,
 	made: Number(of.made) / 1000,
 	discounted: of.discounted ?? null,
 	kind: of.kind

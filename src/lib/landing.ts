@@ -1,3 +1,4 @@
+import { modelName } from './models';
 import type { ThreadView } from './threads';
 import type { ChangesetView } from './types';
 
@@ -6,8 +7,8 @@ import type { ChangesetView } from './types';
 /** An approval, or a check. */
 export interface VouchView {
 	by: string;
-	/** The agent that gave it for them, as `family version`; null for the person. */
-	agent: string | null;
+	/** The model of the agent that gave it for them; null for the person. */
+	model: string | null;
 	/** In seconds since the epoch. */
 	made: number;
 	/** Why it doesn't count; null if it does. */
@@ -40,14 +41,6 @@ export interface LandingView {
 	landable: boolean;
 }
 
-/** An agent's model, `provider,family,version`, as people say it: `Acme Large 2.1`. */
-export function agentName(model: string): string {
-	return model
-		.split(',')
-		.map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-		.join(' ');
-}
-
 /** How many of the changes that need approvals have them. */
 export function approvedOf({ changes }: LandingView): { needing: number; done: number } {
 	const needing = changes.filter((change) => change.needed > 0);
@@ -66,16 +59,16 @@ export function tookPart(
 	landing: LandingView | null
 ) {
 	const people = new Set([author]);
-	const agents = new Set(changes.flatMap(({ agent }) => (agent ? [agent.name] : [])));
+	const agents = new Set(changes.flatMap(({ agent }) => (agent ? [agent.model] : [])));
 	for (const { comments } of threads) for (const comment of comments) people.add(comment.author);
 	for (const { approvals } of landing?.changes ?? []) {
-		for (const { by, agent } of approvals) {
-			if (agent === null) people.add(by);
-			else agents.add(agent);
+		for (const { by, model } of approvals) {
+			if (model === null) people.add(by);
+			else agents.add(model);
 		}
 	}
 	return [
-		...[...people].map((name) => ({ name, kind: 'person' as const })),
-		...[...agents].map((name) => ({ name, kind: 'agent' as const }))
+		...[...people].map((name) => ({ name, model: null })),
+		...[...agents].map((model) => ({ name: modelName(model), model }))
 	];
 }
