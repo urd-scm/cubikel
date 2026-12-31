@@ -5,14 +5,17 @@ import { blob, changeset, go, home, log, refs, tags, tree } from '#lib/server/pa
 import { ownersOfRepositories, profileOf } from '#lib/server/owners.ts';
 import {
 	answer,
+	approve,
 	ask,
 	askPage,
 	close,
 	comment,
+	land,
 	openReviews,
 	resolve,
 	reviewPage,
-	reviewsPage
+	reviewsPage,
+	withdraw
 } from '#lib/server/reviews.ts';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -67,7 +70,10 @@ export const actions: Actions = {
 	close: ofReview(close),
 	comment: ofReview(comment),
 	answer: ofReview(answer),
-	resolve: ofReview(resolve)
+	resolve: ofReview(resolve),
+	approve: ofReview(approve),
+	withdraw: ofReview(withdraw),
+	land: ofReview(land)
 };
 
 /** What a page of a repository shows. */

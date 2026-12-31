@@ -170,6 +170,20 @@ workspace until it lands. Its tests start a real `urdd`, from the folder `URD_BI
 a review or on a line of it; a comment on a line stays with the version it was made on, and shows
 under the line for as long as the file is the same.
 
+To approve and land from the page, the backend also needs a credential that lets it act for people,
+`mint_token_file`. It asks the Urd server for a token of the person, for a minute, for each thing
+they do, so everything is done and logged in their name and with their own rights there, never more.
+Who runs the server makes the credential, and the users with what they may do:
+
+```sh
+urdd token mint --user forge --op mint --repo app --ttl 90d > mint.token
+urdd user add alice                      # the name of her account on the forge
+urdd user grant alice --repo app --op write
+```
+
+No one takes the name of such a user by signing up: an admin gives it. The rules of a ref
+(`urd ref rules`) say what a review needs to land, and the server checks them.
+
 The configuration is described in `server/src/config.rs`. Every query is in
 `server/src/store.rs`, checked when compiling against what `server/.sqlx` keeps of it. After
 changing a query, run `server/queries.sh` with a `DATABASE_URL` whose schema is the one of

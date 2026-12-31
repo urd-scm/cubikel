@@ -1,13 +1,17 @@
 //! The Urd server, as the backend reads it: the workspaces under review and who owns them.
 //!
-//! It is read with one token, of the forge itself. What a person does is never done with it.
+//! It is read with one token, of the forge itself. What a person does is never done with it, but
+//! with a token of theirs, asked of the server for that one action and then forgotten.
 
 use std::sync::Arc;
 use std::time::Duration;
 
-use connectrpc::ConnectError;
 use connectrpc::client::{ClientConfig, HttpClient};
+use connectrpc::{ConnectError, ErrorCode};
+use urd_proto::attest::v1::AttestationsClient;
+use urd_proto::auth::v1::{MintRequest, TokensClient};
 use urd_proto::v1::{self as repo, RepoClient};
+use urd_proto::view::v1::ViewClient;
 use urd_proto::watch::v1::WatchClient;
 
 use crate::config::UrdConfig;
@@ -17,6 +21,18 @@ const TIMEOUT: Duration = Duration::from_secs(15);
 
 /// The largest file a line is read from: the largest whose changes a page shows.
 const MAX_READ: u64 = 8 * 1024 * 1024;
+
+/// The most repositories one token is asked for.
+const MINTED_AT_ONCE: usize = 64;
+
+/// What a person may do with the token asked for them.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Right {
+    /// Read.
+    Read,
+    /// Write, or read where they may only read.
+    Write,
+}
 
 /// The Urd server and the repositories the forge shows.
 #[derive(Clone)]
@@ -77,23 +93,113 @@ impl Urd {
         self.config.repositories.iter().any(|r| r == repository)
     }
 
+    /// Whether the forge can act for people.
+    pub fn acts(&self) -> bool {
+        self.config.mint_token.is_some()
+    }
+
     fn client_config(&self, repository: &str) -> Result<ClientConfig, UrdError> {
-        let url = format!("{}/{repository}", self.config.server);
+        let path = format!("/{repository}");
+        self.config_with(&path, self.config.token.as_deref())
+    }
+
+    /// The configuration of a client at a path of the server, with a token.
+    fn config_with(&self, path: &str, token: Option<&str>) -> Result<ClientConfig, UrdError> {
+        let url = format!("{}{path}", self.config.server);
         let uri = url
             .parse()
             .map_err(|_| UrdError::Client(format!("{url} is not a URL")))?;
         let config = ClientConfig::new(uri);
-        Ok(match &self.config.token {
+        Ok(match token {
             Some(token) => config.with_default_header("authorization", format!("Bearer {token}")),
             None => config,
         })
     }
 
-    fn repo(&self, repository: &str) -> Result<RepoClient<HttpClient>, UrdError> {
+    pub(crate) fn repo(&self, repository: &str) -> Result<RepoClient<HttpClient>, UrdError> {
         let config = self
             .client_config(repository)?
             .with_default_timeout(TIMEOUT);
         Ok(RepoClient::new(self.http.clone(), config))
+    }
+
+    /// A client that acts for `user` in a repository: the attestations and the repository, with
+    /// a token of theirs. `None` if the server lets them do nothing there, or if the forge
+    /// can't act for people.
+    ///
+    /// # Errors
+    ///
+    /// If the server can't be called.
+    pub async fn acting_for(
+        &self,
+        user: &str,
+        repository: &str,
+        right: Right,
+    ) -> Result<Option<Acting>, UrdError> {
+        let one = std::slice::from_ref(&repository);
+        let Some(token) = self.mint(user, one, right).await? else {
+            return Ok(None);
+        };
+        let config = self
+            .config_with(&format!("/{repository}"), Some(&token))?
+            .with_default_timeout(TIMEOUT);
+        Ok(Some(Acting {
+            attestations: AttestationsClient::new(self.http.clone(), config.clone()),
+            repo: RepoClient::new(self.http.clone(), config),
+        }))
+    }
+
+    /// A token of `user` on some repositories. `None` if they have no right on any.
+    async fn mint(
+        &self,
+        user: &str,
+        repositories: &[&str],
+        right: Right,
+    ) -> Result<Option<String>, UrdError> {
+        let Some(credential) = &self.config.mint_token else {
+            return Ok(None);
+        };
+        let config = self
+            .config_with("", Some(credential))?
+            .with_default_timeout(TIMEOUT);
+        let request = MintRequest {
+            user: user.into(),
+            repositories: repositories.iter().map(|&name| name.into()).collect(),
+            op: match right {
+                Right::Read => "read".into(),
+                Right::Write => "write".into(),
+            },
+            // As short as an action.
+            ttl_seconds: 60,
+            ..Default::default()
+        };
+        match TokensClient::new(self.http.clone(), config)
+            .mint(request)
+            .await
+        {
+            Ok(answer) => Ok(Some(answer.into_owned().token)),
+            Err(why) if why.code == ErrorCode::PermissionDenied => Ok(None),
+            Err(why) => Err(why.into()),
+        }
+    }
+
+    /// The attestations of a repository, read by the forge.
+    pub(crate) fn attestations(
+        &self,
+        repository: &str,
+    ) -> Result<AttestationsClient<HttpClient>, UrdError> {
+        let config = self
+            .client_config(repository)?
+            .with_default_timeout(TIMEOUT);
+        Ok(AttestationsClient::new(self.http.clone(), config))
+    }
+
+    /// The views of a repository, read by the forge.
+    pub(crate) fn view(&self, repository: &str) -> Result<ViewClient<HttpClient>, UrdError> {
+        let config = self
+            .client_config(repository)?
+            .with_default_timeout(TIMEOUT);
+        Ok(ViewClient::new(self.http.clone(), config))
     }
 
     /// The client that watches a repository. A watch lasts: it has no timeout.
@@ -174,16 +280,21 @@ impl Urd {
 
     /// The changeset a ref is at.
     async fn tip(&self, repository: &str, name: &str) -> Result<Option<Vec<u8>>, UrdError> {
+        Ok(self.reference(repository, name).await?.map(|r| r.head))
+    }
+
+    /// A ref: where it is, and its rules.
+    pub(crate) async fn reference(
+        &self,
+        repository: &str,
+        name: &str,
+    ) -> Result<Option<repo::Ref>, UrdError> {
         let request = repo::ReferenceRequest {
             name: name.into(),
             ..Default::default()
         };
         let answer = self.repo(repository)?.reference(request).await?;
-        Ok(answer
-            .into_owned()
-            .r#ref
-            .into_option()
-            .map(|found| found.head))
+        Ok(answer.into_owned().r#ref.into_option())
     }
 
     /// A line of a text file at a changeset, from 1, without its end. `None` if there is no
@@ -221,7 +332,8 @@ impl Urd {
         Ok(content.and_then(|bytes| line_of(&bytes, line)))
     }
 
-    /// Whether anyone of this name owns a workspace of a repository the forge shows.
+    /// Whether anyone of this name owns a workspace of a repository the forge shows, or is
+    /// a user the server lets into one: an account of that name would act as them.
     ///
     /// # Errors
     ///
@@ -238,8 +350,25 @@ impl Urd {
                 return Ok(true);
             }
         }
+        let all: Vec<&str> = self
+            .config
+            .repositories
+            .iter()
+            .map(String::as_str)
+            .collect();
+        for some in all.chunks(MINTED_AT_ONCE) {
+            if self.mint(name, some, Right::Read).await?.is_some() {
+                return Ok(true);
+            }
+        }
         Ok(false)
     }
+}
+
+/// What acts for a person in a repository.
+pub struct Acting {
+    pub(crate) attestations: AttestationsClient<HttpClient>,
+    pub(crate) repo: RepoClient<HttpClient>,
 }
 
 /// A line of a text, from 1. A last line that is empty isn't one, as in a diff.

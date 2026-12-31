@@ -8,6 +8,7 @@ use std::sync::atomic::{AtomicU32, Ordering};
 use std::time::Duration;
 
 use connectrpc::client::{ClientConfig, HttpClient};
+use urd_proto::attest::v1::AttestationsClient;
 use urd_proto::v1::{self as repo, RepoClient};
 
 pub(crate) struct Urdd {
@@ -79,6 +80,46 @@ impl Urdd {
         run(&args, &self.folder).trim().to_owned()
     }
 
+    /// A user of the server, with a right on `mono`.
+    pub(crate) fn user(&self, name: &str, op: &str) {
+        run(&["user", "add", name, "--dir", "."], &self.folder);
+        let grant = ["user", "grant", name, "--repo", "mono", "--op", op];
+        run(&[&grant[..], &["--dir", "."]].concat(), &self.folder);
+    }
+
+    /// The same table, for a forge that acts for people in `mono`.
+    pub(crate) fn acting_config(&self) -> String {
+        let args = ["token", "mint", "--user", "forge", "--op", "mint"];
+        let token = run(
+            &[&args[..], &["--repo", "mono", "--ttl", "1h"]].concat(),
+            &self.folder,
+        );
+        format!("{}mint_token = '{}'\n", self.config(), token.trim())
+    }
+
+    /// The attestations of the repository `mono`, as `user` who writes it.
+    pub(crate) fn vouching(&self, user: &str) -> AttestationsClient<HttpClient> {
+        let token = self.token(user, "write");
+        let config = ClientConfig::new(format!("{}/mono", self.url).parse().unwrap())
+            .with_default_header("authorization", format!("Bearer {token}"));
+        AttestationsClient::new(HttpClient::plaintext(), config)
+    }
+
+    /// Sets the rules of `main`.
+    pub(crate) async fn rules(&self, rules: repo::RefRules) {
+        let token = self.token("root", "admin");
+        let config = ClientConfig::new(format!("{}/mono", self.url).parse().unwrap())
+            .with_default_header("authorization", format!("Bearer {token}"));
+        let client = RepoClient::new(HttpClient::plaintext(), config);
+        let request = repo::SetRefRulesRequest {
+            name: "main".into(),
+            rules: Some(rules).into(),
+            expected: self.as_user("root").version("main").await,
+            ..Default::default()
+        };
+        client.set_ref_rules(request).await.unwrap();
+    }
+
     /// The table of the backend's configuration for this server.
     pub(crate) fn config(&self) -> String {
         format!(
@@ -120,6 +161,16 @@ impl Work {
         };
         let answer = self.0.workspace_info(request).await.unwrap();
         answer.into_owned().workspace.into_option()
+    }
+
+    /// The version of a ref.
+    async fn version(&self, name: &str) -> u64 {
+        let request = repo::ReferenceRequest {
+            name: name.into(),
+            ..Default::default()
+        };
+        let answer = self.0.reference(request).await.unwrap().into_owned();
+        answer.r#ref.as_option().unwrap().version
     }
 
     pub(crate) async fn tip(&self, name: &str) -> Option<Vec<u8>> {

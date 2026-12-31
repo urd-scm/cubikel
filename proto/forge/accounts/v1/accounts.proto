@@ -126,6 +126,16 @@ enum Reason {
   REASON_NO_LINE = 31;
   // The review holds as many comments as one may.
   REASON_FULL = 32;
+  // The work changed since the version the caller read.
+  REASON_MOVED = 33;
+  // The rules of the ref, or what landed on it since, keep the work from landing.
+  REASON_NOT_LANDED = 34;
+  // The Urd server lets the caller do nothing like this in the repository.
+  REASON_NO_RIGHT = 35;
+  // The forge can't act for people: it has no credential for it.
+  REASON_CANNOT_ACT = 36;
+  // The version has no such change, or the caller didn't approve it.
+  REASON_NO_CHANGE = 37;
 }
 
 // The detail of a refusal.
