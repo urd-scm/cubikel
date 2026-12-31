@@ -27,7 +27,7 @@ import {
 	reviewsPage,
 	withdraw
 } from '#lib/server/reviews.ts';
-import { workspacePage, workspacesPage } from '#lib/server/workspaces.ts';
+import { deleteWorkspace, workspacePage, workspacesPage } from '#lib/server/workspaces.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 /**
@@ -84,7 +84,12 @@ export const actions: Actions = {
 	resolve: ofReview(resolve),
 	approve: ofReview(approve),
 	withdraw: ofReview(withdraw),
-	land: ofReview(land)
+	land: ofReview(land),
+	delete: async (event) => {
+		const location = here(event);
+		if (location?.view !== 'workspace') error(404, { message: 'There is no page here.' });
+		return deleteWorkspace(event, location.repo, location.name);
+	}
 };
 
 /** What a page of a repository shows. */

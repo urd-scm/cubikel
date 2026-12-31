@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+	besideOwner,
 	crumbs,
 	href,
 	joinPath,
@@ -210,6 +211,17 @@ describe('href', () => {
 	it('writes the root of a tree without a trailing slash', () => {
 		expect(href({ repo: 'urd', view: 'tree', rev: 'main', path: '' })).toBe('/urd/tree/main');
 		expect(href({ repo: 'urd', view: 'log', rev: 'main', path: '' })).toBe('/urd/log/main');
+	});
+});
+
+describe('besideOwner', () => {
+	it('leaves out the owner a name starts with', () => {
+		expect(besideOwner('team/app', 'team')).toBe('app');
+		expect(besideOwner('team/a/b', 'team')).toBe('a/b');
+		expect(besideOwner('team/app', 'other')).toBe('team/app');
+		expect(besideOwner('team/app', null)).toBe('team/app');
+		expect(besideOwner('teams/app', 'team')).toBe('teams/app');
+		expect(besideOwner('app', 'team')).toBe('app');
 	});
 });
 

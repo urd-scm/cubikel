@@ -8,6 +8,7 @@ use std::time::Duration;
 
 use connectrpc::client::{ClientConfig, HttpClient};
 use connectrpc::{ConnectError, ErrorCode};
+use urd_proto::attach::v1::AttachmentsClient;
 use urd_proto::attest::v1::AttestationsClient;
 use urd_proto::auth::v1::{MintRequest, TokensClient};
 use urd_proto::v1::{self as repo, RepoClient};
@@ -156,6 +157,7 @@ impl Urd {
             .config_with(&format!("/{}", self.on_server(repository)), Some(&token))?
             .with_default_timeout(TIMEOUT);
         Ok(Some(Acting {
+            attachments: AttachmentsClient::new(self.http.clone(), config.clone()),
             attestations: AttestationsClient::new(self.http.clone(), config.clone()),
             repo: RepoClient::new(self.http.clone(), config),
         }))
@@ -382,6 +384,7 @@ impl Urd {
 
 /// What acts for a person in a repository.
 pub struct Acting {
+    pub(crate) attachments: AttachmentsClient<HttpClient>,
     pub(crate) attestations: AttestationsClient<HttpClient>,
     pub(crate) repo: RepoClient<HttpClient>,
 }

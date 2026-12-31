@@ -17,6 +17,8 @@
 	let {
 		repo,
 		onto,
+		workspace,
+		extra,
 		landing,
 		openThreads,
 		now,
@@ -24,6 +26,9 @@
 	}: {
 		repo: string;
 		onto: string;
+		workspace: string;
+		/** How many attachments go with the workspace: the ones that aren't plans. */
+		extra: number;
 		landing: LandingView;
 		openThreads: number;
 		now: number;
@@ -60,6 +65,13 @@
 			<Button type="submit" look="main" size="large">
 				Land on {onto}<Icon name="land" />
 			</Button>
+			<label class="pick small">
+				<input type="checkbox" name="delete-workspace" value="yes" />
+				<span>Then delete the workspace {workspace}</span>
+			</label>
+			{#if extra > 0}
+				<p class="soft">Its plans stay on the change. The rest attached to it is deleted too.</p>
+			{/if}
 			{#if landing.squash && landing.changes.length > 1}
 				<p class="soft">The changes land as one.</p>
 			{/if}

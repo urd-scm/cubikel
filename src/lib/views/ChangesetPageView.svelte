@@ -1,5 +1,6 @@
 <!-- A changeset: who made it, when and why, its parents, and its diff, page by page. -->
 <script lang="ts">
+	import Attachments from '#lib/components/Attachments.svelte';
 	import Diff from '#lib/components/Diff.svelte';
 	import ModelSign from '#lib/components/ModelSign.svelte';
 	import RepoHeader from '#lib/components/RepoHeader.svelte';
@@ -101,6 +102,7 @@
 		</dl>
 	</header>
 
+	<Attachments attachments={page.attachments} {now} />
 	<Diff repo={page.repo} changeset={c.id} {diff} {self}>
 		{#if diff.from}
 			Changes against {c.parents.length > 1 ? 'its first parent' : 'its parent'}

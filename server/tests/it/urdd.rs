@@ -8,8 +8,10 @@ use std::sync::atomic::{AtomicU32, Ordering};
 use std::time::Duration;
 
 use connectrpc::client::{ClientConfig, HttpClient};
+use urd_proto::attach::v1::{self as attach, AttachmentsClient, subject};
 use urd_proto::attest::v1::AttestationsClient;
 use urd_proto::v1::{self as repo, RepoClient};
+use urd_proto::view::v1::{self as view, ViewClient};
 
 pub(crate) struct Urdd {
     child: Child,
@@ -138,7 +140,8 @@ impl Urdd {
         let token = self.token(user, "write");
         let config = ClientConfig::new(format!("{}/{repository}", self.url).parse().unwrap())
             .with_default_header("authorization", format!("Bearer {token}"));
-        Work(RepoClient::new(HttpClient::plaintext(), config))
+        let repo = RepoClient::new(HttpClient::plaintext(), config.clone());
+        Work(repo, config)
     }
 }
 
@@ -151,9 +154,46 @@ impl Drop for Urdd {
 }
 
 /// What someone does in a repository.
-pub(crate) struct Work(RepoClient<HttpClient>);
+pub(crate) struct Work(RepoClient<HttpClient>, ClientConfig);
 
 impl Work {
+    pub(crate) fn attachments(&self) -> AttachmentsClient<HttpClient> {
+        AttachmentsClient::new(HttpClient::plaintext(), self.1.clone())
+    }
+
+    /// Attaches a text to a workspace.
+    pub(crate) async fn attach(&self, workspace: &str, kind: &str, name: &str, text: &str) {
+        let request = repo::PutContentsRequest {
+            contents: vec![text.into()],
+            ..Default::default()
+        };
+        let put = self.0.put_contents(request).await.unwrap().into_owned();
+        let subject = attach::Subject {
+            subject: Some(subject::Subject::Workspace(workspace.into())),
+            ..Default::default()
+        };
+        let request = attach::SetRequest {
+            subject: Some(subject).into(),
+            kind: kind.into(),
+            name: name.into(),
+            content: put.ids[0].clone(),
+            ..Default::default()
+        };
+        self.attachments().set(request).await.unwrap();
+    }
+
+    /// The change a changeset is a version of.
+    pub(crate) async fn change_of(&self, changeset: &[u8]) -> Vec<u8> {
+        let request = view::ChangesetsRequest {
+            ids: vec![changeset.to_vec()],
+            ..Default::default()
+        };
+        let client = ViewClient::new(HttpClient::plaintext(), self.1.clone());
+        let found = client.changesets(request).await.unwrap().into_owned();
+        let changeset = found.changesets[0].changeset.as_option().unwrap();
+        changeset.change.as_option().unwrap().value.clone()
+    }
+
     pub(crate) async fn info(&self, workspace: &str) -> Option<repo::WorkspaceInfo> {
         let request = repo::WorkspaceInfoRequest {
             name: workspace.into(),

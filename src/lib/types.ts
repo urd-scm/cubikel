@@ -30,6 +30,8 @@ export interface ChangesetView {
 	id: string;
 	/** Its parents' ids, the first parent first. */
 	parents: string[];
+	/** The id of the change it is a version of, in hex; null if it records none. */
+	change: string | null;
 	author: PersonView;
 	/** The agent that made it for its author, as it named itself; null for none. */
 	agent: AgentView | null;
@@ -39,6 +41,20 @@ export interface ChangesetView {
 	summary: string;
 	/** How many files it changes against its first parent. */
 	files: { modified: number; added: number; removed: number };
+}
+
+/** A plan, notes or another file kept beside the history. */
+export interface AttachmentView {
+	kind: string;
+	name: string;
+	/** Who set it last, and when, in seconds since the epoch. */
+	by: string;
+	at: number;
+	size: number;
+	/** Whether it is Markdown, and so `html` a text rendered. */
+	markdown: boolean;
+	/** Its text, safe to show; null if it is not text, or too large to show. */
+	html: string | null;
 }
 
 /** What an entry of a directory is. */

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { shortId } from '#lib/format.ts';
-	import { href, splitPath } from '#lib/paths.ts';
+	import { besideOwner, href, splitPath } from '#lib/paths.ts';
 	import Owner from '#lib/components/Owner.svelte';
 	import Picture from '#lib/components/Picture.svelte';
 	import Time from '#lib/components/Time.svelte';
@@ -21,7 +21,7 @@
 <!-- Each repository is an item that can, later, hold the products found inside it. -->
 <ul class="repos">
 	{#each data.repositories as repo (repo.name)}
-		{const names = $derived(splitPath(repo.name))}
+		{const names = $derived(splitPath(besideOwner(repo.name, repo.owner)))}
 		<li>
 			<Picture repo={repo.name} />
 			<div class="what">

@@ -17,6 +17,7 @@ import {
 import { createConnectTransport, Http2SessionManager } from '@connectrpc/connect-node';
 import { toBinary } from '@bufbuild/protobuf';
 import { RepoErrorSchema } from '../gen/urd/repo/v1/error_pb.js';
+import { Attachments } from '../gen/urd/attach/v1/attach_pb.js';
 import { Regions } from '../gen/urd/regions/v1/regions_pb.js';
 import { Repo } from '../gen/urd/repo/v1/repo_pb.js';
 import { View } from '../gen/urd/view/v1/view_pb.js';
@@ -30,6 +31,8 @@ export interface Clients {
 	repo: Client<typeof Repo>;
 	/** `urd.view.v1.View`: changesets and history decoded, diffs, revisions resolved. */
 	view: Client<typeof View>;
+	/** `urd.attach.v1.Attachments`: plans and notes, kept beside the history. */
+	attachments: Client<typeof Attachments>;
 	/** `urd.regions.v1.Regions`: the map of the regions. */
 	regions: Client<typeof Regions>;
 }
@@ -83,6 +86,7 @@ export function clients(repo: string): Clients {
 	found = {
 		repo: createClient(Repo, transport),
 		view: createClient(View, transport),
+		attachments: createClient(Attachments, transport),
 		regions: createClient(Regions, transport)
 	};
 	byRepo.set(repo, found);

@@ -25,7 +25,17 @@ import {
 	type PlaceView,
 	type ThreadView
 } from '../threads';
-import { asCaller, broken, field, refusal, refused, reviews, signedInOnly } from './accounts';
+import {
+	asCaller,
+	broken,
+	field,
+	refusal,
+	refused,
+	reviews,
+	signedInOnly,
+	type Problem
+} from './accounts';
+import { attachmentsOf } from './attachments';
 import { config } from './config';
 import { bytes, changesetView, diffOf, messageOf, reading } from './pages';
 import { clients, type Clients } from './urd';
@@ -236,7 +246,18 @@ export async function reviewPage(event: RequestEvent, repo: string, number: numb
 			messageOf(repo, review.onto, review.message),
 			Promise.all(said.threads.map((thread) => threadView(repo, review.onto, thread)))
 		]);
-		const contents = await contentsOf(c, threads, versions);
+		// The plans go from the workspace to its first change when it lands.
+		const open = review.state === State.OPEN;
+		const first = more ? null : (changes.at(-1)?.change ?? null);
+		const [contents, { workspace }, attachments] = await Promise.all([
+			contentsOf(c, threads, versions),
+			c.repo.workspaceInfo({ name: review.workspace }),
+			open
+				? attachmentsOf(c, repo, head, { case: 'workspace', value: review.workspace })
+				: first === null
+					? []
+					: attachmentsOf(c, repo, head, { case: 'change', value: bytes(first) })
+		]);
 		const { placed, others } = placeThreads(threads, diff.files, (place, content) => {
 			const was = contents.get(sideOf(place)) ?? '';
 			return was !== '' && was === content;
@@ -254,6 +275,9 @@ export async function reviewPage(event: RequestEvent, repo: string, number: numb
 			changes,
 			more,
 			diff,
+			attachments,
+			/** Whether its workspace is still there. */
+			workspaceThere: workspace !== undefined,
 			placed,
 			others,
 			writing: writingAt(query),
@@ -426,14 +450,21 @@ export async function withdraw(event: RequestEvent, repo: string, number: number
 /** Lands the version the form names, in the name of who is signed in. */
 export async function land(event: RequestEvent, repo: string, number: number) {
 	signedInOnly(event);
-	const version = versionOf(await event.request.formData());
+	const form = await event.request.formData();
+	const version = versionOf(form);
+	const deleteWorkspace = form.has('delete-workspace');
+	let undone: string | undefined;
 	try {
-		await reviews().land(
-			{ repository: repo, number, version },
+		({ undone } = await reviews().land(
+			{ repository: repo, number, version, deleteWorkspace },
 			{ ...asCaller(event), timeoutMs: LAND_TIMEOUT_MS }
-		);
+		));
 	} catch (thrown) {
 		return refused(event, 'land', thrown);
+	}
+	if (undone !== undefined) {
+		const problem: Problem = { form: 'land', field: null, message: undone, typed: {} };
+		return { problem };
 	}
 	redirect(303, href({ repo, view: 'review', number }));
 }

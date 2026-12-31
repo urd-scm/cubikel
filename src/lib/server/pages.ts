@@ -59,6 +59,7 @@ import {
 	type Person,
 	type ResolveResponse
 } from '../gen/urd/view/v1/view_pb.js';
+import { attachmentsOf } from './attachments';
 import { colourDiff } from './diff-colours';
 import { highlightCached, escapeHtml, plainLines, MAX_HIGHLIGHT_LINES } from './highlight';
 import { contributorsOfRepository } from './contributors';
@@ -112,6 +113,7 @@ export function changesetView(changeset: Changeset): ChangesetView {
 	return {
 		id: changeset.id?.hex ?? '',
 		parents: changeset.parents.map((id) => id.hex),
+		change: changeset.change ? toHex(changeset.change.value) : null,
 		author: personView(changeset.author),
 		agent: changeset.agent
 			? {
@@ -848,7 +850,11 @@ export async function changeset(
 			redirect(308, href({ repo, view: 'changeset', rev: id }) + query);
 		}
 		const [view, diff] = await Promise.all([readChangeset(c, id), diffOf(c, null, id, after)]);
-		return { kind: 'changeset' as const, repo, changeset: view, diff };
+		const attachments =
+			view.change === null
+				? []
+				: await attachmentsOf(c, repo, id, { case: 'change', value: bytes(view.change) });
+		return { kind: 'changeset' as const, repo, changeset: view, diff, attachments };
 	});
 }
 

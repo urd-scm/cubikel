@@ -3,7 +3,7 @@
 	import Picture from '#lib/components/Picture.svelte';
 	import { formatDay } from '#lib/format.ts';
 	import type { Profile } from '#lib/people.ts';
-	import { href } from '#lib/paths.ts';
+	import { besideOwner, href } from '#lib/paths.ts';
 	import type { Repository } from '#lib/server/config.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import Who from '#lib/ui/Who.svelte';
@@ -52,7 +52,9 @@
 						<Picture repo={repo.name} />
 						<div>
 							<h3>
-								<a class="plain" href={href({ repo: repo.name, view: 'home' })}>{repo.name}</a>
+								<a class="plain" href={href({ repo: repo.name, view: 'home' })}>
+									{besideOwner(repo.name, profile.name)}
+								</a>
 							</h3>
 							{#if repo.description}<p class="soft">{repo.description}</p>{/if}
 						</div>

@@ -50,7 +50,12 @@
 {:else if data.page.kind === 'contributors'}
 	<ContributorsView page={data.page} description={data.description} />
 {:else if data.page.kind === 'workspace'}
-	<WorkspaceView page={data.page} description={data.description} now={data.now} />
+	<WorkspaceView
+		page={data.page}
+		description={data.description}
+		now={data.now}
+		problem={form?.problem ?? null}
+	/>
 {:else}
 	<NamesView page={data.page} description={data.description} now={data.now} />
 {/if}

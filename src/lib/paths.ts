@@ -56,6 +56,11 @@ export function splitPath(path: string): string[] {
 	return path === '' ? [] : path.split('/');
 }
 
+/** The name of a repository beside its owner's: without the owner before it, if it is there. */
+export function besideOwner(repo: string, owner: string | null | undefined): string {
+	return owner && repo.startsWith(`${owner}/`) ? repo.slice(owner.length + 1) : repo;
+}
+
 /** A path inside a directory. */
 export function joinPath(dir: string, name: string): string {
 	return dir === '' ? name : `${dir}/${name}`;

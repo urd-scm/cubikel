@@ -6,7 +6,7 @@
 	import Owner from '#lib/components/Owner.svelte';
 	import Picture from '#lib/components/Picture.svelte';
 	import { formatCount } from '#lib/format.ts';
-	import { href, splitPath } from '#lib/paths.ts';
+	import { besideOwner, href, splitPath } from '#lib/paths.ts';
 	import Tabs from '#lib/ui/Tabs.svelte';
 
 	type Tab = 'files' | 'history' | 'workspaces' | 'reviews' | 'refs' | 'tags' | null;
@@ -28,7 +28,7 @@
 	const owner = $derived(page.data.owner as string | null | undefined);
 	/** How many of its reviews are open; null for a forge without reviews. */
 	const open = $derived(page.data.reviews as number | null | undefined);
-	const names = $derived(splitPath(repo));
+	const names = $derived(splitPath(besideOwner(repo, owner)));
 	const tabs = $derived([
 		{
 			id: 'files',

@@ -26,8 +26,8 @@ export class Worker {
 		this.token = urdd('token', 'mint', ...args).trim();
 	}
 
-	private async call(method: string, body: object): Promise<unknown> {
-		const answer = await fetch(`${SERVER}/${REPO}/urd.repo.v1.Repo/${method}`, {
+	private async call(method: string, body: object, service = 'urd.repo.v1.Repo'): Promise<unknown> {
+		const answer = await fetch(`${SERVER}/${REPO}/${service}/${method}`, {
 			method: 'POST',
 			headers: {
 				authorization: `Bearer ${this.token}`,
@@ -86,6 +86,14 @@ export class Worker {
 			onto,
 			expected: await this.version(workspace)
 		});
+	}
+
+	/** Attaches a text to a workspace. */
+	async attach(workspace: string, kind: string, name: string, text: string) {
+		const contents = [Buffer.from(text).toString('base64')];
+		const { ids } = (await this.call('PutContents', { contents })) as { ids: string[] };
+		const subject = { workspace };
+		await this.call('Set', { subject, kind, name, content: ids[0] }, 'urd.attach.v1.Attachments');
 	}
 
 	async delete(workspace: string) {
