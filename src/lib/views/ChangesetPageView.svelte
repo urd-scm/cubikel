@@ -1,6 +1,7 @@
 <!-- A changeset: who made it, when and why, its parents, and its diff, page by page. -->
 <script lang="ts">
 	import Diff from '#lib/components/Diff.svelte';
+	import ModelSign from '#lib/components/ModelSign.svelte';
 	import RepoHeader from '#lib/components/RepoHeader.svelte';
 	import Time from '#lib/components/Time.svelte';
 	import { formatTime, plural, shortId } from '#lib/format.ts';
@@ -54,6 +55,7 @@
 				<div>
 					<dt>Agent</dt>
 					<dd>
+						<ModelSign model={c.agent.model} small />
 						<span>{c.agent.name}</span>
 						{#if c.agent.program}<span class="soft">{c.agent.program}</span>{/if}
 						{#if c.agent.id}<span class="soft">id {c.agent.id}</span>{/if}

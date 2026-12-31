@@ -18,7 +18,7 @@ import {
 } from '../diff';
 import { formatBytes, formatCount, isFullId, plural, summary } from '../format';
 import { fromHex, toHex } from '../hex';
-import { agentName } from '../landing';
+import { modelName } from '../models';
 import { latestWorkspaces } from './workspace-list';
 import { imageType, languageOf } from '../language';
 import { namespaceOf, regionMark, restrictedFile, unreadRegion, type RegionView } from '../regions';
@@ -114,7 +114,7 @@ export function changesetView(changeset: Changeset): ChangesetView {
 		author: personView(changeset.author),
 		agent: changeset.agent
 			? {
-					name: agentName(changeset.agent.model),
+					name: modelName(changeset.agent.model),
 					model: changeset.agent.model,
 					id: changeset.agent.id ?? null,
 					program: changeset.agent.program ?? null

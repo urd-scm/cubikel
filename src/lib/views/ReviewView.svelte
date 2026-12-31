@@ -16,6 +16,7 @@
 	import type { Problem } from '#lib/server/accounts.ts';
 	import type { ReviewPage } from '#lib/server/reviews.ts';
 	import { anchorOfComment, type ThreadView } from '#lib/threads.ts';
+	import ModelSign from '#lib/components/ModelSign.svelte';
 	import Button from '#lib/ui/Button.svelte';
 	import Menu from '#lib/ui/Menu.svelte';
 	import Sign from '#lib/ui/Sign.svelte';
@@ -159,7 +160,9 @@
 		{/if}
 		<p class="took">
 			<span class="whos">
-				{#each took.slice(0, 6) as { name, kind } (`${kind} ${name}`)}<Who {name} {kind} />{/each}
+				{#each took.slice(0, 6) as { name, model } (`${model} ${name}`)}{#if model}<ModelSign
+							{model}
+						/>{:else}<Who {name} />{/if}{/each}
 			</span>
 			<span class="soft">
 				{took.length === 1 ? `${took[0].name} took part` : `${took.length} took part`}

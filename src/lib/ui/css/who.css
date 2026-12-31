@@ -20,6 +20,16 @@
 	clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
 	font-size: calc(var(--s) * 0.42);
 }
+/* An agent whose model has a sign of its own, in a disc of the colour of agents. */
+.who.model {
+	border-radius: 50%;
+	background: var(--work);
+	color: #fff;
+}
+.who.model svg {
+	width: 64%;
+	height: 64%;
+}
 /* Side by side, each one is cut where the next begins, so they never touch, on any background. */
 .whos {
 	--s: 2.4rem;
@@ -33,7 +43,8 @@
 .whos > * + * {
 	margin-left: calc(var(--over) * -1);
 }
-.whos > :has(+ .person) {
+.whos > :has(+ .person),
+.whos > :has(+ .model) {
 	mask: radial-gradient(
 		circle at calc(var(--s) * 1.5 - var(--over)) 50%,
 		#0000 calc(var(--s) / 2 + var(--gap)),

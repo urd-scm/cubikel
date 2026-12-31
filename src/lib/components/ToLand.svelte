@@ -10,6 +10,8 @@
 	import type { Problem } from '#lib/server/accounts.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import Icon from '#lib/ui/Icon.svelte';
+	import ModelSign from './ModelSign.svelte';
+	import { modelName } from '#lib/models.ts';
 	import When from './When.svelte';
 
 	let {
@@ -34,9 +36,14 @@
 
 {#snippet vouch(of: VouchView)}
 	<li class={{ off: of.discounted !== null }}>
-		<span class={['mark', of.agent === null ? 'person' : 'agent']} aria-hidden="true"></span>
+		{#if of.model === null}<span class="mark person" aria-hidden="true"></span>{:else}<ModelSign
+				model={of.model}
+				small
+			/>{/if}
 		<span>
-			<a class="plain" href="/{of.by}">{of.by}</a>{#if of.agent !== null}'s agent, {of.agent}{/if}
+			<a class="plain" href="/{of.by}">{of.by}</a>{#if of.model !== null}, with {modelName(
+					of.model
+				)}{/if}
 			<span class="soft"><When at={of.made} {now} /></span>
 			{#if of.discounted !== null}
 				<span class="soft">Not counted: {of.discounted}.</span>
@@ -68,7 +75,7 @@
 					{done === 1 ? 'has its' : 'have their'} approvals{/if}
 			</li>
 		{/if}
-		{#each landing.checks as check (`${check.kind} ${check.by} ${check.agent}`)}
+		{#each landing.checks as check (`${check.kind} ${check.by} ${check.model}`)}
 			<li class={{ done: check.discounted === null }}>
 				<span>
 					{check.kind} passed
@@ -231,14 +238,10 @@
 		border: 3px solid var(--text);
 		border-radius: 50%;
 	}
-	.agent {
-		background: var(--work);
-		transform: rotate(45deg) scale(0.8);
-	}
 	.off .person {
 		border-color: var(--soft);
 	}
-	.off .agent {
+	.off :global(.model) {
 		background: var(--soft);
 	}
 	.problem {
