@@ -164,6 +164,9 @@ impl Inner {
             within_s: 86400.0,
         }])
         .await?;
+        if !caller.admin {
+            self.not_known(&ask.name).await?;
+        }
         if !self
             .store
             .make_organization(caller.id, &ask.name, display_name)
@@ -280,7 +283,7 @@ fn membered(done: Membered, organization: &str, name: &str) -> Answer<()> {
     }
 }
 
-methods! { Owners:
+methods! { pb::Owners as pb for Owners:
     profile(ProfileRequest) -> ProfileResponse: |this, client, ask| this.profile(&client, &ask);
     owned_repositories(OwnedRepositoriesRequest) -> OwnedRepositoriesResponse: |this, client, ask| this.owned_repositories();
     set_profile(SetProfileRequest) -> SetProfileResponse: |this, client, ask| this.set_profile(&client, &ask);

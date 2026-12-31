@@ -1,5 +1,7 @@
-// The refs of a repository as they move: their heads as they are, then each move, pushed by
-// the server as it makes it, so that a reader of refs keeps them without asking again.
+// The refs and the workspaces of a repository as they move: their heads as they are, then
+// each move, pushed by the server as it makes it, so that a reader of refs keeps them without
+// asking again, and a reader of workspaces (a review tool, what runs agents) sees each version
+// of the ones it follows.
 //
 // A repository is named by the path of the URL before the service, as for
 // `urd.repo.v1.Repo`: a watch of the repository `mono` of `https://host` is
@@ -22,7 +24,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file urd/watch/v1/watch.proto.
  */
 export const file_urd_watch_v1_watch: GenFile = /*@__PURE__*/
-  fileDesc("Chh1cmQvd2F0Y2gvdjEvd2F0Y2gucHJvdG8SDHVyZC53YXRjaC52MSIhChBXYXRjaFJlZnNSZXF1ZXN0Eg0KBW5hbWVzGAEgAygJIkIKCVJlZkV2ZW50cxIkCgRyZWZzGAEgAygLMhYudXJkLndhdGNoLnYxLlJlZlN0YXRlEg8KB2N1cnJlbnQYAiABKAgiaQoIUmVmU3RhdGUSDAoEbmFtZRgBIAEoCRIRCgRoZWFkGAIgASgMSACIAQESIgoFbW92ZXMYAyABKA4yEy51cmQud2F0Y2gudjEuTW92ZXMSDwoHdmVyc2lvbhgEIAEoBEIHCgVfaGVhZCouCgVNb3ZlcxIRCg1NT1ZFU19GT1JXQVJEEAASEgoOTU9WRVNfQU5ZV0hFUkUQATJPCgVXYXRjaBJGCglXYXRjaFJlZnMSHi51cmQud2F0Y2gudjEuV2F0Y2hSZWZzUmVxdWVzdBoXLnVyZC53YXRjaC52MS5SZWZFdmVudHMwAWIGcHJvdG8z");
+  fileDesc("Chh1cmQvd2F0Y2gvdjEvd2F0Y2gucHJvdG8SDHVyZC53YXRjaC52MSIhChBXYXRjaFJlZnNSZXF1ZXN0Eg0KBW5hbWVzGAEgAygJIkIKCVJlZkV2ZW50cxIkCgRyZWZzGAEgAygLMhYudXJkLndhdGNoLnYxLlJlZlN0YXRlEg8KB2N1cnJlbnQYAiABKAgi6wEKCFJlZlN0YXRlEgwKBG5hbWUYASABKAkSEQoEaGVhZBgCIAEoDEgAiAEBEiIKBW1vdmVzGAMgASgOMhMudXJkLndhdGNoLnYxLk1vdmVzEg8KB3ZlcnNpb24YBCABKAQSEwoGdGVzdGVkGAUgASgJSAGIAQESLQoJYXBwcm92YWxzGAYgASgLMhoudXJkLndhdGNoLnYxLkFwcHJvdmFsUnVsZRIOCgZzdHJpY3QYByABKAgSDgoGc3F1YXNoGAggASgIEhEKCXRlc3RlZF9ieRgJIAMoCUIHCgVfaGVhZEIJCgdfdGVzdGVkIrEBCgxBcHByb3ZhbFJ1bGUSDQoFY291bnQYASABKA0SDAoEa2luZBgCIAEoCRINCgVwYXRocxgDIAMoCRIRCglhcHByb3ZlcnMYBCADKAkSEwoLcmVmdXNlX3NlbGYYBSABKAgSIwoCYnkYBiADKAsyFy51cmQud2F0Y2gudjEuQXBwcm92ZUJ5EigKCGNvdW50aW5nGAcgASgOMhYudXJkLndhdGNoLnYxLkNvdW50aW5nImEKCUFwcHJvdmVCeRIRCgR1c2VyGAEgASgJSACIAQESKAoIYXBwcm92ZXIYAiABKA4yFi51cmQud2F0Y2gudjEuQXBwcm92ZXISDgoGbW9kZWxzGAMgAygJQgcKBV91c2VyIkwKFldhdGNoV29ya3NwYWNlc1JlcXVlc3QSMgoKd29ya3NwYWNlcxgBIAMoCzIeLnVyZC53YXRjaC52MS5XYXRjaGVkV29ya3NwYWNlIj4KEFdhdGNoZWRXb3Jrc3BhY2USDAoEbmFtZRgBIAEoCRISCgVzaW5jZRgCIAEoBEgAiAEBQggKBl9zaW5jZSJQCg9Xb3Jrc3BhY2VFdmVudHMSLAoGZXZlbnRzGAEgAygLMhwudXJkLndhdGNoLnYxLldvcmtzcGFjZUV2ZW50Eg8KB2N1cnJlbnQYAiABKAgigAEKDldvcmtzcGFjZUV2ZW50EgwKBG5hbWUYASABKAkSKQoDbm93GAIgASgLMhoudXJkLndhdGNoLnYxLldvcmtzcGFjZU5vd0gAEiwKBW1vdmVkGAMgASgLMhsudXJkLndhdGNoLnYxLldvcmtzcGFjZU1vdmVIAEIHCgVldmVudCJaCgxXb3Jrc3BhY2VOb3cSDgoGZXhpc3RzGAEgASgIEg8KB3ZlcnNpb24YAiABKAQSEQoEaGVhZBgDIAEoDEgAiAEBEg0KBXJlc2V0GAQgASgIQgcKBV9oZWFkIvIBCg1Xb3Jrc3BhY2VNb3ZlEg8KB3ZlcnNpb24YASABKAQSEwoGYmVmb3JlGAIgASgMSACIAQESEgoFYWZ0ZXIYAyABKAxIAYgBARIOCgZtaWxsaXMYBCABKAMSIgoFY2F1c2UYBSABKA4yEy51cmQud2F0Y2gudjEuQ2F1c2USDwoCYnkYBiABKAlIAogBARIVCghwcmV2aW91cxgHIAEoBEgDiAEBEhUKCHJlc3RvcmVkGAggASgESASIAQFCCQoHX2JlZm9yZUIICgZfYWZ0ZXJCBQoDX2J5QgsKCV9wcmV2aW91c0ILCglfcmVzdG9yZWQqLgoFTW92ZXMSEQoNTU9WRVNfRk9SV0FSRBAAEhIKDk1PVkVTX0FOWVdIRVJFEAEqSAoIQXBwcm92ZXISEwoPQVBQUk9WRVJfRUlUSEVSEAASEwoPQVBQUk9WRVJfUEVSU09OEAESEgoOQVBQUk9WRVJfQUdFTlQQAio+CghDb3VudGluZxIZChVDT1VOVElOR19QRVJfSURFTlRJVFkQABIXChNDT1VOVElOR19QRVJfUEVSU09OEAEqxwEKBUNhdXNlEhUKEUNBVVNFX1VOU1BFQ0lGSUVEEAASDgoKQ0FVU0VfTUFERRABEhEKDUNBVVNFX0NSRUFURUQQAhISCg5DQVVTRV9SRVNUT1JFRBADEhEKDUNBVVNFX0RFTEVURUQQBBIQCgxDQVVTRV9MQU5ERUQQBRIRCg1DQVVTRV9BTUVOREVEEAYSEAoMQ0FVU0VfVU5ET05FEAcSEAoMQ0FVU0VfU1lOQ0VEEAgSFAoQQ0FVU0VfUkVUQVJHRVRFRBAJMqkBCgVXYXRjaBJGCglXYXRjaFJlZnMSHi51cmQud2F0Y2gudjEuV2F0Y2hSZWZzUmVxdWVzdBoXLnVyZC53YXRjaC52MS5SZWZFdmVudHMwARJYCg9XYXRjaFdvcmtzcGFjZXMSJC51cmQud2F0Y2gudjEuV2F0Y2hXb3Jrc3BhY2VzUmVxdWVzdBodLnVyZC53YXRjaC52MS5Xb3Jrc3BhY2VFdmVudHMwAWIGcHJvdG8z");
 
 /**
  * The refs to watch.
@@ -103,11 +105,48 @@ export type RefState = Message<"urd.watch.v1.RefState"> & {
 
   /**
    * The version of its key in the repository: the revision of the transaction that last
-   * made or moved it. A later move has a higher version.
+   * made or moved it, or changed its rules. A later move has a higher version.
    *
    * @generated from field: uint64 version = 4;
    */
   version: bigint;
+
+  /**
+   * The rules of its lands, as `urd.repo.v1.RefRules` holds them, each absent off: a land
+   * needs an attestation of this kind, holding, of the tree the ref would move to.
+   *
+   * @generated from field: optional string tested = 5;
+   */
+  tested?: string | undefined;
+
+  /**
+   * A land needs approvals of the changesets of its stack.
+   *
+   * @generated from field: urd.watch.v1.ApprovalRule approvals = 6;
+   */
+  approvals?: ApprovalRule | undefined;
+
+  /**
+   * A land is refused for any file both its stack and what landed since its base changed.
+   *
+   * @generated from field: bool strict = 7;
+   */
+  strict: boolean;
+
+  /**
+   * A land must be squashed.
+   *
+   * @generated from field: bool squash = 8;
+   */
+  squash: boolean;
+
+  /**
+   * The users whose attestations of the kind `tested` count, as `urd.repo.v1.RefRules`
+   * holds them.
+   *
+   * @generated from field: repeated string tested_by = 9;
+   */
+  testedBy: string[];
 };
 
 /**
@@ -116,6 +155,353 @@ export type RefState = Message<"urd.watch.v1.RefState"> & {
  */
 export const RefStateSchema: GenMessage<RefState> = /*@__PURE__*/
   messageDesc(file_urd_watch_v1_watch, 2);
+
+/**
+ * The rule of approvals of a ref, as `urd.repo.v1.ApprovalRule` holds it: each changeset of
+ * a stack that changes a path under one of `paths` (any path, if none) needs `count`
+ * attestations of the kind `kind` of its change that count, by writers among `approvers`
+ * if it names some, as its other fields say.
+ *
+ * @generated from message urd.watch.v1.ApprovalRule
+ */
+export type ApprovalRule = Message<"urd.watch.v1.ApprovalRule"> & {
+  /**
+   * How many: 1 to 64.
+   *
+   * @generated from field: uint32 count = 1;
+   */
+  count: number;
+
+  /**
+   * The kind of attestation that counts.
+   *
+   * @generated from field: string kind = 2;
+   */
+  kind: string;
+
+  /**
+   * The path prefixes that need them, at most 64: none for every path.
+   *
+   * @generated from field: repeated string paths = 3;
+   */
+  paths: string[];
+
+  /**
+   * The users whose approvals count, at most 64: none for any writer.
+   *
+   * @generated from field: repeated string approvers = 4;
+   */
+  approvers: string[];
+
+  /**
+   * Whether the approvals of the changeset's own people (its author, the workspace's
+   * owner, who lands it, and their agents) are refused: they count if not.
+   *
+   * @generated from field: bool refuse_self = 5;
+   */
+  refuseSelf: boolean;
+
+  /**
+   * Who may approve, for everyone and per user: the entry for everyone first, without a
+   * user, then by user, each once, at most 64 users. None: either, of any model.
+   *
+   * @generated from field: repeated urd.watch.v1.ApproveBy by = 6;
+   */
+  by: ApproveBy[];
+
+  /**
+   * How the approvals are counted.
+   *
+   * @generated from field: urd.watch.v1.Counting counting = 7;
+   */
+  counting: Counting;
+};
+
+/**
+ * Describes the message urd.watch.v1.ApprovalRule.
+ * Use `create(ApprovalRuleSchema)` to create a new message.
+ */
+export const ApprovalRuleSchema: GenMessage<ApprovalRule> = /*@__PURE__*/
+  messageDesc(file_urd_watch_v1_watch, 3);
+
+/**
+ * Who may approve, for one user or for everyone: an entry of `ApprovalRule.by`, as `urd.repo.v1.ApproveBy` holds it.
+ *
+ * @generated from message urd.watch.v1.ApproveBy
+ */
+export type ApproveBy = Message<"urd.watch.v1.ApproveBy"> & {
+  /**
+   * The user it is for; absent for everyone, a user's entry winning over it.
+   *
+   * @generated from field: optional string user = 1;
+   */
+  user?: string | undefined;
+
+  /**
+   * Whose approvals count.
+   *
+   * @generated from field: urd.watch.v1.Approver approver = 2;
+   */
+  approver: Approver;
+
+  /**
+   * The models an agent's approval must be of, one of them matching, each
+   * `provider,family,version`, followed by `+` for that version or a later one of its
+   * provider and family: any model if none. At most 16, in their order, each once; none
+   * with `APPROVER_PERSON`.
+   *
+   * @generated from field: repeated string models = 3;
+   */
+  models: string[];
+};
+
+/**
+ * Describes the message urd.watch.v1.ApproveBy.
+ * Use `create(ApproveBySchema)` to create a new message.
+ */
+export const ApproveBySchema: GenMessage<ApproveBy> = /*@__PURE__*/
+  messageDesc(file_urd_watch_v1_watch, 4);
+
+/**
+ * The workspaces to watch.
+ *
+ * @generated from message urd.watch.v1.WatchWorkspacesRequest
+ */
+export type WatchWorkspacesRequest = Message<"urd.watch.v1.WatchWorkspacesRequest"> & {
+  /**
+   * 1 to 64 of them, each named once.
+   *
+   * @generated from field: repeated urd.watch.v1.WatchedWorkspace workspaces = 1;
+   */
+  workspaces: WatchedWorkspace[];
+};
+
+/**
+ * Describes the message urd.watch.v1.WatchWorkspacesRequest.
+ * Use `create(WatchWorkspacesRequestSchema)` to create a new message.
+ */
+export const WatchWorkspacesRequestSchema: GenMessage<WatchWorkspacesRequest> = /*@__PURE__*/
+  messageDesc(file_urd_watch_v1_watch, 5);
+
+/**
+ * A workspace to watch, and from where.
+ *
+ * @generated from message urd.watch.v1.WatchedWorkspace
+ */
+export type WatchedWorkspace = Message<"urd.watch.v1.WatchedWorkspace"> & {
+  /**
+   * Its name.
+   *
+   * @generated from field: string name = 1;
+   */
+  name: string;
+
+  /**
+   * The version the watcher holds it at: the moves after it come first. 0 for none, the
+   * version before any: every move of its log comes first. Absent to start from the
+   * workspace as it is.
+   *
+   * @generated from field: optional uint64 since = 2;
+   */
+  since?: bigint | undefined;
+};
+
+/**
+ * Describes the message urd.watch.v1.WatchedWorkspace.
+ * Use `create(WatchedWorkspaceSchema)` to create a new message.
+ */
+export const WatchedWorkspaceSchema: GenMessage<WatchedWorkspace> = /*@__PURE__*/
+  messageDesc(file_urd_watch_v1_watch, 6);
+
+/**
+ * A part of a watch of workspaces: workspaces as they are, or moves of them.
+ *
+ * @generated from message urd.watch.v1.WorkspaceEvents
+ */
+export type WorkspaceEvents = Message<"urd.watch.v1.WorkspaceEvents"> & {
+  /**
+   * The events, each workspace's in the order of its versions.
+   *
+   * @generated from field: repeated urd.watch.v1.WorkspaceEvent events = 1;
+   */
+  events: WorkspaceEvent[];
+
+  /**
+   * Set on the last part of what came before the watch started: the workspaces as they
+   * were, and the moves of their logs after each `since`. Every part after it is of moves
+   * the server made since.
+   *
+   * @generated from field: bool current = 2;
+   */
+  current: boolean;
+};
+
+/**
+ * Describes the message urd.watch.v1.WorkspaceEvents.
+ * Use `create(WorkspaceEventsSchema)` to create a new message.
+ */
+export const WorkspaceEventsSchema: GenMessage<WorkspaceEvents> = /*@__PURE__*/
+  messageDesc(file_urd_watch_v1_watch, 7);
+
+/**
+ * A workspace as it is, or one move of its head.
+ *
+ * @generated from message urd.watch.v1.WorkspaceEvent
+ */
+export type WorkspaceEvent = Message<"urd.watch.v1.WorkspaceEvent"> & {
+  /**
+   * The name of the workspace.
+   *
+   * @generated from field: string name = 1;
+   */
+  name: string;
+
+  /**
+   * Which.
+   *
+   * @generated from oneof urd.watch.v1.WorkspaceEvent.event
+   */
+  event: {
+    /**
+     * The workspace as it is.
+     *
+     * @generated from field: urd.watch.v1.WorkspaceNow now = 2;
+     */
+    value: WorkspaceNow;
+    case: "now";
+  } | {
+    /**
+     * A move of its head.
+     *
+     * @generated from field: urd.watch.v1.WorkspaceMove moved = 3;
+     */
+    value: WorkspaceMove;
+    case: "moved";
+  } | { case: undefined; value?: undefined };
+};
+
+/**
+ * Describes the message urd.watch.v1.WorkspaceEvent.
+ * Use `create(WorkspaceEventSchema)` to create a new message.
+ */
+export const WorkspaceEventSchema: GenMessage<WorkspaceEvent> = /*@__PURE__*/
+  messageDesc(file_urd_watch_v1_watch, 8);
+
+/**
+ * A workspace as it is.
+ *
+ * @generated from message urd.watch.v1.WorkspaceNow
+ */
+export type WorkspaceNow = Message<"urd.watch.v1.WorkspaceNow"> & {
+  /**
+   * Whether there is a workspace of the name.
+   *
+   * @generated from field: bool exists = 1;
+   */
+  exists: boolean;
+
+  /**
+   * Its version. For none, that of the move that deleted the last workspace of the name,
+   * or 0 if its log holds none: what a later watch gives as `since`.
+   *
+   * @generated from field: uint64 version = 2;
+   */
+  version: bigint;
+
+  /**
+   * The changeset it is at; absent for none, or for a workspace with no head.
+   *
+   * @generated from field: optional bytes head = 3;
+   */
+  head?: Uint8Array | undefined;
+
+  /**
+   * Set when it comes in place of the moves after a `since` that the log does not hold:
+   * what the watcher held of the workspace is to be forgotten.
+   *
+   * @generated from field: bool reset = 4;
+   */
+  reset: boolean;
+};
+
+/**
+ * Describes the message urd.watch.v1.WorkspaceNow.
+ * Use `create(WorkspaceNowSchema)` to create a new message.
+ */
+export const WorkspaceNowSchema: GenMessage<WorkspaceNow> = /*@__PURE__*/
+  messageDesc(file_urd_watch_v1_watch, 9);
+
+/**
+ * One move of the head of a workspace, as its log keeps it, and as `urd.repo.v1.WorkspaceMove`
+ * holds it.
+ *
+ * @generated from message urd.watch.v1.WorkspaceMove
+ */
+export type WorkspaceMove = Message<"urd.watch.v1.WorkspaceMove"> & {
+  /**
+   * The version it made.
+   *
+   * @generated from field: uint64 version = 1;
+   */
+  version: bigint;
+
+  /**
+   * The head before the move; absent when there was none.
+   *
+   * @generated from field: optional bytes before = 2;
+   */
+  before?: Uint8Array | undefined;
+
+  /**
+   * The head after the move; absent when there is none.
+   *
+   * @generated from field: optional bytes after = 3;
+   */
+  after?: Uint8Array | undefined;
+
+  /**
+   * When it moved, in milliseconds since the Unix epoch, by the server's clock.
+   *
+   * @generated from field: int64 millis = 4;
+   */
+  millis: bigint;
+
+  /**
+   * Why it moved.
+   *
+   * @generated from field: urd.watch.v1.Cause cause = 5;
+   */
+  cause: Cause;
+
+  /**
+   * Who moved it; absent when no one is known.
+   *
+   * @generated from field: optional string by = 6;
+   */
+  by?: string | undefined;
+
+  /**
+   * The version before the move; absent for the first move of a workspace, or one that
+   * does not say.
+   *
+   * @generated from field: optional uint64 previous = 7;
+   */
+  previous?: bigint | undefined;
+
+  /**
+   * For a restore or an undo, the version whose head it put back.
+   *
+   * @generated from field: optional uint64 restored = 8;
+   */
+  restored?: bigint | undefined;
+};
+
+/**
+ * Describes the message urd.watch.v1.WorkspaceMove.
+ * Use `create(WorkspaceMoveSchema)` to create a new message.
+ */
+export const WorkspaceMoveSchema: GenMessage<WorkspaceMove> = /*@__PURE__*/
+  messageDesc(file_urd_watch_v1_watch, 10);
 
 /**
  * How a ref moves.
@@ -145,7 +531,154 @@ export const MovesSchema: GenEnum<Moves> = /*@__PURE__*/
   enumDesc(file_urd_watch_v1_watch, 0);
 
 /**
- * The refs of a repository, as they move.
+ * Whose approvals count.
+ *
+ * @generated from enum urd.watch.v1.Approver
+ */
+export enum Approver {
+  /**
+   * The person's, or an agent's working for them: the default.
+   *
+   * @generated from enum value: APPROVER_EITHER = 0;
+   */
+  EITHER = 0,
+
+  /**
+   * The person's alone.
+   *
+   * @generated from enum value: APPROVER_PERSON = 1;
+   */
+  PERSON = 1,
+
+  /**
+   * An agent's alone.
+   *
+   * @generated from enum value: APPROVER_AGENT = 2;
+   */
+  AGENT = 2,
+}
+
+/**
+ * Describes the enum urd.watch.v1.Approver.
+ */
+export const ApproverSchema: GenEnum<Approver> = /*@__PURE__*/
+  enumDesc(file_urd_watch_v1_watch, 1);
+
+/**
+ * How approvals are counted.
+ *
+ * @generated from enum urd.watch.v1.Counting
+ */
+export enum Counting {
+  /**
+   * Once per identity: the person, and each model and id of their agents, the same model
+   * without an id being one. The default.
+   *
+   * @generated from enum value: COUNTING_PER_IDENTITY = 0;
+   */
+  PER_IDENTITY = 0,
+
+  /**
+   * Once per person, whoever of the person and their agents gave it.
+   *
+   * @generated from enum value: COUNTING_PER_PERSON = 1;
+   */
+  PER_PERSON = 1,
+}
+
+/**
+ * Describes the enum urd.watch.v1.Counting.
+ */
+export const CountingSchema: GenEnum<Counting> = /*@__PURE__*/
+  enumDesc(file_urd_watch_v1_watch, 2);
+
+/**
+ * Why the head of a workspace moved, as `urd.repo.v1.Cause` says.
+ *
+ * @generated from enum urd.watch.v1.Cause
+ */
+export enum Cause {
+  /**
+   * Not given: never sent.
+   *
+   * @generated from enum value: CAUSE_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * The workspace was made.
+   *
+   * @generated from enum value: CAUSE_MADE = 1;
+   */
+  MADE = 1,
+
+  /**
+   * Changesets were created on it: a commit, a sync.
+   *
+   * @generated from enum value: CAUSE_CREATED = 2;
+   */
+  CREATED = 2,
+
+  /**
+   * Its head was put back to that of a version of its log, other than the one before.
+   *
+   * @generated from enum value: CAUSE_RESTORED = 3;
+   */
+  RESTORED = 3,
+
+  /**
+   * The workspace was deleted.
+   *
+   * @generated from enum value: CAUSE_DELETED = 4;
+   */
+  DELETED = 4,
+
+  /**
+   * Its stack landed on a ref: its head and base are the last changeset landed.
+   *
+   * @generated from enum value: CAUSE_LANDED = 5;
+   */
+  LANDED = 5,
+
+  /**
+   * A changeset of its stack was amended: its head is the new version, or the last
+   * changeset rebased onto it.
+   *
+   * @generated from enum value: CAUSE_AMENDED = 6;
+   */
+  AMENDED = 6,
+
+  /**
+   * Its head was put back to that of the version before the last move: an undo.
+   *
+   * @generated from enum value: CAUSE_UNDONE = 7;
+   */
+  UNDONE = 7,
+
+  /**
+   * Its stack was rebased onto a newer base: its head is the last changeset rebased, or
+   * the base for a workspace of no changesets of its own.
+   *
+   * @generated from enum value: CAUSE_SYNCED = 8;
+   */
+  SYNCED = 8,
+
+  /**
+   * The ref its work goes onto was set: its head did not move.
+   *
+   * @generated from enum value: CAUSE_RETARGETED = 9;
+   */
+  RETARGETED = 9,
+}
+
+/**
+ * Describes the enum urd.watch.v1.Cause.
+ */
+export const CauseSchema: GenEnum<Cause> = /*@__PURE__*/
+  enumDesc(file_urd_watch_v1_watch, 3);
+
+/**
+ * The refs and the workspaces of a repository, as they move.
  *
  * @generated from service urd.watch.v1.Watch
  */
@@ -168,6 +701,30 @@ export const Watch: GenService<{
     methodKind: "server_streaming";
     input: typeof WatchRefsRequestSchema;
     output: typeof RefEventsSchema;
+  },
+  /**
+   * The workspaces `workspaces` names: for each, first the moves of its head after the
+   * version `since` says, read from its log, or the workspace as it is if it names none;
+   * then each move, as the server makes it. Each workspace's versions come in order, each
+   * once, none left out: from its log what the watch missed, so that a watcher that held a
+   * workspace at a version holds every later one. A `since` its log does not hold gives the
+   * workspace as it is, marked `reset`. The part that ends what came before the live moves
+   * is marked `current`.
+   *
+   * A move is sent once the server made it durable: a watcher never sees a version a crash
+   * takes back. A workspace deleted and made again is two moves, as its log keeps them.
+   *
+   * As for `WatchRefs`: an empty part every 15 seconds while nothing moves, and a watcher
+   * too slow to take the moves has its stream ended with `resource_exhausted`. It opens
+   * another, with the last version it holds of each workspace as `since`, and misses
+   * nothing. Needs `read`, as reading a workspace does.
+   *
+   * @generated from rpc urd.watch.v1.Watch.WatchWorkspaces
+   */
+  watchWorkspaces: {
+    methodKind: "server_streaming";
+    input: typeof WatchWorkspacesRequestSchema;
+    output: typeof WorkspaceEventsSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_urd_watch_v1_watch, 0);

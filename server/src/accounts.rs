@@ -1,5 +1,6 @@
 //! The service `forge.accounts.v1.Accounts` (see its definition in `proto/`).
 
+use std::error::Error;
 use std::future::Future;
 use std::sync::Arc;
 
@@ -9,12 +10,14 @@ use connectrpc::{
     ConnectError, ErrorDetail, RequestContext, Response, ServiceRequest, ServiceResult,
 };
 use subtle::ConstantTimeEq as _;
+use tokio::sync::Notify;
 
 use crate::config::{Config, SignUp};
 use crate::pb::{self, Reason};
 use crate::rules;
 use crate::secret::{self, Passwords, SecretError};
 use crate::store::{Account, Changed, Limit, Making, NotMade, Store};
+use crate::urd::Urd;
 
 /// The header that holds the address a person comes from, set by the web part.
 pub const ADDRESS_HEADER: &str = "forge-client-address";
@@ -41,6 +44,10 @@ pub(crate) struct Inner {
     reserved: Vec<String>,
     /// The code of the first account.
     code: String,
+    /// The Urd server, if the configuration names one.
+    pub(crate) urd: Option<Urd>,
+    /// Told when a review is asked for.
+    pub(crate) asked: Notify,
 }
 
 /// Why a call fails: refused, with words for a person, or broken.
@@ -72,16 +79,27 @@ impl From<Failure> for ConnectError {
             }
         };
         let error = match reason {
-            Reason::BadName | Reason::BadPassword | Reason::BadDisplayName | Reason::BadAbout => {
-                Self::invalid_argument(words)
-            }
-            Reason::NameTaken => Self::already_exists(words),
+            Reason::BadName
+            | Reason::BadPassword
+            | Reason::BadDisplayName
+            | Reason::BadAbout
+            | Reason::BadTitle
+            | Reason::BadMessage => Self::invalid_argument(words),
+            Reason::NameTaken | Reason::AlreadyOpen => Self::already_exists(words),
             Reason::NotSignedIn | Reason::WrongCredentials => Self::unauthenticated(words),
             Reason::TooManyTries => Self::resource_exhausted(words),
-            Reason::NoAccount | Reason::BadLink | Reason::NoOwner => Self::not_found(words),
-            Reason::LastAdmin | Reason::LastOwner | Reason::Fixed => {
-                Self::failed_precondition(words)
-            }
+            Reason::NoAccount
+            | Reason::BadLink
+            | Reason::NoOwner
+            | Reason::NoRepository
+            | Reason::NoWorkspace
+            | Reason::NoReview => Self::not_found(words),
+            Reason::LastAdmin
+            | Reason::LastOwner
+            | Reason::Fixed
+            | Reason::NothingToReview
+            | Reason::NotOpen => Self::failed_precondition(words),
+            Reason::UrdUnreachable => Self::unavailable(words),
             _ => Self::permission_denied(words),
         };
         let detail = pb::Refusal {
@@ -206,8 +224,8 @@ impl Accounts {
     ///
     /// # Errors
     ///
-    /// If the machine gives no randomness.
-    pub fn new(store: Store, config: &Config) -> Result<Self, SecretError> {
+    /// If the machine gives no randomness, or if the Urd server can't be called.
+    pub fn new(store: Store, config: &Config) -> Result<Self, Box<dyn Error + Send + Sync>> {
         let mut code = [0; 15];
         code.copy_from_slice(&secret::token()?.hash[..15]);
         Ok(Self(Arc::new(Inner {
@@ -216,6 +234,8 @@ impl Accounts {
             fixed: config.sign_up,
             reserved: config.reserved_names.clone(),
             code: URL_SAFE_NO_PAD.encode(code),
+            urd: config.urd.clone().map(Urd::new).transpose()?,
+            asked: Notify::new(),
         })))
     }
 
@@ -302,6 +322,15 @@ impl Inner {
         Ok(())
     }
 
+    /// Refuses a name that someone works under on the Urd server: whoever took it here would
+    /// pass for them. An admin gives it.
+    pub(crate) async fn not_known(&self, name: &str) -> Answer<()> {
+        match &self.urd {
+            Some(urd) if urd.is_known(name).await? => Err(taken(name)),
+            _ => Ok(()),
+        }
+    }
+
     async fn sign_up_policy(&self) -> Answer<SignUp> {
         Ok(match self.fixed {
             Some(fixed) => fixed,
@@ -356,6 +385,7 @@ impl Inner {
                 within_s: HOUR,
             }])
             .await?;
+            self.not_known(&ask.name).await?;
         }
         let hash = self.passwords.hash(&ask.password).await?;
         let making = Making::SignUp {
@@ -705,14 +735,14 @@ fn bad_link() -> Failure {
 
 /// The methods of the service, each as the method of [`Inner`] that does its work.
 macro_rules! methods {
-    ($service:ident: $($name:ident($request:ident) -> $response:ident: |$this:ident, $client:ident, $ask:ident| $work:expr;)*) => {
+    ($trait:path as $messages:ident for $service:ident: $($name:ident($request:ident) -> $response:ident: |$this:ident, $client:ident, $ask:ident| $work:expr;)*) => {
         #[allow(refining_impl_trait, reason = "each answer is of the call's own message")]
-        impl pb::$service for $service {
+        impl $trait for $service {
             $(fn $name(
                 &self,
                 context: RequestContext,
-                request: ServiceRequest<'_, pb::$request>,
-            ) -> impl Future<Output = ServiceResult<pb::$response>> + Send {
+                request: ServiceRequest<'_, $messages::$request>,
+            ) -> impl Future<Output = ServiceResult<$messages::$response>> + Send {
                 let $client = Client::of(&context);
                 let $ask = request.to_owned_message();
                 let $this = Arc::clone(&self.0);
@@ -727,7 +757,7 @@ macro_rules! methods {
 
 pub(crate) use methods;
 
-methods! { Accounts:
+methods! { pb::Accounts as pb for Accounts:
     instance(InstanceRequest) -> InstanceResponse: |this, client, ask| this.instance();
     sign_up(SignUpRequest) -> SignUpResponse: |this, client, ask| this.sign_up(&client, ask);
     sign_in(SignInRequest) -> SignInResponse: |this, client, ask| this.sign_in(&client, ask);

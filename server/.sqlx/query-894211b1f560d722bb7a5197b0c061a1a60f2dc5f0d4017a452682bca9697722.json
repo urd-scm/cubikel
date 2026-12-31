@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO review_numbers (repository, last) VALUES ($1, 1)\n             ON CONFLICT (repository) DO UPDATE SET last = review_numbers.last + 1\n             RETURNING last",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "last",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "review_numbers",
+            "name": "last"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "894211b1f560d722bb7a5197b0c061a1a60f2dc5f0d4017a452682bca9697722"
+}

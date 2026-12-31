@@ -13,6 +13,7 @@ use tokio::net::TcpListener;
 use crate::accounts::Accounts;
 use crate::owners::Owners;
 use crate::pb;
+use crate::reviews::Reviews;
 use crate::store::Store;
 
 /// How often what no longer counts is deleted.
@@ -21,11 +22,16 @@ const CLEAN_EVERY: Duration = Duration::from_hours(1);
 /// The router of the services.
 pub fn router(store: Store, accounts: Accounts) -> Router {
     let owners = pb::OwnersServer::new(Owners::new(&accounts));
+    let reviews = pb::reviews::ReviewsServer::new(Reviews::new(&accounts));
     Router::new()
         .route("/healthz", get(health))
         .route_service(
             "/forge.accounts.v1.Owners/{method}",
             ConnectRpcService::new(owners),
+        )
+        .route_service(
+            "/forge.reviews.v1.Reviews/{method}",
+            ConnectRpcService::new(reviews),
         )
         .with_state(store)
         .fallback_service(ConnectRpcService::new(pb::AccountsServer::new(accounts)))
@@ -63,9 +69,11 @@ pub async fn serve(
             }
         }
     });
+    let following = tokio::spawn(Reviews::new(&accounts).follow());
     let served = axum::serve(listener, router(store, accounts))
         .with_graceful_shutdown(stop)
         .await;
     cleaning.abort();
+    following.abort();
     served
 }

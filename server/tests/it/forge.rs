@@ -20,6 +20,8 @@ pub(crate) struct Forge {
     pub(crate) store: Store,
     pub(crate) code: String,
     url: String,
+    served: tokio::task::JoinHandle<std::io::Result<()>>,
+    stop: tokio::sync::oneshot::Sender<()>,
 }
 
 pub(crate) type Client = pb::AccountsClient<HttpClient>;
@@ -60,18 +62,34 @@ impl Forge {
         let code = accounts.code().to_owned();
         let listener = TcpListener::bind(config.listen).await.unwrap();
         let url = format!("http://{}", listener.local_addr().unwrap());
-        tokio::spawn(serve::serve(
-            listener,
-            store.clone(),
-            accounts,
-            std::future::pending(),
-        ));
+        let (stop, stopped) = tokio::sync::oneshot::channel::<()>();
+        let served = tokio::spawn(serve::serve(listener, store.clone(), accounts, async {
+            // A test that ends without stopping it drops the other end.
+            if stopped.await.is_err() {
+                std::future::pending::<()>().await;
+            }
+        }));
         Self {
             pool,
             store,
             code,
             url,
+            served,
+            stop,
         }
+    }
+
+    /// Stops it, and waits until it has.
+    pub(crate) async fn stop(self) {
+        self.stop.send(()).unwrap();
+        self.served.await.unwrap().unwrap();
+    }
+
+    pub(crate) fn reviews(&self) -> pb::reviews::ReviewsClient<HttpClient> {
+        pb::reviews::ReviewsClient::new(
+            HttpClient::plaintext(),
+            ClientConfig::new(self.url.parse().unwrap()),
+        )
     }
 
     pub(crate) fn client(&self) -> Client {

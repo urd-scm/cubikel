@@ -100,6 +100,26 @@ enum Reason {
   REASON_LAST_OWNER = 18;
   // The line about someone is too long, or isn't one line.
   REASON_BAD_ABOUT = 19;
+  // The forge shows no repository of this name, or has no reviews.
+  REASON_NO_REPOSITORY = 20;
+  // There is no such workspace.
+  REASON_NO_WORKSPACE = 21;
+  // The workspace or the review is someone else's.
+  REASON_NOT_YOURS = 22;
+  // The workspace has no change of its own.
+  REASON_NOTHING_TO_REVIEW = 23;
+  // The workspace has an open review already.
+  REASON_ALREADY_OPEN = 24;
+  // This can't be a title.
+  REASON_BAD_TITLE = 25;
+  // This can't be a message.
+  REASON_BAD_MESSAGE = 26;
+  // There is no such review.
+  REASON_NO_REVIEW = 27;
+  // The review landed or was closed.
+  REASON_NOT_OPEN = 28;
+  // The Urd server doesn't answer.
+  REASON_URD_UNREACHABLE = 29;
 }
 
 // The detail of a refusal.

@@ -6,9 +6,10 @@
 // `POST https://host/mono/urd.regions.v1.Regions/List`.
 //
 // The map of the regions is public: any reader of the repository lists them, and sees who
-// reads and writes each. Changing them, and reading their log, needs a token that
-// administers the repository; such a token reads and writes a region only if its user is in
-// it. A user is the `user` fact of a token.
+// reads and writes each, and whether the caller itself reads and writes each, which the
+// server tells so that a client never reads its own token. Changing them, and reading their
+// log, needs a token that administers the repository; such a token reads and writes a
+// region only if its user is in it. A user is the `user` fact of a token.
 //
 // A failed call carries a `urd.repo.v1.RepoError` as the detail of its error, as the calls
 // of `urd.repo.v1.Repo` do.
@@ -17,15 +18,15 @@
 // @generated from file urd/regions/v1/regions.proto (package urd.regions.v1, syntax proto3)
 /* eslint-disable */
 
-import type { GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
-import { fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
+import type { GenEnum, GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
+import { enumDesc, fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
 import type { Message } from "@bufbuild/protobuf";
 
 /**
  * Describes the file urd/regions/v1/regions.proto.
  */
 export const file_urd_regions_v1_regions: GenFile = /*@__PURE__*/
-  fileDesc("Chx1cmQvcmVnaW9ucy92MS9yZWdpb25zLnByb3RvEg51cmQucmVnaW9ucy52MSJGCgZSZWdpb24SCgoCaWQYASABKAkSDgoGZm9sZGVyGAIgASgJEg8KB3JlYWRlcnMYAyADKAkSDwoHd3JpdGVycxgEIAMoCSINCgtMaXN0UmVxdWVzdCI3CgxMaXN0UmVzcG9uc2USJwoHcmVnaW9ucxgBIAMoCzIWLnVyZC5yZWdpb25zLnYxLlJlZ2lvbiIZCgtTaG93UmVxdWVzdBIKCgJpZBgBIAEoCSI2CgxTaG93UmVzcG9uc2USJgoGcmVnaW9uGAEgASgLMhYudXJkLnJlZ2lvbnMudjEuUmVnaW9uIjQKClNldFJlcXVlc3QSJgoGcmVnaW9uGAEgASgLMhYudXJkLnJlZ2lvbnMudjEuUmVnaW9uIjUKC1NldFJlc3BvbnNlEiYKBnJlZ2lvbhgBIAEoCzIWLnVyZC5yZWdpb25zLnYxLlJlZ2lvbiIbCg1SZW1vdmVSZXF1ZXN0EgoKAmlkGAEgASgJIhAKDlJlbW92ZVJlc3BvbnNlIlEKCkxvZ1JlcXVlc3QSDwoCaWQYASABKAlIAIgBARISCgVhZnRlchgCIAEoBEgBiAEBEg0KBWxpbWl0GAMgASgEQgUKA19pZEIICgZfYWZ0ZXIinQEKBkNoYW5nZRIQCghzZXF1ZW5jZRgBIAEoBBIOCgZtaWxsaXMYAiABKAMSDwoCYnkYAyABKAlIAIgBARIKCgJpZBgEIAEoCRImCgZiZWZvcmUYBSABKAsyFi51cmQucmVnaW9ucy52MS5SZWdpb24SJQoFYWZ0ZXIYBiABKAsyFi51cmQucmVnaW9ucy52MS5SZWdpb25CBQoDX2J5IkQKC0xvZ1Jlc3BvbnNlEicKB2NoYW5nZXMYASADKAsyFi51cmQucmVnaW9ucy52MS5DaGFuZ2USDAoEbW9yZRgCIAEoCDLYAgoHUmVnaW9ucxJBCgRMaXN0EhsudXJkLnJlZ2lvbnMudjEuTGlzdFJlcXVlc3QaHC51cmQucmVnaW9ucy52MS5MaXN0UmVzcG9uc2USQQoEU2hvdxIbLnVyZC5yZWdpb25zLnYxLlNob3dSZXF1ZXN0GhwudXJkLnJlZ2lvbnMudjEuU2hvd1Jlc3BvbnNlEj4KA1NldBIaLnVyZC5yZWdpb25zLnYxLlNldFJlcXVlc3QaGy51cmQucmVnaW9ucy52MS5TZXRSZXNwb25zZRJHCgZSZW1vdmUSHS51cmQucmVnaW9ucy52MS5SZW1vdmVSZXF1ZXN0Gh4udXJkLnJlZ2lvbnMudjEuUmVtb3ZlUmVzcG9uc2USPgoDTG9nEhoudXJkLnJlZ2lvbnMudjEuTG9nUmVxdWVzdBobLnVyZC5yZWdpb25zLnYxLkxvZ1Jlc3BvbnNlYgZwcm90bzM");
+  fileDesc("Chx1cmQvcmVnaW9ucy92MS9yZWdpb25zLnByb3RvEg51cmQucmVnaW9ucy52MSLBAQoGUmVnaW9uEgoKAmlkGAEgASgJEg4KBmZvbGRlchgCIAEoCRIPCgdyZWFkZXJzGAMgAygJEg8KB3dyaXRlcnMYBCADKAkSDQoFcmVhZHMYBSABKAgSDgoGd3JpdGVzGAYgASgIEioKBXN0YXRlGAogASgOMhsudXJkLnJlZ2lvbnMudjEuUmVnaW9uU3RhdGUSLgoIcHJvZ3Jlc3MYCyABKAsyHC51cmQucmVnaW9ucy52MS5Db3B5UHJvZ3Jlc3MiVgoMQ29weVByb2dyZXNzEhIKCmNoYW5nZXNldHMYASABKAQSDQoFa25vd24YAiABKAQSDgoGY29waWVkGAMgASgEEhMKC3dpdGhkcmF3aW5nGAQgASgIIg0KC0xpc3RSZXF1ZXN0IjcKDExpc3RSZXNwb25zZRInCgdyZWdpb25zGAEgAygLMhYudXJkLnJlZ2lvbnMudjEuUmVnaW9uIhkKC1Nob3dSZXF1ZXN0EgoKAmlkGAEgASgJIjYKDFNob3dSZXNwb25zZRImCgZyZWdpb24YASABKAsyFi51cmQucmVnaW9ucy52MS5SZWdpb24iNAoKU2V0UmVxdWVzdBImCgZyZWdpb24YASABKAsyFi51cmQucmVnaW9ucy52MS5SZWdpb24iNQoLU2V0UmVzcG9uc2USJgoGcmVnaW9uGAEgASgLMhYudXJkLnJlZ2lvbnMudjEuUmVnaW9uIhsKDVJlbW92ZVJlcXVlc3QSCgoCaWQYASABKAkiEAoOUmVtb3ZlUmVzcG9uc2UiUQoKTG9nUmVxdWVzdBIPCgJpZBgBIAEoCUgAiAEBEhIKBWFmdGVyGAIgASgESAGIAQESDQoFbGltaXQYAyABKARCBQoDX2lkQggKBl9hZnRlciKdAQoGQ2hhbmdlEhAKCHNlcXVlbmNlGAEgASgEEg4KBm1pbGxpcxgCIAEoAxIPCgJieRgDIAEoCUgAiAEBEgoKAmlkGAQgASgJEiYKBmJlZm9yZRgFIAEoCzIWLnVyZC5yZWdpb25zLnYxLlJlZ2lvbhIlCgVhZnRlchgGIAEoCzIWLnVyZC5yZWdpb25zLnYxLlJlZ2lvbkIFCgNfYnkiRAoLTG9nUmVzcG9uc2USJwoHY2hhbmdlcxgBIAMoCzIWLnVyZC5yZWdpb25zLnYxLkNoYW5nZRIMCgRtb3JlGAIgASgIKkAKC1JlZ2lvblN0YXRlEhcKE1JFR0lPTl9TVEFURV9BQ1RJVkUQABIYChRSRUdJT05fU1RBVEVfQ09QWUlORxABMtgCCgdSZWdpb25zEkEKBExpc3QSGy51cmQucmVnaW9ucy52MS5MaXN0UmVxdWVzdBocLnVyZC5yZWdpb25zLnYxLkxpc3RSZXNwb25zZRJBCgRTaG93EhsudXJkLnJlZ2lvbnMudjEuU2hvd1JlcXVlc3QaHC51cmQucmVnaW9ucy52MS5TaG93UmVzcG9uc2USPgoDU2V0EhoudXJkLnJlZ2lvbnMudjEuU2V0UmVxdWVzdBobLnVyZC5yZWdpb25zLnYxLlNldFJlc3BvbnNlEkcKBlJlbW92ZRIdLnVyZC5yZWdpb25zLnYxLlJlbW92ZVJlcXVlc3QaHi51cmQucmVnaW9ucy52MS5SZW1vdmVSZXNwb25zZRI+CgNMb2cSGi51cmQucmVnaW9ucy52MS5Mb2dSZXF1ZXN0GhsudXJkLnJlZ2lvbnMudjEuTG9nUmVzcG9uc2ViBnByb3RvMw");
 
 /**
  * A region: one folder, who reads its files' contents, who writes them.
@@ -60,6 +61,38 @@ export type Region = Message<"urd.regions.v1.Region"> & {
    * @generated from field: repeated string writers = 4;
    */
   writers: string[];
+
+  /**
+   * In an answer of `List`: whether the caller reads its files' contents, as a reader of
+   * it and of every region whose folder holds its folder, by the server's rules for the
+   * user of the caller's token. False elsewhere, and ignored in a request.
+   *
+   * @generated from field: bool reads = 5;
+   */
+  reads: boolean;
+
+  /**
+   * In an answer of `List`: whether the caller writes its files, as a writer of it and of
+   * every region whose folder holds its folder. False elsewhere, and ignored in a request.
+   *
+   * @generated from field: bool writes = 6;
+   */
+  writes: boolean;
+
+  /**
+   * Where it is in its life. The server keeps it: a request's is not looked at.
+   *
+   * @generated from field: urd.regions.v1.RegionState state = 10;
+   */
+  state: RegionState;
+
+  /**
+   * How far the copy of the history of its folder is, while it is copying; absent
+   * otherwise.
+   *
+   * @generated from field: urd.regions.v1.CopyProgress progress = 11;
+   */
+  progress?: CopyProgress | undefined;
 };
 
 /**
@@ -68,6 +101,50 @@ export type Region = Message<"urd.regions.v1.Region"> & {
  */
 export const RegionSchema: GenMessage<Region> = /*@__PURE__*/
   messageDesc(file_urd_regions_v1_regions, 0);
+
+/**
+ * How far the copy of the history of a region's folder is.
+ *
+ * @generated from message urd.regions.v1.CopyProgress
+ */
+export type CopyProgress = Message<"urd.regions.v1.CopyProgress"> & {
+  /**
+   * The changesets whose trees the copy read.
+   *
+   * @generated from field: uint64 changesets = 1;
+   */
+  changesets: bigint;
+
+  /**
+   * The changesets the repository knew when the copy started: about how many it reads.
+   * Zero until counted.
+   *
+   * @generated from field: uint64 known = 2;
+   */
+  known: bigint;
+
+  /**
+   * The contents copied into the region's namespace.
+   *
+   * @generated from field: uint64 copied = 3;
+   */
+  copied: bigint;
+
+  /**
+   * Whether every content is copied, and the public copies that no public path uses are
+   * being withdrawn: the last step.
+   *
+   * @generated from field: bool withdrawing = 4;
+   */
+  withdrawing: boolean;
+};
+
+/**
+ * Describes the message urd.regions.v1.CopyProgress.
+ * Use `create(CopyProgressSchema)` to create a new message.
+ */
+export const CopyProgressSchema: GenMessage<CopyProgress> = /*@__PURE__*/
+  messageDesc(file_urd_regions_v1_regions, 1);
 
 /**
  * Every region.
@@ -82,7 +159,7 @@ export type ListRequest = Message<"urd.regions.v1.ListRequest"> & {
  * Use `create(ListRequestSchema)` to create a new message.
  */
 export const ListRequestSchema: GenMessage<ListRequest> = /*@__PURE__*/
-  messageDesc(file_urd_regions_v1_regions, 1);
+  messageDesc(file_urd_regions_v1_regions, 2);
 
 /**
  * Every region of the repository, in the order of their ids.
@@ -103,7 +180,7 @@ export type ListResponse = Message<"urd.regions.v1.ListResponse"> & {
  * Use `create(ListResponseSchema)` to create a new message.
  */
 export const ListResponseSchema: GenMessage<ListResponse> = /*@__PURE__*/
-  messageDesc(file_urd_regions_v1_regions, 2);
+  messageDesc(file_urd_regions_v1_regions, 3);
 
 /**
  * One region.
@@ -124,7 +201,7 @@ export type ShowRequest = Message<"urd.regions.v1.ShowRequest"> & {
  * Use `create(ShowRequestSchema)` to create a new message.
  */
 export const ShowRequestSchema: GenMessage<ShowRequest> = /*@__PURE__*/
-  messageDesc(file_urd_regions_v1_regions, 3);
+  messageDesc(file_urd_regions_v1_regions, 4);
 
 /**
  * One region.
@@ -145,7 +222,7 @@ export type ShowResponse = Message<"urd.regions.v1.ShowResponse"> & {
  * Use `create(ShowResponseSchema)` to create a new message.
  */
 export const ShowResponseSchema: GenMessage<ShowResponse> = /*@__PURE__*/
-  messageDesc(file_urd_regions_v1_regions, 4);
+  messageDesc(file_urd_regions_v1_regions, 5);
 
 /**
  * A region to make, or new people for one.
@@ -166,7 +243,7 @@ export type SetRequest = Message<"urd.regions.v1.SetRequest"> & {
  * Use `create(SetRequestSchema)` to create a new message.
  */
 export const SetRequestSchema: GenMessage<SetRequest> = /*@__PURE__*/
-  messageDesc(file_urd_regions_v1_regions, 5);
+  messageDesc(file_urd_regions_v1_regions, 6);
 
 /**
  * The region as the repository keeps it.
@@ -187,7 +264,7 @@ export type SetResponse = Message<"urd.regions.v1.SetResponse"> & {
  * Use `create(SetResponseSchema)` to create a new message.
  */
 export const SetResponseSchema: GenMessage<SetResponse> = /*@__PURE__*/
-  messageDesc(file_urd_regions_v1_regions, 6);
+  messageDesc(file_urd_regions_v1_regions, 7);
 
 /**
  * A region to remove.
@@ -208,7 +285,7 @@ export type RemoveRequest = Message<"urd.regions.v1.RemoveRequest"> & {
  * Use `create(RemoveRequestSchema)` to create a new message.
  */
 export const RemoveRequestSchema: GenMessage<RemoveRequest> = /*@__PURE__*/
-  messageDesc(file_urd_regions_v1_regions, 7);
+  messageDesc(file_urd_regions_v1_regions, 8);
 
 /**
  * A region removed.
@@ -223,7 +300,7 @@ export type RemoveResponse = Message<"urd.regions.v1.RemoveResponse"> & {
  * Use `create(RemoveResponseSchema)` to create a new message.
  */
 export const RemoveResponseSchema: GenMessage<RemoveResponse> = /*@__PURE__*/
-  messageDesc(file_urd_regions_v1_regions, 8);
+  messageDesc(file_urd_regions_v1_regions, 9);
 
 /**
  * A page of the log.
@@ -258,7 +335,7 @@ export type LogRequest = Message<"urd.regions.v1.LogRequest"> & {
  * Use `create(LogRequestSchema)` to create a new message.
  */
 export const LogRequestSchema: GenMessage<LogRequest> = /*@__PURE__*/
-  messageDesc(file_urd_regions_v1_regions, 9);
+  messageDesc(file_urd_regions_v1_regions, 10);
 
 /**
  * One change of a region.
@@ -314,7 +391,7 @@ export type Change = Message<"urd.regions.v1.Change"> & {
  * Use `create(ChangeSchema)` to create a new message.
  */
 export const ChangeSchema: GenMessage<Change> = /*@__PURE__*/
-  messageDesc(file_urd_regions_v1_regions, 10);
+  messageDesc(file_urd_regions_v1_regions, 11);
 
 /**
  * A page of the log.
@@ -342,7 +419,38 @@ export type LogResponse = Message<"urd.regions.v1.LogResponse"> & {
  * Use `create(LogResponseSchema)` to create a new message.
  */
 export const LogResponseSchema: GenMessage<LogResponse> = /*@__PURE__*/
-  messageDesc(file_urd_regions_v1_regions, 11);
+  messageDesc(file_urd_regions_v1_regions, 12);
+
+/**
+ * Where a region is in its life.
+ *
+ * @generated from enum urd.regions.v1.RegionState
+ */
+export enum RegionState {
+  /**
+   * Its namespace holds the contents of its folder's files, past and present. What a
+   * server of an earlier version says of every region.
+   *
+   * @generated from enum value: REGION_STATE_ACTIVE = 0;
+   */
+  ACTIVE = 0,
+
+  /**
+   * Declared over a folder with files in history: the contents of every past version of
+   * them are being copied into its namespace, then the public copies that no public path
+   * uses are withdrawn. Meanwhile its readers read the contents not copied yet through it,
+   * and no one else does.
+   *
+   * @generated from enum value: REGION_STATE_COPYING = 1;
+   */
+  COPYING = 1,
+}
+
+/**
+ * Describes the enum urd.regions.v1.RegionState.
+ */
+export const RegionStateSchema: GenEnum<RegionState> = /*@__PURE__*/
+  enumDesc(file_urd_regions_v1_regions, 0);
 
 /**
  * The regions of a repository.
@@ -371,8 +479,10 @@ export const Regions: GenService<{
     output: typeof ShowResponseSchema;
   },
   /**
-   * Makes a region, or changes the people of one: its folder never changes. A region is
-   * made only over a folder that no file of any changeset is in. Needs `admin`.
+   * Makes a region, or changes the people of one: its folder never changes. A region made
+   * over a folder with files in history starts copying them into its namespace, in the
+   * background, and is active once done; over a folder with none, it is active at once.
+   * Needs `admin`.
    *
    * @generated from rpc urd.regions.v1.Regions.Set
    */

@@ -5,7 +5,14 @@
 //! database = "postgres://forge@localhost/forge"   # or database_file, which holds it
 //! sign_up = "admins"                              # optional: then no admin can change it
 //! reserved_names = ["cedric"]                     # optional: given by an admin only
+//!
+//! [urd]                                           # optional: without it, no reviews
+//! server = "https://urd.example"
+//! token_file = "urd.token"                        # or token; none for a server that asks none
+//! repositories = ["urd"]                          # those the web part shows
 //! ```
+//!
+//! The token needs to read these repositories, and nothing more.
 //!
 //! A key the backend does not know is an error: a mistyped one must not leave the forge
 //! running without what it says.
@@ -15,6 +22,8 @@ use std::path::{Path, PathBuf};
 
 use serde::Deserialize;
 
+use crate::rules;
+
 /// Who makes accounts.
 #[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "lowercase")]
@@ -23,6 +32,27 @@ pub enum SignUp {
     Anyone,
     /// Admins only.
     Admins,
+}
+
+/// The Urd server the forge is of.
+#[derive(Clone)]
+pub struct UrdConfig {
+    /// Its URL, without a slash at the end.
+    pub server: String,
+    /// The token it is read with.
+    pub token: Option<String>,
+    /// The repositories the forge shows.
+    pub repositories: Vec<String>,
+}
+
+impl std::fmt::Debug for UrdConfig {
+    // Without the token, which must not reach a log.
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("UrdConfig")
+            .field("server", &self.server)
+            .field("repositories", &self.repositories)
+            .finish_non_exhaustive()
+    }
 }
 
 /// The configuration.
@@ -36,6 +66,8 @@ pub struct Config {
     pub sign_up: Option<SignUp>,
     /// Names no one takes by signing up.
     pub reserved_names: Vec<String>,
+    /// The Urd server; none for a forge without reviews.
+    pub urd: Option<UrdConfig>,
 }
 
 /// Why a configuration can't be used.
@@ -66,6 +98,49 @@ struct Keys {
     sign_up: Option<SignUp>,
     #[serde(default)]
     reserved_names: Vec<String>,
+    urd: Option<UrdKeys>,
+}
+
+/// What its table `urd` holds.
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct UrdKeys {
+    server: String,
+    token: Option<String>,
+    token_file: Option<PathBuf>,
+    repositories: Vec<String>,
+}
+
+impl UrdKeys {
+    fn read(
+        self,
+        read_file: impl FnOnce(&Path) -> Result<String, ConfigError>,
+    ) -> Result<UrdConfig, ConfigError> {
+        let invalid = |why: &str| ConfigError::Invalid(why.to_owned());
+        let token = match (self.token, self.token_file) {
+            (Some(_), Some(_)) => {
+                return Err(invalid("give `urd.token` or `urd.token_file`, not both"));
+            }
+            (None, Some(path)) => Some(read_file(&path)?.trim().to_owned()),
+            (token, None) => token,
+        };
+        if token.as_deref() == Some("") {
+            return Err(invalid("the token of the Urd server is empty"));
+        }
+        if !self.server.starts_with("http://") && !self.server.starts_with("https://") {
+            return Err(invalid("`urd.server` must be an http or https URL"));
+        }
+        if let Some(name) = self.repositories.iter().find(|r| !rules::is_repository(r)) {
+            return Err(invalid(&format!(
+                "{name:?} can't be the name of a repository"
+            )));
+        }
+        Ok(UrdConfig {
+            server: self.server.trim_end_matches('/').to_owned(),
+            token,
+            repositories: self.repositories,
+        })
+    }
 }
 
 fn read(path: &Path) -> Result<String, ConfigError> {
@@ -93,7 +168,7 @@ impl Config {
     /// If it isn't a configuration, or if `read_file` fails.
     pub fn parse(
         text: &str,
-        read_file: impl FnOnce(&Path) -> Result<String, ConfigError>,
+        read_file: impl Fn(&Path) -> Result<String, ConfigError>,
     ) -> Result<Self, ConfigError> {
         let invalid = |why: &str| ConfigError::Invalid(why.to_owned());
         let file: Keys =
@@ -115,6 +190,7 @@ impl Config {
             database,
             sign_up: file.sign_up,
             reserved_names: file.reserved_names,
+            urd: file.urd.map(|urd| urd.read(&read_file)).transpose()?,
         })
     }
 }
@@ -139,6 +215,32 @@ mod tests {
         let config = parse("listen = '[::1]:1'\ndatabase_file = 'x'").unwrap();
         assert_eq!(config.database, "postgres://from-a-file");
         assert_eq!(config.sign_up, None);
+        assert!(config.urd.is_none());
+        let config = parse(
+            "listen = '[::1]:1'\ndatabase = 'x'\n[urd]\nserver = 'https://u/'\ntoken_file = 't'\nrepositories = ['a', 'team/app']",
+        )
+        .unwrap();
+        // Before the token is taken out, as a log would show it.
+        assert!(!format!("{config:?}").contains("from-a-file"));
+        let urd = config.urd.unwrap();
+        assert_eq!(urd.server, "https://u");
+        assert_eq!(urd.token.as_deref(), Some("postgres://from-a-file"));
+        assert_eq!(urd.repositories, ["a", "team/app"]);
+    }
+
+    #[test]
+    fn a_wrong_urd_server_is_refused() {
+        for urd in [
+            "server = 'https://u'",
+            "server = 'u'\nrepositories = []",
+            "server = 'https://u'\nrepositories = ['../a']",
+            "server = 'https://u'\nrepositories = []\ntoken = ''",
+            "server = 'https://u'\nrepositories = []\ntoken = 'a'\ntoken_file = 'b'",
+            "server = 'https://u'\nrepositories = []\nop = 'write'",
+        ] {
+            let text = format!("listen = '127.0.0.1:1'\ndatabase = 'x'\n[urd]\n{urd}");
+            assert!(parse(&text).is_err(), "{urd}");
+        }
     }
 
     #[test]

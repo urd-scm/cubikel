@@ -136,7 +136,8 @@ export type ExpandRequest = Message<"urd.objects.v1.ExpandRequest"> & {
 
   /**
    * Also the contents of the files, in the directories expanded, whose size is at most this
-   * many bytes; absent for no contents.
+   * many bytes; absent for no contents. The object of a conflict an entry names comes as
+   * the contents of a file of no bytes, in the namespace of its path.
    *
    * @generated from field: optional uint64 contents_up_to = 3;
    */

@@ -1,0 +1,71 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT number, workspace_version, head, base,\n                 (extract(epoch FROM made) * 1000)::bigint AS \"made!\"\n               FROM review_versions WHERE review = $1 ORDER BY number",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "number",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "review_versions",
+            "name": "number"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "workspace_version",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "review_versions",
+            "name": "workspace_version"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "head",
+        "type_info": "Bytea",
+        "origin": {
+          "Table": {
+            "table": "review_versions",
+            "name": "head"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "base",
+        "type_info": "Bytea",
+        "origin": {
+          "Table": {
+            "table": "review_versions",
+            "name": "base"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "made!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "2a3da022cf890c83b7ceb189a8bcb119c83fc88be94aaec0da029ae47ec545f6"
+}

@@ -1,5 +1,5 @@
-//! The backend of the forge: what a forge knows that Urd doesn't. For now its accounts
-//! and who owns the repositories.
+//! The backend of the forge: what a forge knows that Urd doesn't. Its accounts,
+//! who owns the repositories, and their reviews.
 //!
 //! - [`config`]: what the machine's administrator sets, in a file.
 //! - [`store`]: the database. Every query of the backend is in it.
@@ -7,6 +7,8 @@
 //! - [`secret`]: passwords, and the tokens of sessions and links.
 //! - [`accounts`]: the service `forge.accounts.v1.Accounts`.
 //! - [`owners`]: the service `forge.accounts.v1.Owners`.
+//! - [`reviews`]: the service `forge.reviews.v1.Reviews`, and what follows the workspaces.
+//! - [`urd`]: the Urd server, as the backend reads it.
 //! - [`serve`]: the server.
 //!
 //! The web part of the forge calls it for a person, with the token of their session, and
@@ -17,10 +19,12 @@
 pub mod accounts;
 pub mod config;
 pub mod owners;
+pub mod reviews;
 pub mod rules;
 pub mod secret;
 pub mod serve;
 pub mod store;
+pub mod urd;
 
 /// The services and their messages, generated from `proto/`.
 #[allow(
@@ -33,4 +37,5 @@ pub mod store;
 pub mod pb {
     connectrpc::include_generated!("_forge.rs");
     pub use forge::accounts::v1::*;
+    pub use forge::reviews::v1 as reviews;
 }
