@@ -99,7 +99,10 @@
 					its workspace was deleted{/if}. <a href="/{review.author}">{review.author}</a> had asked for
 				it.
 			{/if}
-			<span class="soft">Workspace {review.workspace}.</span>
+			<span class="soft">
+				Workspace
+				<a href={href({ repo, view: 'workspace', name: review.workspace })}>{review.workspace}</a>.
+			</span>
 		</p>
 	</div>
 	{#if page.versions.length > 1}

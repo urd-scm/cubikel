@@ -9,7 +9,7 @@
 	import { href, splitPath } from '#lib/paths.ts';
 	import Tabs from '#lib/ui/Tabs.svelte';
 
-	type Tab = 'files' | 'history' | 'reviews' | 'refs' | 'tags' | null;
+	type Tab = 'files' | 'history' | 'workspaces' | 'reviews' | 'refs' | 'tags' | null;
 
 	let {
 		repo,
@@ -40,6 +40,7 @@
 			label: 'History',
 			to: href({ repo, view: 'log', rev: rev ?? 'main', path: '' })
 		},
+		{ id: 'workspaces', label: 'Workspaces', to: href({ repo, view: 'workspaces' }) },
 		...(typeof open === 'number'
 			? [
 					{

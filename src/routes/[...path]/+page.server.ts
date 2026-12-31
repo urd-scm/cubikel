@@ -17,6 +17,7 @@ import {
 	reviewsPage,
 	withdraw
 } from '#lib/server/reviews.ts';
+import { workspacePage, workspacesPage } from '#lib/server/workspaces.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 /**
@@ -97,6 +98,10 @@ async function show(event: RequestEvent, location: Location) {
 			return reviewPage(event, location.repo, location.number);
 		case 'ask':
 			return askPage(event, location.repo);
+		case 'workspaces':
+			return workspacesPage(location.repo, after);
+		case 'workspace':
+			return workspacePage(event, location.repo, location.name);
 		case 'refs':
 			return refs(location.repo, after);
 		case 'tags':

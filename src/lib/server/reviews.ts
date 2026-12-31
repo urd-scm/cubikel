@@ -10,6 +10,7 @@ import {
 	type Vouch,
 	type Version
 } from '../gen/forge/reviews/v1/reviews_pb.js';
+import type { WorkspaceInfo } from '../gen/urd/repo/v1/types_pb.js';
 import { toHex } from '../hex';
 import { agentName, type LandingView, type VouchView } from '../landing';
 import { href } from '../paths';
@@ -28,6 +29,7 @@ import { asCaller, broken, field, refusal, refused, reviews, signedInOnly } from
 import { config } from './config';
 import { bytes, changesetView, diffOf, messageOf, reading } from './pages';
 import { clients, type Clients } from './urd';
+import { startOf } from './workspaces';
 
 /** How many reviews a page lists. */
 const LISTED = 50;
@@ -120,7 +122,7 @@ export async function reviewsPage(repo: string, query: URLSearchParams) {
 }
 
 /** The changesets from `base`, left out, to `head`, the newest first. */
-async function changesOf(c: Clients, base: string, head: string) {
+export async function changesOf(c: Clients, base: string, head: string) {
 	const page = await c.view.history({
 		include: [bytes(head)],
 		exclude: [bytes(base)],
@@ -283,15 +285,10 @@ export async function askPage(event: RequestEvent, repo: string) {
 }
 
 /** What a workspace has that the ref it goes onto does not. */
-async function workOf(c: Clients, workspace: { head?: Uint8Array; onto?: string }) {
-	const onto = workspace.onto ?? 'main';
-	const none = { onto, changes: [] as ChangesetView[], title: '' };
-	if (!workspace.head) return none;
-	const { ref } = await c.repo.reference({ name: onto });
-	if (!ref) return none;
-	const { bases } = await c.repo.mergeBases({ a: workspace.head, b: ref.head });
-	if (bases.length === 0) return none;
-	const { changes } = await changesOf(c, toHex(bases[0]), toHex(workspace.head));
+async function workOf(c: Clients, workspace: WorkspaceInfo) {
+	const { onto, base } = await startOf(c, workspace);
+	if (!workspace.head || !base) return { onto, changes: [] as ChangesetView[], title: '' };
+	const { changes } = await changesOf(c, toHex(base), toHex(workspace.head));
 	// What the work set out to do is most often said by its first change.
 	return { onto, changes, title: (changes.at(-1)?.summary ?? '').slice(0, 200) };
 }
