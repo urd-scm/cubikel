@@ -116,10 +116,12 @@
 							{const keys = $derived(talk ? keysOf(line) : [])}
 							{const last = $derived(keys.at(-1))}
 							{const said = $derived(placed ? keys.flatMap((key) => placed[key] ?? []) : [])}
+							<!-- Both numbers of an unchanged line lead to the same form: one is enough to tab to
+							and to hear. -->
 							<!-- The HTML of a line comes from the server's highlighter, which escapes the code. -->
 							<!-- eslint-disable svelte/no-at-html-tags -->
 							<!-- prettier-ignore -->
-							<tr class={line.kind === 'added' ? 'a' : line.kind === 'removed' ? 'r' : 'u'}><td class="n">{#if talk?.signedIn && last && line.after === null}<a href={talk.write(file.anchor, last)}>{line.before}</a>{:else}{line.before ?? ''}{/if}</td><td class="n">{#if talk?.signedIn && last && line.after !== null}<a href={talk.write(file.anchor, last)}>{line.after}</a>{:else}{line.after ?? ''}{/if}</td><td class="s">{line.kind === 'added' ? '+' : line.kind === 'removed' ? '−' : ''}</td><td class="t">{#if line.html !== null}{@html line.html}{:else}{line.text}{/if}{#if line.notUtf8}<i> (not UTF-8)</i>{/if}{#if line.noNewline}<i> (no newline at the end)</i>{/if}</td></tr>
+							<tr class={line.kind === 'added' ? 'a' : line.kind === 'removed' ? 'r' : 'u'}><td class="n">{#if talk?.signedIn && last && line.before !== null}<a href={talk.write(file.anchor, last)} tabindex={line.after === null ? undefined : -1} aria-hidden={line.after === null ? undefined : true}>{line.before}</a>{:else}{line.before ?? ''}{/if}</td><td class="n">{#if talk?.signedIn && last && line.after !== null}<a href={talk.write(file.anchor, last)}>{line.after}</a>{:else}{line.after ?? ''}{/if}</td><td class="s">{line.kind === 'added' ? '+' : line.kind === 'removed' ? '−' : ''}</td><td class="t">{#if line.html !== null}{@html line.html}{:else}{line.text}{/if}{#if line.notUtf8}<i> (not UTF-8)</i>{/if}{#if line.noNewline}<i> (no newline at the end)</i>{/if}</td></tr>
 							{#if talk && (said.length > 0 || (writing !== null && writing === last))}
 								<tr class="said">
 									<td colspan="4">
@@ -245,12 +247,12 @@
 		padding: var(--space-3) var(--space-4);
 	}
 	.said {
-		background: var(--tint);
+		background: var(--page);
+	}
+	.said td {
+		border-block: 2px solid var(--line);
 	}
 	.writing {
-		border: 2px solid var(--edge);
-		background: var(--page);
-		padding: var(--space-3) var(--space-4);
 		font-family: var(--body);
 		font-size: 1rem;
 		line-height: 1.5;

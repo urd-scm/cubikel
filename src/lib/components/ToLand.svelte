@@ -32,11 +32,10 @@
 	const count = $derived(landing.more ? 'the changes' : plural(landing.changes.length, 'change'));
 </script>
 
-{#snippet vouch(of: VouchView, name: string | null)}
+{#snippet vouch(of: VouchView)}
 	<li class={{ off: of.discounted !== null }}>
 		<span class={['mark', of.agent === null ? 'person' : 'agent']} aria-hidden="true"></span>
 		<span>
-			{#if name}{name} passed, by{/if}
 			<a class="plain" href="/{of.by}">{of.by}</a>{#if of.agent !== null}'s agent, {of.agent}{/if}
 			<span class="soft"><When at={of.made} {now} /></span>
 			{#if of.discounted !== null}
@@ -47,116 +46,122 @@
 {/snippet}
 
 <section class="landing" aria-labelledby="to-land">
-	<h3 id="to-land">To land</h3>
+	<h3 id="to-land" class="hidden">To land</h3>
+	{#if landing.landable}
+		<form method="POST" action="?/land">
+			<input type="hidden" name="version" value={landing.version} />
+			<Button type="submit" look="main" size="large">
+				Land {count} onto {onto}{landing.squash && landing.changes.length > 1 ? ', as one' : ''}
+			</Button>
+		</form>
+	{/if}
 	{#if problem}<p class="problem" role="alert">{problem.message}</p>{/if}
 
 	<ul class="needs">
 		{#if needing > 0}
 			<li class={{ done: done === needing }}>
-				{#if done === needing}Every change has its approvals.
+				{#if done === needing}Every change has its approvals
 				{:else}{done} of {plural(needing, 'change')}
-					{done === 1 ? 'has its' : 'have their'} approvals.{/if}
+					{done === 1 ? 'has its' : 'have their'} approvals{/if}
 			</li>
 		{/if}
+		{#each landing.checks as check (`${check.kind} ${check.by} ${check.agent}`)}
+			<li class={{ done: check.discounted === null }}>
+				<span>
+					{check.kind} passed
+					<span class="soft">
+						by {check.by}
+						<When at={check.made} {now} />{#if check.discounted !== null}, not counted: {check.discounted}{/if}
+					</span>
+				</span>
+			</li>
+		{/each}
 		{#if landing.tested !== null}
 			<li>
-				<code>{landing.tested}</code> must pass on what {onto} would become. It is checked when landing.
+				<span>
+					<code>{landing.tested}</code> must pass on what {onto} would become, checked when landing
+				</span>
 			</li>
 		{/if}
-		{#if openThreads > 0}
-			<li>{plural(openThreads, 'thread')} still open. Landing doesn't wait for them.</li>
-		{/if}
 		{#if needing === 0 && landing.tested === null}
-			<li class="done">{onto} asks for no approval and no check.</li>
+			<li class="done">{onto} asks for no approval and no check</li>
+		{/if}
+		{#if openThreads > 0}
+			<li>
+				<span>
+					{plural(openThreads, 'thread')} still open
+					<span class="soft">(landing doesn't wait for them)</span>
+				</span>
+			</li>
 		{/if}
 	</ul>
-	{#if landing.checks.length > 0}
-		<ul class="vouches">
-			{#each landing.checks as check (`${check.kind} ${check.by} ${check.agent}`)}
-				{@render vouch(check, check.kind)}
-			{/each}
-		</ul>
-	{/if}
 
-	<form method="POST" action="?/approve" id="approving">
+	<form method="POST" action="?/approve">
 		<input type="hidden" name="version" value={landing.version} />
+		<h4>Approvals</h4>
 		<ol class="changes">
 			{#each landing.changes as change (change.id)}
 				<li>
-					<div class="change">
-						{#if landing.approvable && !change.approved}
-							<label class="pick">
-								<input type="checkbox" name="change" value={change.id} checked />
-								<span>{change.summary || '(no message)'}</span>
-							</label>
-						{:else}
-							<a class="plain" href={href({ repo, view: 'changeset', rev: change.id })}>
-								{change.summary || '(no message)'}
-							</a>
-						{/if}
-						{#if change.needed > 0}
-							<span class={['tag', change.counted >= change.needed && 'work']}>
-								{change.counted} of {plural(change.needed, 'approval')}
-							</span>
-						{/if}
-						{#if landing.approvable && change.approved}
-							<Button
-								type="submit"
-								look="quiet"
-								size="small"
-								formaction="?/withdraw"
-								name="withdrawn"
-								value={change.id}
-								aria-label="Take back my approval of {change.summary}"
-							>
-								Take back my approval
-							</Button>
-						{/if}
-					</div>
+					{#if landing.approvable && !change.approved}
+						<label class="pick">
+							<input type="checkbox" name="change" value={change.id} checked />
+							<span>{change.summary || '(no message)'}</span>
+						</label>
+					{:else}
+						<a class="plain name" href={href({ repo, view: 'changeset', rev: change.id })}>
+							{change.summary || '(no message)'}
+						</a>
+					{/if}
+					{#if change.needed > 0}
+						<span class={['tag', change.counted >= change.needed && 'work']}>
+							{change.counted} of {plural(change.needed, 'approval')}
+						</span>
+					{/if}
 					{#if change.approvals.length > 0}
 						<ul class="vouches">
-							{#each change.approvals as approval, n (n)}{@render vouch(approval, null)}{/each}
+							{#each change.approvals as approval, n (n)}{@render vouch(approval)}{/each}
 						</ul>
+					{/if}
+					{#if landing.approvable && change.approved}
+						<Button
+							type="submit"
+							look="quiet"
+							size="small"
+							formaction="?/withdraw"
+							name="withdrawn"
+							value={change.id}
+							aria-label="Take back my approval of {change.summary}"
+						>
+							Take back my approval
+						</Button>
 					{/if}
 				</li>
 			{/each}
 		</ol>
+		{#if landing.more}
+			<p class="soft">Only the latest {landing.changes.length} changes are listed.</p>
+		{/if}
+		{#if landing.approvable && left.length > 0}
+			<Button type="submit" look={landing.landable ? 'line' : 'plain'}>Approve</Button>
+		{/if}
 	</form>
-	{#if landing.more}
-		<p class="soft">Only the latest {landing.changes.length} changes are listed.</p>
-	{/if}
-
-	{#if (landing.approvable && left.length > 0) || landing.landable}
-		<div class="do">
-			{#if landing.approvable && left.length > 0}
-				<!-- Outside its form, to stand beside the other. -->
-				<Button type="submit" form="approving" look={landing.landable ? 'line' : 'plain'}>
-					Approve
-				</Button>
-			{/if}
-			{#if landing.landable}
-				<form method="POST" action="?/land">
-					<input type="hidden" name="version" value={landing.version} />
-					<Button type="submit" look="main">
-						Land {count} onto {onto}{landing.squash && landing.changes.length > 1 ? ', as one' : ''}
-					</Button>
-				</form>
-			{/if}
-		</div>
-	{/if}
 </section>
 
 <style>
-	.landing {
+	.landing,
+	form {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
 		gap: var(--space-4);
-		border: 4px solid var(--edge);
-		padding: var(--space-5);
-		margin-bottom: var(--space-6);
 	}
-	h3 {
-		font-size: 1.5rem;
+	/* A ref may have a long name. */
+	form :global(.btn.lg) {
+		white-space: normal;
+		overflow-wrap: anywhere;
+		height: auto;
+	}
+	h4 {
+		font-size: 1.15rem;
 		margin: 0;
 	}
 	ul,
@@ -167,22 +172,24 @@
 		display: grid;
 		gap: var(--space-2);
 	}
-	/* An empty square, full once it is there. */
+	/* An empty box, ticked once it is there. */
 	.needs li {
-		position: relative;
-		padding-left: 1.6rem;
+		display: grid;
+		grid-template-columns: 1.4rem minmax(0, 1fr);
+		gap: 0.65rem;
+		overflow-wrap: anywhere;
 	}
 	.needs li::before {
 		content: '';
-		position: absolute;
-		left: 0;
-		top: 0.35em;
-		width: 0.85rem;
-		height: 0.85rem;
-		border: 3px solid var(--edge);
+		width: 1.4rem;
+		height: 1.4rem;
+		border: 2px solid var(--edge);
 	}
 	.needs .done::before {
-		background: var(--work);
+		border: 0;
+		background: var(--work)
+			url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='2.6'%3E%3Cpath d='M3.500 8l3 3 6-6.500'/%3E%3C/svg%3E")
+			center / 100% no-repeat;
 	}
 	.changes {
 		gap: 0;
@@ -192,16 +199,11 @@
 		padding: var(--space-3) 0;
 		border-bottom: 2px solid var(--line);
 		display: grid;
+		justify-items: start;
 		gap: var(--space-2);
 	}
-	.change {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: var(--space-2) var(--space-4);
-	}
-	.change > :first-child {
-		flex: 1 1 16rem;
+	.name,
+	.pick {
 		font-weight: 600;
 		overflow-wrap: anywhere;
 	}
@@ -234,23 +236,12 @@
 	.off .agent {
 		background: var(--soft);
 	}
-	.do {
-		display: flex;
-		flex-wrap: wrap;
-		gap: var(--space-3);
-	}
 	.problem {
 		color: var(--bad);
 		font-weight: 600;
-		margin: 0;
 		overflow-wrap: anywhere;
 	}
 	p {
 		margin: 0;
-	}
-	@media (max-width: 40rem) {
-		.landing {
-			padding: var(--space-4);
-		}
 	}
 </style>

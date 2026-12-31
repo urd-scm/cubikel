@@ -1,3 +1,5 @@
+import type { ThreadView } from './threads';
+
 /** What a review still needs to land, as its page shows it. */
 
 /** An approval, or a check. */
@@ -50,4 +52,21 @@ export function approvedOf({ changes }: LandingView): { needing: number; done: n
 		needing: needing.length,
 		done: needing.filter((change) => change.counted >= change.needed).length
 	};
+}
+
+/** Who did something for a review: people, its author first, then the agents that approved. */
+export function tookPart(author: string, threads: ThreadView[], landing: LandingView | null) {
+	const people = new Set([author]);
+	const agents = new Set<string>();
+	for (const { comments } of threads) for (const comment of comments) people.add(comment.author);
+	for (const { approvals } of landing?.changes ?? []) {
+		for (const { by, agent } of approvals) {
+			if (agent === null) people.add(by);
+			else agents.add(agent);
+		}
+	}
+	return [
+		...[...people].map((name) => ({ name, kind: 'person' as const })),
+		...[...agents].map((name) => ({ name, kind: 'agent' as const }))
+	];
 }
