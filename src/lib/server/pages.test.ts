@@ -24,6 +24,7 @@ import {
 	RefsResponseSchema,
 	TagChangesetsResponseSchema,
 	TagResponseSchema,
+	WorkspacesResponseSchema,
 	type Entry
 } from '../gen/urd/repo/v1/repo_pb.js';
 import {
@@ -129,6 +130,10 @@ const answers: Record<string, (body: Buffer) => Answer> = {
 		const ref = refNames.includes(name) ? { head: bytesOf(ID) } : undefined;
 		return { message: ReferenceResponseSchema, value: { ref } };
 	},
+	'urd.repo.v1.Repo/Workspaces': () => ({
+		message: WorkspacesResponseSchema,
+		value: { workspaces: [{ name: 'fix', workspace: { owner: 'ada', head: bytesOf(ID) } }] }
+	}),
 	'urd.repo.v1.Repo/Tag': () => ({ message: TagResponseSchema, value: {} }),
 	'urd.repo.v1.Repo/TagChangesets': () => ({
 		message: TagChangesetsResponseSchema,
@@ -348,6 +353,7 @@ describe('a listing', () => {
 		if (page.empty) throw new Error('the home has no history');
 		expect(page.entries.find((e) => e.name === 'vault')?.restricted).toBe('vault');
 		expect(page.entries.find((e) => e.name === 'shared')?.restricted).toBeNull();
+		expect(page.workspaces).toMatchObject({ latest: [{ name: 'fix', owner: 'ada' }], count: 1 });
 	});
 });
 
