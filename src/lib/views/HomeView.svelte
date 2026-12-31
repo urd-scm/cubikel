@@ -1,4 +1,4 @@
-<!-- A repository's home: its root and README, beside its latest changes, refs and tags. -->
+<!-- A repository's home: its root and README, beside its latest changes, workspaces, refs and tags. -->
 <script lang="ts">
 	import AtBar from '#lib/components/AtBar.svelte';
 	import Languages from '#lib/components/Languages.svelte';
@@ -6,9 +6,10 @@
 	import Rail from '#lib/components/Rail.svelte';
 	import Readme from '#lib/components/Readme.svelte';
 	import RepoHeader from '#lib/components/RepoHeader.svelte';
+	import When from '#lib/components/When.svelte';
 	import Button from '#lib/ui/Button.svelte';
 	import Empty from '#lib/ui/Empty.svelte';
-	import { shortId } from '#lib/format.ts';
+	import { formatCount, shortId } from '#lib/format.ts';
 	import { href } from '#lib/paths.ts';
 	import type { HomePage } from '#lib/server/pages.ts';
 
@@ -95,6 +96,37 @@
 					</Button>
 				</p>
 			</section>
+			{#if page.workspaces.count > 0}
+				<section aria-labelledby="workspaces">
+					<h2 id="workspaces">
+						Workspaces <span class="number">
+							({formatCount(page.workspaces.count)}{page.workspaces.more ? '+' : ''})
+						</span>
+					</h2>
+					<ul class="names">
+						{#each page.workspaces.latest as { name, owner, moved } (name)}
+							<li>
+								<div class="workspace">
+									<a class="plain" href={href({ repo: page.repo, view: 'workspace', name })}>
+										{name}
+									</a>
+									<p class="soft">
+										{owner ?? 'of no one'}{#if moved !== null}, changed <When
+												at={moved}
+												{now}
+											/>{/if}
+									</p>
+								</div>
+							</li>
+						{/each}
+					</ul>
+					<p class="all">
+						<Button look="line" size="small" href={href({ repo: page.repo, view: 'workspaces' })}>
+							All workspaces
+						</Button>
+					</p>
+				</section>
+			{/if}
 			<section aria-labelledby="refs">
 				<h2 id="refs">Refs</h2>
 				<ul class="names">
@@ -193,6 +225,17 @@
 	}
 	.names .tag:hover {
 		text-decoration: underline;
+	}
+	.workspace a {
+		font-weight: 600;
+		overflow-wrap: anywhere;
+	}
+	.workspace p {
+		font-size: var(--small);
+	}
+	/* In the letters of titles a 5 could be an S. */
+	.number {
+		font-family: var(--body);
 	}
 	.id {
 		color: var(--soft);

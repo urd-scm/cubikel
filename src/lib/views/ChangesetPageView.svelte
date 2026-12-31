@@ -50,6 +50,16 @@
 					</span>
 				</dd>
 			</div>
+			{#if c.agent}
+				<div>
+					<dt>Agent</dt>
+					<dd>
+						<span>{c.agent.name}</span>
+						{#if c.agent.program}<span class="soft">{c.agent.program}</span>{/if}
+						{#if c.agent.id}<span class="soft">id {c.agent.id}</span>{/if}
+					</dd>
+				</div>
+			{/if}
 			{#if !sameCommitter}
 				<div>
 					<dt>Committer</dt>

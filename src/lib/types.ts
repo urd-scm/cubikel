@@ -16,12 +16,23 @@ export interface PersonView {
 }
 
 /** A changeset, decoded. */
+export interface AgentView {
+	/** Its model as people say it. */
+	name: string;
+	/** Its model as it gave it: `provider,family,version`. */
+	model: string;
+	id: string | null;
+	program: string | null;
+}
+
 export interface ChangesetView {
 	/** Its id, in hex. */
 	id: string;
 	/** Its parents' ids, the first parent first. */
 	parents: string[];
 	author: PersonView;
+	/** The agent that made it for its author, as it named itself; null for none. */
+	agent: AgentView | null;
 	committer: PersonView;
 	message: string;
 	/** The first line of the message. */

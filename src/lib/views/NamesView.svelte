@@ -1,5 +1,6 @@
 <!-- The refs or the tags of a repository, each with the changeset it names. -->
 <script lang="ts">
+	import Author from '#lib/components/Author.svelte';
 	import RepoHeader from '#lib/components/RepoHeader.svelte';
 	import Time from '#lib/components/Time.svelte';
 	import Button from '#lib/ui/Button.svelte';
@@ -60,7 +61,7 @@
 							<a class="plain" href={href({ repo: page.repo, view: 'changeset', rev: row.id })}>
 								{row.changeset.summary || '(no message)'}
 							</a>
-							<span class="soft">{row.changeset.author.name}</span>
+							<span class="soft"><Author of={row.changeset} /></span>
 						{:else}
 							<span class="soft">Not known to the repository.</span>
 						{/if}

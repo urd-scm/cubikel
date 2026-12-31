@@ -146,9 +146,10 @@ export const SignInRequestSchema: GenMessage<SignInRequest> = /*@__PURE__*/
  */
 export type SignInResponse = Message<"urd.auth.v1.SignInResponse"> & {
   /**
-   * The token of the user's rights, as the list of users of the server holds them when it
-   * is minted, narrowed to the scope of the key: a bearer token, for the header
-   * `authorization`.
+   * The token of the user and the key: a bearer token, for the header `authorization`. It
+   * allows, at each call, what the user may do then, as the list of users of the server
+   * holds it, within the scope of the key and under its cap; and nothing once the user is
+   * gone or no longer holds the key, which the server refuses with `unauthenticated`.
    *
    * @generated from field: string token = 1;
    */

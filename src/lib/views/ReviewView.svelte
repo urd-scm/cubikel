@@ -77,6 +77,7 @@
 	const took = $derived(
 		tookPart(
 			review.author,
+			page.changes,
 			[...page.others, ...Object.values(page.placed).flatMap((file) => Object.values(file).flat())],
 			page.landing
 		)

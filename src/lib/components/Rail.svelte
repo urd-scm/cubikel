@@ -1,11 +1,13 @@
 <!--
-	A list of changesets, the latest first, on a thin line: each a disc, the sign of a person.
+	A list of changesets, the latest first, on a thin line: each a disc, the sign of a person,
+	or a diamond, the sign of an agent.
 	A merge and the first changeset of a history say so in words.
 -->
 <script lang="ts">
 	import { href } from '#lib/paths.ts';
 	import { plural, shortId } from '#lib/format.ts';
 	import type { ChangesetView } from '#lib/types.ts';
+	import Author from './Author.svelte';
 	import Time from './Time.svelte';
 
 	let {
@@ -38,7 +40,7 @@
 			c.parents.length > 1 ? 'merge' : c.parents.length === 0 ? 'root' : 'step'
 		)}
 		<li class={kind}>
-			<span class="node" aria-hidden="true"></span>
+			<span class={['node', { agent: c.agent }]} aria-hidden="true"></span>
 			<div class="body">
 				<a
 					class="summary plain"
@@ -48,7 +50,7 @@
 					{c.summary || '(no message)'}
 				</a>
 				<p class="meta">
-					<span class="author">{c.author.name}</span>
+					<Author of={c} />
 					<Time person={c.author} {now} />
 					{#if !compact}
 						<span
@@ -109,6 +111,11 @@
 		margin: 0.35rem 0 0 0.125rem;
 		border-radius: 50%;
 		background: var(--text);
+	}
+	.node.agent {
+		border-radius: 0;
+		background: var(--work);
+		transform: rotate(45deg) scale(0.85);
 	}
 	/* The line stops before each sign. */
 	li:not(:last-child)::before,

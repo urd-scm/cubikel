@@ -51,7 +51,7 @@
 		<form method="POST" action="?/land">
 			<input type="hidden" name="version" value={landing.version} />
 			<Button type="submit" look="main" size="large">
-				<Icon name="land" />Land on {onto}
+				Land on {onto}<Icon name="land" />
 			</Button>
 			{#if landing.squash && landing.changes.length > 1}
 				<p class="soft">The changes land as one.</p>
@@ -145,7 +145,9 @@
 			<p class="soft">Only the latest {landing.changes.length} changes are listed.</p>
 		{/if}
 		{#if landing.approvable && left.length > 0}
-			<Button type="submit" look={landing.landable ? 'line' : 'plain'}>Approve</Button>
+			<Button type="submit" look={landing.landable ? 'line' : 'plain'}>
+				Approve<Icon name="check" />
+			</Button>
 		{/if}
 	</form>
 </section>
