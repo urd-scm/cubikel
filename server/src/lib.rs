@@ -17,6 +17,7 @@
 //! web part should reach the backend, which listens on the loopback unless told otherwise.
 
 pub mod accounts;
+mod comments;
 pub mod config;
 pub mod owners;
 pub mod reviews;

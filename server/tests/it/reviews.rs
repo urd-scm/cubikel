@@ -325,3 +325,263 @@ async fn a_forge_without_an_urd_server_has_no_reviews(pool: PgPool) {
         Reason::NoRepository
     );
 }
+
+fn on_line(text: &str, place: Option<(u32, &str, bool, u32)>) -> pb::CommentRequest {
+    pb::CommentRequest {
+        repository: "mono".into(),
+        number: 1,
+        place: place
+            .map(|(version, path, before, line)| pb::Place {
+                version,
+                path: path.into(),
+                before,
+                line,
+                ..Default::default()
+            })
+            .into(),
+        text: text.into(),
+        ..Default::default()
+    }
+}
+
+fn answer(thread: u32, text: &str) -> pb::AnswerRequest {
+    pb::AnswerRequest {
+        repository: "mono".into(),
+        number: 1,
+        thread,
+        text: text.into(),
+        ..Default::default()
+    }
+}
+
+fn resolve(thread: u32, resolved: bool) -> pb::ResolveRequest {
+    pb::ResolveRequest {
+        repository: "mono".into(),
+        number: 1,
+        thread,
+        resolved,
+        ..Default::default()
+    }
+}
+
+async fn threads(forge: &Forge, who: &As, number: u32) -> Vec<pb::Thread> {
+    let request = pb::ThreadsRequest {
+        repository: "mono".into(),
+        number,
+        ..Default::default()
+    };
+    call!(forge, threads_with_options, who, request)
+        .unwrap()
+        .threads
+}
+
+/// `begin`, with Bob, and a review by Bob whose version 1 changes `README.md`.
+async fn begin_threads(pool: PgPool) -> (Urdd, Forge, As, As, Work) {
+    let (urdd, forge, alice, _) = begin(pool).await;
+    let bob = forge.sign_up("bob").await;
+    let work = urdd.as_user("bob");
+    work.commit("retry", "README.md", "zero\nun\r\n").await;
+    call!(forge, ask_with_options, bob, ask("retry")).unwrap();
+    (urdd, forge, alice, bob, work)
+}
+
+#[sqlx::test]
+async fn threads_are_on_lines_or_on_the_review(pool: PgPool) {
+    let (_urdd, forge, _alice, bob, work) = begin_threads(pool).await;
+    let carol = forge.sign_up("carol").await;
+    let start = async |who: &As, request| {
+        call!(forge, comment_with_options, who, request)
+            .unwrap()
+            .comment
+    };
+    let say = async |who: &As, request| {
+        call!(forge, answer_with_options, who, request)
+            .unwrap()
+            .comment
+    };
+    assert_eq!(start(&carol, on_line(" Why?\n", None)).await, 1);
+    let after = Some((1, "README.md", false, 2));
+    assert_eq!(start(&carol, on_line("In French?", after)).await, 2);
+    assert_eq!(say(&bob, answer(1, "Because.")).await, 3);
+    let before = Some((1, "README.md", true, 1));
+    assert_eq!(start(&bob, on_line("It was this", before)).await, 4);
+
+    let found = threads(&forge, &As::default(), 1).await;
+    let numbers: Vec<Vec<_>> = found
+        .iter()
+        .map(|t| t.comments.iter().map(|c| c.number).collect())
+        .collect();
+    assert_eq!(numbers, [vec![1, 3], vec![2], vec![4]]);
+    assert_eq!(
+        found.iter().map(|t| t.number).collect::<Vec<_>>(),
+        [1, 2, 4]
+    );
+    assert!(found[0].place.as_option().is_none());
+    let first = &found[0].comments[0];
+    assert_eq!(
+        (first.author.as_str(), first.text.as_str()),
+        ("carol", "Why?")
+    );
+    // The text of the line is Urd's, of the side it is on.
+    assert_eq!(found[1].quote, "un");
+    assert_eq!(found[2].quote, "one");
+    let place = found[1].place.as_option().unwrap();
+    assert_eq!(
+        (place.version, place.path.as_str(), place.before, place.line),
+        (1, "README.md", false, 2)
+    );
+
+    // The work changes: a thread stays on the version it was started on.
+    work.commit("retry", "README.md", "zero\n").await;
+    until(&forge, 1, |r| r.versions.len() == 2).await;
+    assert_eq!(threads(&forge, &bob, 1).await[1].quote, "un");
+    let gone = on_line("?", Some((2, "README.md", false, 2)));
+    assert_eq!(
+        reason(call!(forge, comment_with_options, bob, gone)),
+        Reason::NoLine
+    );
+
+    // A review that ended is still talked about.
+    call!(forge, close_with_options, bob, close(1)).unwrap();
+    assert_eq!(say(&carol, answer(2, "Too bad.")).await, 5);
+}
+
+#[sqlx::test]
+async fn who_may_comment_and_resolve(pool: PgPool) {
+    let (urdd, forge, alice, bob, work) = begin_threads(pool).await;
+    let carol = forge.sign_up("carol").await;
+    let dave = forge.sign_up("dave").await;
+    let nobody = As::default();
+    let start = async |who: &As, request| call!(forge, comment_with_options, who, request);
+    let settle = async |who: &As, request| call!(forge, resolve_with_options, who, request);
+    let say = async |who: &As, request| call!(forge, answer_with_options, who, request);
+
+    assert_eq!(
+        reason(start(&nobody, on_line("a", None)).await),
+        Reason::NotSignedIn
+    );
+    for text in ["  \n", "a\0b", &"a".repeat(70_000)] {
+        assert_eq!(
+            reason(start(&carol, on_line(text, None)).await),
+            Reason::BadMessage
+        );
+    }
+    let nowhere = [
+        (1, "README.md", false, 0),
+        (1, "README.md", false, 3),
+        (1, "README.md", true, 2),
+        (1, "nothing", false, 1),
+        (1, "", false, 1),
+        (1, "a\0", false, 1),
+        (2, "README.md", false, 1),
+        (0, "README.md", false, 1),
+        (1, "README.md", false, u32::MAX),
+        (u32::MAX, "README.md", false, 1),
+    ];
+    for place in nowhere {
+        assert_eq!(
+            reason(start(&carol, on_line("a", Some(place))).await),
+            Reason::NoLine,
+            "{place:?}"
+        );
+    }
+    assert_eq!(start(&carol, on_line("a", None)).await.unwrap().comment, 1);
+    assert_eq!(say(&bob, answer(1, "b")).await.unwrap().comment, 2);
+    assert_eq!(
+        reason(say(&nobody, answer(1, "b")).await),
+        Reason::NotSignedIn
+    );
+    assert_eq!(reason(say(&bob, answer(1, " ")).await), Reason::BadMessage);
+    // A thread is named by its first comment, and by no other.
+    for thread in [0, 2, 3, u32::MAX] {
+        assert_eq!(
+            reason(say(&bob, answer(thread, "b")).await),
+            Reason::NoThread
+        );
+        assert_eq!(
+            reason(settle(&alice, resolve(thread, true)).await),
+            Reason::NoThread
+        );
+    }
+
+    let may = async |who: &As| threads(&forge, who, 1).await[0].resolvable;
+    let open = async || {
+        let shown = show(&forge, &As::default(), 1).await;
+        shown.review.as_option().unwrap().open_threads
+    };
+    assert_eq!(
+        reason(settle(&nobody, resolve(1, true)).await),
+        Reason::NotSignedIn
+    );
+    assert_eq!(
+        reason(settle(&dave, resolve(1, true)).await),
+        Reason::NotYours
+    );
+    assert!(!may(&nobody).await && !may(&dave).await);
+    // Who started it, the author of the review, and an admin.
+    for (who, name) in [(&carol, "carol"), (&bob, "bob"), (&alice, "alice")] {
+        assert!(may(who).await);
+        assert_eq!(open().await, 1);
+        settle(who, resolve(1, true)).await.unwrap();
+        // Said twice, it keeps who said it first.
+        settle(&alice, resolve(1, true)).await.unwrap();
+        let found = &threads(&forge, &nobody, 1).await[0];
+        assert_eq!(found.resolved_by.as_deref(), Some(name));
+        assert!(found.resolved.is_some());
+        assert_eq!(open().await, 0);
+        settle(who, resolve(1, false)).await.unwrap();
+        let found = &threads(&forge, &nobody, 1).await[0];
+        assert!(found.resolved.is_none() && found.resolved_by.is_none());
+    }
+
+    // The threads of one review are not those of another.
+    work.commit("other", "b.txt", "1\n").await;
+    call!(forge, ask_with_options, bob, ask("other")).unwrap();
+    assert_eq!(threads(&forge, &bob, 2).await.len(), 0);
+    let elsewhere = pb::AnswerRequest {
+        number: 2,
+        ..answer(1, "b")
+    };
+    assert_eq!(reason(say(&bob, elsewhere).await), Reason::NoThread);
+    let missing = pb::CommentRequest {
+        number: 9,
+        ..on_line("a", None)
+    };
+    assert_eq!(reason(start(&bob, missing).await), Reason::NoReview);
+
+    drop(urdd);
+    // The review as a whole needs no line, so no server.
+    start(&bob, on_line("a", None)).await.unwrap();
+    let line = on_line("a", Some((1, "README.md", false, 1)));
+    assert_eq!(reason(start(&bob, line).await), Reason::UrdUnreachable);
+}
+
+#[sqlx::test]
+async fn comments_made_at_once_have_numbers_of_their_own(pool: PgPool) {
+    let (_urdd, forge, _alice, bob, _work) = begin_threads(pool.clone()).await;
+    let mut made = tokio::task::JoinSet::new();
+    for n in 0..16 {
+        let (client, options) = (forge.reviews(), bob.options());
+        made.spawn(async move {
+            let request = on_line(&format!("{n}"), None);
+            let answer = client.comment_with_options(request, options).await;
+            answer.unwrap().into_owned().comment
+        });
+    }
+    let mut numbers = made.join_all().await;
+    numbers.sort_unstable();
+    assert_eq!(numbers, (1..=16).collect::<Vec<_>>());
+
+    // As many as a review holds, and no more.
+    sqlx::query(
+        "INSERT INTO comments (review, number, thread, author, text)
+         SELECT review, 1000, 1, author, 'last' FROM comments WHERE number = 1",
+    )
+    .execute(&pool)
+    .await
+    .unwrap();
+    assert_eq!(
+        reason(call!(forge, comment_with_options, bob, on_line("a", None))),
+        Reason::Full
+    );
+}

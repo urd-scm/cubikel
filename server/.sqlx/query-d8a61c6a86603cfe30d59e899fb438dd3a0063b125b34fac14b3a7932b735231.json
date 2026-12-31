@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT r.id, repository, number, title, message, a.name AS author, workspace, onto,\n                 state, (extract(epoch FROM r.made) * 1000)::bigint AS \"made!\",\n                 (extract(epoch FROM ended) * 1000)::bigint AS ended, e.name AS \"ended_by?\",\n                 (SELECT max(number) FROM review_versions WHERE review = r.id) AS \"version!\"\n               FROM reviews r JOIN accounts a ON a.id = author LEFT JOIN accounts e ON e.id = ended_by\n               WHERE repository = $1 AND state = $2 AND number < $3\n               ORDER BY number DESC LIMIT $4",
+  "query": "SELECT r.id, repository, number, title, message, a.name AS author, workspace, onto,\n                 state, (extract(epoch FROM r.made) * 1000)::bigint AS \"made!\",\n                 (extract(epoch FROM ended) * 1000)::bigint AS ended, e.name AS \"ended_by?\",\n                 (SELECT max(number) FROM review_versions WHERE review = r.id) AS \"version!\",\n                 (SELECT count(*) FROM threads WHERE review = r.id AND resolved IS NULL)\n                   AS \"open_threads!\"\n               FROM reviews r JOIN accounts a ON a.id = author LEFT JOIN accounts e ON e.id = ended_by\n               WHERE repository = $1 AND state = $2 AND number < $3\n               ORDER BY number DESC LIMIT $4",
   "describe": {
     "columns": [
       {
@@ -130,6 +130,12 @@
         "name": "version!",
         "type_info": "Int4",
         "origin": "Expression"
+      },
+      {
+        "ordinal": 13,
+        "name": "open_threads!",
+        "type_info": "Int8",
+        "origin": "Expression"
       }
     ],
     "parameters": {
@@ -153,8 +159,9 @@
       null,
       null,
       false,
+      null,
       null
     ]
   },
-  "hash": "ff6392a42fd9081178e35c19d98abf1bbb43447bce8f39427f148f28ae04c64b"
+  "hash": "d8a61c6a86603cfe30d59e899fb438dd3a0063b125b34fac14b3a7932b735231"
 }

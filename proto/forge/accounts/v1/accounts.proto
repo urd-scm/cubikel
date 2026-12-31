@@ -120,6 +120,12 @@ enum Reason {
   REASON_NOT_OPEN = 28;
   // The Urd server doesn't answer.
   REASON_URD_UNREACHABLE = 29;
+  // The review has no such thread.
+  REASON_NO_THREAD = 30;
+  // The version of the review has no such line of text.
+  REASON_NO_LINE = 31;
+  // The review holds as many comments as one may.
+  REASON_FULL = 32;
 }
 
 // The detail of a refusal.

@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE threads SET resolved_by = $3,\n               resolved = CASE WHEN $3::bigint IS NOT NULL THEN now() END\n             WHERE review = $1 AND number = $2 AND (resolved IS NULL) = ($3::bigint IS NOT NULL)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int4",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "ffecc96bb65acb36f58b2a288bd7aad8b854e4a118119c38d03ff3445ac533ae"
+}
