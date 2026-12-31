@@ -50,7 +50,7 @@ fn state(name: &str) -> State {
     }
 }
 
-fn review(of: Review) -> pb::Review {
+pub(crate) fn review(of: Review) -> pb::Review {
     pb::Review {
         repository: of.repository,
         number: of.number.unsigned_abs(),
@@ -81,7 +81,7 @@ fn version(of: Version) -> pb::Version {
 }
 
 /// A version of a workspace, as the database keeps it.
-fn kept(version: u64) -> i64 {
+pub(crate) fn kept(version: u64) -> i64 {
     i64::try_from(version).unwrap_or(i64::MAX)
 }
 
@@ -429,7 +429,7 @@ fn by_watch(followed: Vec<Followed>) -> Vec<(String, Workspaces)> {
     watches
 }
 
-fn now_millis() -> i64 {
+pub(crate) fn now_millis() -> i64 {
     SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .map_or(0, |since| {
@@ -446,4 +446,8 @@ methods! { pb::Reviews as pb for Reviews:
     comment(CommentRequest) -> CommentResponse: |this, client, ask| this.comment(&client, &ask);
     answer(AnswerRequest) -> AnswerResponse: |this, client, ask| this.answer(&client, &ask);
     resolve(ResolveRequest) -> ResolveResponse: |this, client, ask| this.resolve(&client, &ask);
+    landing(LandingRequest) -> LandingResponse: |this, client, ask| this.landing(&client, &ask);
+    approve(ApproveRequest) -> ApproveResponse: |this, client, ask| this.approve(&client, &ask);
+    withdraw(WithdrawRequest) -> WithdrawResponse: |this, client, ask| this.withdraw(&client, &ask);
+    land(LandRequest) -> LandResponse: |this, client, ask| this.land(&client, &ask);
 }

@@ -19,6 +19,7 @@
 pub mod accounts;
 mod comments;
 pub mod config;
+mod landing;
 pub mod owners;
 pub mod reviews;
 pub mod rules;

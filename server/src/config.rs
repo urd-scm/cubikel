@@ -9,10 +9,14 @@
 //! [urd]                                           # optional: without it, no reviews
 //! server = "https://urd.example"
 //! token_file = "urd.token"                        # or token; none for a server that asks none
+//! mint_token_file = "mint.token"                  # or mint_token; without it, no one lands
 //! repositories = ["urd"]                          # those the web part shows
 //! ```
 //!
-//! The token needs to read these repositories, and nothing more.
+//! The token needs to read these repositories, and nothing more. The mint token makes the forge
+//! able to act for a person who approves or lands: `urdd token mint --user forge --op mint --ttl 90d`,
+//! with a `--repo` for each repository. It gives no more than each person may do by themselves,
+//! as `urdd user grant` says.
 //!
 //! A key the backend does not know is an error: a mistyped one must not leave the forge
 //! running without what it says.
@@ -41,12 +45,14 @@ pub struct UrdConfig {
     pub server: String,
     /// The token it is read with.
     pub token: Option<String>,
+    /// The token that asks for tokens of people; without it, the forge can't act for them.
+    pub mint_token: Option<String>,
     /// The repositories the forge shows.
     pub repositories: Vec<String>,
 }
 
 impl std::fmt::Debug for UrdConfig {
-    // Without the token, which must not reach a log.
+    // Without the tokens, which must not reach a log.
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.debug_struct("UrdConfig")
             .field("server", &self.server)
@@ -108,25 +114,34 @@ struct UrdKeys {
     server: String,
     token: Option<String>,
     token_file: Option<PathBuf>,
+    mint_token: Option<String>,
+    mint_token_file: Option<PathBuf>,
     repositories: Vec<String>,
 }
 
 impl UrdKeys {
     fn read(
         self,
-        read_file: impl FnOnce(&Path) -> Result<String, ConfigError>,
+        read_file: impl Fn(&Path) -> Result<String, ConfigError>,
     ) -> Result<UrdConfig, ConfigError> {
         let invalid = |why: &str| ConfigError::Invalid(why.to_owned());
-        let token = match (self.token, self.token_file) {
-            (Some(_), Some(_)) => {
-                return Err(invalid("give `urd.token` or `urd.token_file`, not both"));
+        let one = |name: &str, token: Option<String>, file: Option<PathBuf>| {
+            let token = match (token, file) {
+                (Some(_), Some(_)) => {
+                    return Err(invalid(&format!(
+                        "give `urd.{name}` or `urd.{name}_file`, not both"
+                    )));
+                }
+                (None, Some(path)) => Some(read_file(&path)?.trim().to_owned()),
+                (token, None) => token,
+            };
+            if token.as_deref() == Some("") {
+                return Err(invalid(&format!("`urd.{name}` is empty")));
             }
-            (None, Some(path)) => Some(read_file(&path)?.trim().to_owned()),
-            (token, None) => token,
+            Ok(token)
         };
-        if token.as_deref() == Some("") {
-            return Err(invalid("the token of the Urd server is empty"));
-        }
+        let token = one("token", self.token, self.token_file)?;
+        let mint_token = one("mint_token", self.mint_token, self.mint_token_file)?;
         if !self.server.starts_with("http://") && !self.server.starts_with("https://") {
             return Err(invalid("`urd.server` must be an http or https URL"));
         }
@@ -138,6 +153,7 @@ impl UrdKeys {
         Ok(UrdConfig {
             server: self.server.trim_end_matches('/').to_owned(),
             token,
+            mint_token,
             repositories: self.repositories,
         })
     }
@@ -217,7 +233,7 @@ mod tests {
         assert_eq!(config.sign_up, None);
         assert!(config.urd.is_none());
         let config = parse(
-            "listen = '[::1]:1'\ndatabase = 'x'\n[urd]\nserver = 'https://u/'\ntoken_file = 't'\nrepositories = ['a', 'team/app']",
+            "listen = '[::1]:1'\ndatabase = 'x'\n[urd]\nserver = 'https://u/'\ntoken_file = 't'\nmint_token_file = 'm'\nrepositories = ['a', 'team/app']",
         )
         .unwrap();
         // Before the token is taken out, as a log would show it.
@@ -225,6 +241,7 @@ mod tests {
         let urd = config.urd.unwrap();
         assert_eq!(urd.server, "https://u");
         assert_eq!(urd.token.as_deref(), Some("postgres://from-a-file"));
+        assert_eq!(urd.mint_token.as_deref(), Some("postgres://from-a-file"));
         assert_eq!(urd.repositories, ["a", "team/app"]);
     }
 
@@ -236,6 +253,8 @@ mod tests {
             "server = 'https://u'\nrepositories = ['../a']",
             "server = 'https://u'\nrepositories = []\ntoken = ''",
             "server = 'https://u'\nrepositories = []\ntoken = 'a'\ntoken_file = 'b'",
+            "server = 'https://u'\nrepositories = []\nmint_token = ''",
+            "server = 'https://u'\nrepositories = []\nmint_token = 'a'\nmint_token_file = 'b'",
             "server = 'https://u'\nrepositories = []\nop = 'write'",
         ] {
             let text = format!("listen = '127.0.0.1:1'\ndatabase = 'x'\n[urd]\n{urd}");

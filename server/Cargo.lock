@@ -2047,7 +2047,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "32497e9a4c7b38532efcdebeef879707aa9f794296a4f0244f6f69e9bc8574bd"
 dependencies = [
  "fastrand",
- "getrandom 0.4.4",
+ "getrandom 0.3.4",
  "once_cell",
  "rustix",
  "windows-sys 0.61.2",
@@ -2367,7 +2367,7 @@ dependencies = [
 [[package]]
 name = "urd-proto"
 version = "0.0.0"
-source = "git+https://github.com/urd-scm/urd.git?rev=927738e5480870d11203ccce911225acd6beccd9#927738e5480870d11203ccce911225acd6beccd9"
+source = "git+https://github.com/urd-scm/urd.git?rev=2fde9be01f597901c7f128e233958d4d018f7e82#2fde9be01f597901c7f128e233958d4d018f7e82"
 dependencies = [
  "buffa",
  "connectrpc",

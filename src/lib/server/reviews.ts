@@ -4,11 +4,14 @@ import { error, redirect, type RequestEvent } from '@sveltejs/kit';
 import { Reason } from '../gen/forge/accounts/v1/accounts_pb.js';
 import {
 	State,
+	type LandingResponse,
 	type Review,
 	type Thread,
+	type Vouch,
 	type Version
 } from '../gen/forge/reviews/v1/reviews_pb.js';
 import { toHex } from '../hex';
+import { agentName, type LandingView, type VouchView } from '../landing';
 import { href } from '../paths';
 import type { ReviewState, ReviewView, VersionView } from '../reviews';
 import type { ChangesetView } from '../types';
@@ -34,6 +37,8 @@ const CHANGES = 100;
 const WORKSPACES = 100;
 /** How long the pages of a repository wait to know how many reviews are open. */
 const COUNT_TIMEOUT_MS = 1000;
+/** The longest a land may take: it may merge files, and wait for others who land. */
+const LAND_TIMEOUT_MS = 30_000;
 /** The most files of older versions compared to the ones shown, to keep threads on their lines. */
 const COMPARED = 100;
 
@@ -145,6 +150,38 @@ async function threadView(repo: string, onto: string, thread: Thread): Promise<T
 	};
 }
 
+const vouchView = (of: Vouch): VouchView => ({
+	by: of.by,
+	agent: of.model === undefined ? null : agentName(of.model),
+	made: Number(of.made) / 1000,
+	discounted: of.discounted ?? null,
+	kind: of.kind
+});
+
+/** What the review needs, with what each change says of itself. */
+function landingView(answer: LandingResponse, changes: ChangesetView[]): LandingView {
+	const summaries = new Map(changes.map((change) => [change.id, change.summary]));
+	return {
+		version: answer.version,
+		changes: answer.changes
+			.map((change) => ({
+				id: toHex(change.id),
+				summary: summaries.get(toHex(change.id)) ?? '',
+				needed: change.needed,
+				counted: change.counted,
+				approvals: change.approvals.map(vouchView),
+				approved: change.approved
+			}))
+			.reverse(),
+		more: answer.more,
+		tested: answer.tested ?? null,
+		checks: answer.checks.map(vouchView),
+		squash: answer.squash,
+		approvable: answer.approvable,
+		landable: answer.landable
+	};
+}
+
 /** The side of a version a place is of, as one text. */
 const sideOf = (place: PlaceView) => `${place.version} ${place.before} ${place.path}`;
 
@@ -178,9 +215,10 @@ function writingAt(query: URLSearchParams) {
 export async function reviewPage(event: RequestEvent, repo: string, number: number) {
 	const query = event.url.searchParams;
 	const which = { repository: repo, number };
-	const [{ review, versions, closable }, said] = await Promise.all([
+	const [{ review, versions, closable }, said, needs] = await Promise.all([
 		reviews().show(which, asCaller(event)),
-		reviews().threads(which, asCaller(event))
+		reviews().threads(which, asCaller(event)),
+		reviews().landing(which, asCaller(event))
 	]).catch(missing);
 	if (!review) throw new Error('the backend gave no review');
 	const asked = query.get('version');
@@ -218,7 +256,12 @@ export async function reviewPage(event: RequestEvent, repo: string, number: numb
 			others,
 			writing: writingAt(query),
 			signedIn: event.locals.account !== null,
-			closable
+			closable,
+			// Of what is shown, or not at all: the work may have moved between two calls.
+			landing:
+				review.state === State.OPEN && needs.version === version.number && needs.changes.length > 0
+					? landingView(needs, changes)
+					: null
 		};
 	});
 }
@@ -343,6 +386,59 @@ export async function resolve(event: RequestEvent, repo: string, number: number)
 		return refused(event, 'resolve', thrown);
 	}
 	redirect(303, pageOf(event, repo, number, thread));
+}
+
+/** The version a form was filled for. */
+function versionOf(form: FormData): number {
+	const version = field(form, 'version');
+	if (!/^[1-9]\d{0,8}$/.test(version)) error(400, { message: 'This form names no version.' });
+	return Number(version);
+}
+
+/** Approves the changes ticked, in the name of who is signed in. */
+export async function approve(event: RequestEvent, repo: string, number: number) {
+	signedInOnly(event);
+	const form = await event.request.formData();
+	const changes = form.getAll('change').map((id) => bytes(typeof id === 'string' ? id : ''));
+	try {
+		await reviews().approve(
+			{ repository: repo, number, version: versionOf(form), changes },
+			asCaller(event)
+		);
+	} catch (thrown) {
+		return refused(event, 'approve', thrown);
+	}
+	redirect(303, `${href({ repo, view: 'review', number })}#to-land`);
+}
+
+export async function withdraw(event: RequestEvent, repo: string, number: number) {
+	signedInOnly(event);
+	const form = await event.request.formData();
+	const change = bytes(field(form, 'withdrawn'));
+	try {
+		await reviews().withdraw(
+			{ repository: repo, number, version: versionOf(form), change },
+			asCaller(event)
+		);
+	} catch (thrown) {
+		return refused(event, 'withdraw', thrown);
+	}
+	redirect(303, `${href({ repo, view: 'review', number })}#to-land`);
+}
+
+/** Lands the version the form names, in the name of who is signed in. */
+export async function land(event: RequestEvent, repo: string, number: number) {
+	signedInOnly(event);
+	const version = versionOf(await event.request.formData());
+	try {
+		await reviews().land(
+			{ repository: repo, number, version },
+			{ ...asCaller(event), timeoutMs: LAND_TIMEOUT_MS }
+		);
+	} catch (thrown) {
+		return refused(event, 'land', thrown);
+	}
+	redirect(303, href({ repo, view: 'review', number }));
 }
 
 export async function close(event: RequestEvent, repo: string, number: number) {

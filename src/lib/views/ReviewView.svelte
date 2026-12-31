@@ -6,6 +6,7 @@
 	import Rail from '#lib/components/Rail.svelte';
 	import RepoHeader from '#lib/components/RepoHeader.svelte';
 	import Thread from '#lib/components/Thread.svelte';
+	import ToLand from '#lib/components/ToLand.svelte';
 	import When from '#lib/components/When.svelte';
 	import Writing from '#lib/components/Writing.svelte';
 	import { plural } from '#lib/format.ts';
@@ -63,7 +64,13 @@
 		};
 	}
 	// A refusal shown by the form it is about isn't said twice.
-	const said = $derived(problem !== null && ['answer', 'comment'].includes(problem.form));
+	const toLand = $derived(
+		problem !== null && ['approve', 'withdraw', 'land'].includes(problem.form) ? problem : null
+	);
+	const said = $derived(
+		problem !== null &&
+			(['answer', 'comment'].includes(problem.form) || (toLand !== null && page.landing !== null))
+	);
 	const refused = $derived(
 		problem?.form === 'comment' && problem.typed.line === '' ? problem : null
 	);
@@ -120,6 +127,17 @@
 
 {#if page.message}<div class="message"><Prose html={page.message} script={false} /></div>{/if}
 <CopyScript />
+
+{#if page.landing}
+	<ToLand
+		{repo}
+		onto={review.onto}
+		landing={page.landing}
+		openThreads={review.openThreads}
+		{now}
+		problem={toLand}
+	/>
+{/if}
 
 <section aria-labelledby="changes">
 	<h3 id="changes">Changes</h3>

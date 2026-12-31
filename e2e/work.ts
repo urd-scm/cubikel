@@ -6,16 +6,24 @@ import { join } from 'node:path';
 const SERVER = 'http://127.0.0.1:7790';
 const REPO = 'work';
 
+function urdd(...args: string[]): string {
+	const program = join(process.env.URD_BIN ?? '.urd-target/release', 'urdd');
+	return execFileSync(program, [...args, '--dir', '.fixture/data'], { encoding: 'utf8' });
+}
+
+/** Lets someone write the repository through the forge. */
+export function letWrite(name: string) {
+	urdd('user', 'add', name);
+	urdd('user', 'grant', name, '--repo', REPO, '--op', 'write');
+}
+
 /** Someone who writes the repository. */
 export class Worker {
 	private readonly token: string;
 
-	constructor(name: string) {
-		const urdd = join(process.env.URD_BIN ?? '.urd-target/release', 'urdd');
-		const args = ['--user', name, '--repo', REPO, '--op', 'write', '--ttl', '1h'];
-		this.token = execFileSync(urdd, ['token', 'mint', ...args, '--dir', '.fixture/data'], {
-			encoding: 'utf8'
-		}).trim();
+	constructor(name: string, op: 'write' | 'admin' = 'write') {
+		const args = ['--user', name, '--repo', REPO, '--op', op, '--ttl', '1h'];
+		this.token = urdd('token', 'mint', ...args).trim();
 	}
 
 	private async call(method: string, body: object): Promise<unknown> {
@@ -56,9 +64,27 @@ export class Worker {
 		});
 	}
 
-	async land(workspace: string) {
+	async land(workspace: string, onto = 'main') {
 		const expected = await this.version(workspace);
-		await this.call('Land', { workspace, expected, onto: 'main' });
+		await this.call('Land', { workspace, expected, onto });
+	}
+
+	/** Makes a ref where `main` is, whose rules ask approvals. */
+	async makeRef(name: string, approvals: number) {
+		const main = (await this.call('Reference', { name: 'main' })) as { ref: { head: string } };
+		await this.call('MakeRef', {
+			name,
+			head: main.ref.head,
+			rules: { approvals: { count: approvals, kind: 'approval' } }
+		});
+	}
+
+	async setOnto(workspace: string, onto: string) {
+		await this.call('SetWorkspaceOnto', {
+			name: workspace,
+			onto,
+			expected: await this.version(workspace)
+		});
 	}
 
 	async delete(workspace: string) {

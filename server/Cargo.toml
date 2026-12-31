@@ -39,7 +39,7 @@ toml = { version = "1.1.2", default-features = false, features = ["std", "parse"
 tracing = { version = "0.1.44", default-features = false, features = ["std"] }
 tracing-subscriber = { version = "0.3.24", default-features = false, features = ["fmt", "std"] }
 # The client of the Urd server, at the commit `buf.gen.yaml` names for the web part.
-urd-proto = { git = "https://github.com/urd-scm/urd.git", rev = "927738e5480870d11203ccce911225acd6beccd9", features = ["client"] }
+urd-proto = { git = "https://github.com/urd-scm/urd.git", rev = "2fde9be01f597901c7f128e233958d4d018f7e82", features = ["client"] }
 
 [dev-dependencies]
 connectrpc = { version = "0.10.0", default-features = false, features = ["client"] }

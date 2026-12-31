@@ -93,12 +93,16 @@ impl From<Failure> for ConnectError {
             | Reason::NoOwner
             | Reason::NoRepository
             | Reason::NoWorkspace
-            | Reason::NoReview => Self::not_found(words),
+            | Reason::NoReview
+            | Reason::NoChange => Self::not_found(words),
             Reason::LastAdmin
             | Reason::LastOwner
             | Reason::Fixed
             | Reason::NothingToReview
-            | Reason::NotOpen => Self::failed_precondition(words),
+            | Reason::NotOpen
+            | Reason::NotLanded
+            | Reason::CannotAct => Self::failed_precondition(words),
+            Reason::Moved => Self::aborted(words),
             Reason::UrdUnreachable => Self::unavailable(words),
             _ => Self::permission_denied(words),
         };

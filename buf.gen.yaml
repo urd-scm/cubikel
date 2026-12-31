@@ -4,7 +4,7 @@
 version: v2
 inputs:
   - git_repo: https://github.com/urd-scm/urd.git
-    ref: 927738e5480870d11203ccce911225acd6beccd9
+    ref: 2fde9be01f597901c7f128e233958d4d018f7e82
     subdir: crates/urd-proto
   # The forge's own backend.
   - directory: proto

@@ -29,6 +29,17 @@ service Reviews {
   // Says that a thread is resolved, or that it isn't. Who started it may, the author of the
   // review, and admins.
   rpc Resolve(ResolveRequest) returns (ResolveResponse);
+  // What an open review still needs to land: the rules of the ref, and what is there. Anyone
+  // may ask.
+  rpc Landing(LandingRequest) returns (LandingResponse);
+  // Approves changes of the latest version, in the name of the caller. Anyone signed in may;
+  // the rules of the ref say whose approvals count.
+  rpc Approve(ApproveRequest) returns (ApproveResponse);
+  // Takes back the caller's approval of a change of the latest version.
+  rpc Withdraw(WithdrawRequest) returns (WithdrawResponse);
+  // Lands the latest version onto its ref, in the name of the caller. Only the owner of the
+  // workspace may.
+  rpc Land(LandRequest) returns (LandResponse);
 }
 
 enum State {
@@ -198,3 +209,82 @@ message ResolveRequest {
   bool resolved = 4;
 }
 message ResolveResponse {}
+
+// An approval of a change, or a check of what the work makes.
+message Vouch {
+  // The user it is of.
+  string by = 1;
+  // The model of the agent that gave it for them, as `provider,family,version`; absent if
+  // the person gave it.
+  optional string model = 2;
+  int64 made = 3;
+  // Why it doesn't count, in a few words; absent if it counts.
+  optional string discounted = 4;
+  // For a check, its name.
+  string kind = 5;
+}
+
+// A change of the latest version.
+message Change {
+  // The 32 bytes of the id of its changeset.
+  bytes id = 1;
+  // How many approvals it needs: 0 if the rules ask none of it.
+  uint32 needed = 2;
+  // How many of those it has count.
+  uint32 counted = 3;
+  repeated Vouch approvals = 4;
+  // Whether the caller approved it, themselves.
+  bool approved = 5;
+}
+
+message LandingRequest {
+  string repository = 1;
+  uint32 number = 2;
+}
+message LandingResponse {
+  // The version all of this is of.
+  uint32 version = 1;
+  // Newest first; the first 100.
+  repeated Change changes = 2;
+  // Whether there are more changes than those.
+  bool more = 3;
+  // The check the ref needs, if it needs one. It is of what the ref would become, which is
+  // known when landing.
+  optional string tested = 4;
+  // The checks of the version as it is.
+  repeated Vouch checks = 5;
+  // Whether the changes land as one.
+  bool squash = 6;
+  // Whether the caller may approve, and land.
+  bool approvable = 7;
+  bool landable = 8;
+}
+
+message ApproveRequest {
+  string repository = 1;
+  uint32 number = 2;
+  // The version the caller read: another one is refused.
+  uint32 version = 3;
+  // The ids of the changesets to approve: 1 to 100.
+  repeated bytes changes = 4;
+}
+message ApproveResponse {}
+
+message WithdrawRequest {
+  string repository = 1;
+  uint32 number = 2;
+  uint32 version = 3;
+  // The id of the changeset.
+  bytes change = 4;
+}
+message WithdrawResponse {}
+
+message LandRequest {
+  string repository = 1;
+  uint32 number = 2;
+  // The version the caller read: another one is refused.
+  uint32 version = 3;
+}
+message LandResponse {
+  Review review = 1;
+}

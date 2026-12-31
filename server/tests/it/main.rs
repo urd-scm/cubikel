@@ -9,6 +9,7 @@
 
 mod accounts;
 mod forge;
+mod landing;
 mod owners;
 mod races;
 mod reviews;

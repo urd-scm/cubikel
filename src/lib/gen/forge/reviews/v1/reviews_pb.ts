@@ -16,7 +16,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file forge/reviews/v1/reviews.proto.
  */
 export const file_forge_reviews_v1_reviews: GenFile = /*@__PURE__*/
-  fileDesc("Ch5mb3JnZS9yZXZpZXdzL3YxL3Jldmlld3MucHJvdG8SEGZvcmdlLnJldmlld3MudjEinAIKBlJldmlldxISCgpyZXBvc2l0b3J5GAEgASgJEg4KBm51bWJlchgCIAEoDRINCgV0aXRsZRgDIAEoCRIPCgdtZXNzYWdlGAQgASgJEg4KBmF1dGhvchgFIAEoCRIRCgl3b3Jrc3BhY2UYBiABKAkSDAoEb250bxgHIAEoCRImCgVzdGF0ZRgIIAEoDjIXLmZvcmdlLnJldmlld3MudjEuU3RhdGUSDAoEbWFkZRgJIAEoAxISCgVlbmRlZBgKIAEoA0gAiAEBEhUKCGVuZGVkX2J5GAsgASgJSAGIAQESDwoHdmVyc2lvbhgMIAEoDRIUCgxvcGVuX3RocmVhZHMYDSABKA1CCAoGX2VuZGVkQgsKCV9lbmRlZF9ieSJeCgdWZXJzaW9uEg4KBm51bWJlchgBIAEoDRIZChF3b3Jrc3BhY2VfdmVyc2lvbhgCIAEoBBIMCgRoZWFkGAMgASgMEgwKBGJhc2UYBCABKAwSDAoEbWFkZRgFIAEoAyJhCgpBc2tSZXF1ZXN0EhIKCnJlcG9zaXRvcnkYASABKAkSEQoJd29ya3NwYWNlGAIgASgJEgwKBG9udG8YAyABKAkSDQoFdGl0bGUYBCABKAkSDwoHbWVzc2FnZRgFIAEoCSI3CgtBc2tSZXNwb25zZRIoCgZyZXZpZXcYASABKAsyGC5mb3JnZS5yZXZpZXdzLnYxLlJldmlldyJnCgtMaXN0UmVxdWVzdBISCgpyZXBvc2l0b3J5GAEgASgJEiYKBXN0YXRlGAIgASgOMhcuZm9yZ2UucmV2aWV3cy52MS5TdGF0ZRINCgViZWxvdxgDIAEoDRINCgVsaW1pdBgEIAEoDSJ1CgxMaXN0UmVzcG9uc2USKQoHcmV2aWV3cxgBIAMoCzIYLmZvcmdlLnJldmlld3MudjEuUmV2aWV3EgwKBG1vcmUYAiABKAgSDAoEb3BlbhgDIAEoDRIOCgZsYW5kZWQYBCABKA0SDgoGY2xvc2VkGAUgASgNIjEKC1Nob3dSZXF1ZXN0EhIKCnJlcG9zaXRvcnkYASABKAkSDgoGbnVtYmVyGAIgASgNIncKDFNob3dSZXNwb25zZRIoCgZyZXZpZXcYASABKAsyGC5mb3JnZS5yZXZpZXdzLnYxLlJldmlldxIrCgh2ZXJzaW9ucxgCIAMoCzIZLmZvcmdlLnJldmlld3MudjEuVmVyc2lvbhIQCghjbG9zYWJsZRgDIAEoCCIyCgxDbG9zZVJlcXVlc3QSEgoKcmVwb3NpdG9yeRgBIAEoCRIOCgZudW1iZXIYAiABKA0iOQoNQ2xvc2VSZXNwb25zZRIoCgZyZXZpZXcYASABKAsyGC5mb3JnZS5yZXZpZXdzLnYxLlJldmlldyJECgVQbGFjZRIPCgd2ZXJzaW9uGAEgASgNEgwKBHBhdGgYAiABKAkSDgoGYmVmb3JlGAMgASgIEgwKBGxpbmUYBCABKA0iRQoHQ29tbWVudBIOCgZudW1iZXIYASABKA0SDgoGYXV0aG9yGAIgASgJEgwKBHRleHQYAyABKAkSDAoEbWFkZRgEIAEoAyLeAQoGVGhyZWFkEg4KBm51bWJlchgBIAEoDRImCgVwbGFjZRgCIAEoCzIXLmZvcmdlLnJldmlld3MudjEuUGxhY2USDQoFcXVvdGUYAyABKAkSKwoIY29tbWVudHMYBCADKAsyGS5mb3JnZS5yZXZpZXdzLnYxLkNvbW1lbnQSFQoIcmVzb2x2ZWQYBSABKANIAIgBARIYCgtyZXNvbHZlZF9ieRgGIAEoCUgBiAEBEhIKCnJlc29sdmFibGUYByABKAhCCwoJX3Jlc29sdmVkQg4KDF9yZXNvbHZlZF9ieSI0Cg5UaHJlYWRzUmVxdWVzdBISCgpyZXBvc2l0b3J5GAEgASgJEg4KBm51bWJlchgCIAEoDSI8Cg9UaHJlYWRzUmVzcG9uc2USKQoHdGhyZWFkcxgBIAMoCzIYLmZvcmdlLnJldmlld3MudjEuVGhyZWFkImoKDkNvbW1lbnRSZXF1ZXN0EhIKCnJlcG9zaXRvcnkYASABKAkSDgoGbnVtYmVyGAIgASgNEiYKBXBsYWNlGAMgASgLMhcuZm9yZ2UucmV2aWV3cy52MS5QbGFjZRIMCgR0ZXh0GAQgASgJIiIKD0NvbW1lbnRSZXNwb25zZRIPCgdjb21tZW50GAEgASgNIlEKDUFuc3dlclJlcXVlc3QSEgoKcmVwb3NpdG9yeRgBIAEoCRIOCgZudW1iZXIYAiABKA0SDgoGdGhyZWFkGAMgASgNEgwKBHRleHQYBCABKAkiIQoOQW5zd2VyUmVzcG9uc2USDwoHY29tbWVudBgBIAEoDSJWCg5SZXNvbHZlUmVxdWVzdBISCgpyZXBvc2l0b3J5GAEgASgJEg4KBm51bWJlchgCIAEoDRIOCgZ0aHJlYWQYAyABKA0SEAoIcmVzb2x2ZWQYBCABKAgiEQoPUmVzb2x2ZVJlc3BvbnNlKlIKBVN0YXRlEhUKEVNUQVRFX1VOU1BFQ0lGSUVEEAASDgoKU1RBVEVfT1BFThABEhAKDFNUQVRFX0xBTkRFRBACEhAKDFNUQVRFX0NMT1NFRBADMuIECgdSZXZpZXdzEkIKA0FzaxIcLmZvcmdlLnJldmlld3MudjEuQXNrUmVxdWVzdBodLmZvcmdlLnJldmlld3MudjEuQXNrUmVzcG9uc2USRQoETGlzdBIdLmZvcmdlLnJldmlld3MudjEuTGlzdFJlcXVlc3QaHi5mb3JnZS5yZXZpZXdzLnYxLkxpc3RSZXNwb25zZRJFCgRTaG93Eh0uZm9yZ2UucmV2aWV3cy52MS5TaG93UmVxdWVzdBoeLmZvcmdlLnJldmlld3MudjEuU2hvd1Jlc3BvbnNlEkgKBUNsb3NlEh4uZm9yZ2UucmV2aWV3cy52MS5DbG9zZVJlcXVlc3QaHy5mb3JnZS5yZXZpZXdzLnYxLkNsb3NlUmVzcG9uc2USTgoHVGhyZWFkcxIgLmZvcmdlLnJldmlld3MudjEuVGhyZWFkc1JlcXVlc3QaIS5mb3JnZS5yZXZpZXdzLnYxLlRocmVhZHNSZXNwb25zZRJOCgdDb21tZW50EiAuZm9yZ2UucmV2aWV3cy52MS5Db21tZW50UmVxdWVzdBohLmZvcmdlLnJldmlld3MudjEuQ29tbWVudFJlc3BvbnNlEksKBkFuc3dlchIfLmZvcmdlLnJldmlld3MudjEuQW5zd2VyUmVxdWVzdBogLmZvcmdlLnJldmlld3MudjEuQW5zd2VyUmVzcG9uc2USTgoHUmVzb2x2ZRIgLmZvcmdlLnJldmlld3MudjEuUmVzb2x2ZVJlcXVlc3QaIS5mb3JnZS5yZXZpZXdzLnYxLlJlc29sdmVSZXNwb25zZWIGcHJvdG8z");
+  fileDesc("Ch5mb3JnZS9yZXZpZXdzL3YxL3Jldmlld3MucHJvdG8SEGZvcmdlLnJldmlld3MudjEinAIKBlJldmlldxISCgpyZXBvc2l0b3J5GAEgASgJEg4KBm51bWJlchgCIAEoDRINCgV0aXRsZRgDIAEoCRIPCgdtZXNzYWdlGAQgASgJEg4KBmF1dGhvchgFIAEoCRIRCgl3b3Jrc3BhY2UYBiABKAkSDAoEb250bxgHIAEoCRImCgVzdGF0ZRgIIAEoDjIXLmZvcmdlLnJldmlld3MudjEuU3RhdGUSDAoEbWFkZRgJIAEoAxISCgVlbmRlZBgKIAEoA0gAiAEBEhUKCGVuZGVkX2J5GAsgASgJSAGIAQESDwoHdmVyc2lvbhgMIAEoDRIUCgxvcGVuX3RocmVhZHMYDSABKA1CCAoGX2VuZGVkQgsKCV9lbmRlZF9ieSJeCgdWZXJzaW9uEg4KBm51bWJlchgBIAEoDRIZChF3b3Jrc3BhY2VfdmVyc2lvbhgCIAEoBBIMCgRoZWFkGAMgASgMEgwKBGJhc2UYBCABKAwSDAoEbWFkZRgFIAEoAyJhCgpBc2tSZXF1ZXN0EhIKCnJlcG9zaXRvcnkYASABKAkSEQoJd29ya3NwYWNlGAIgASgJEgwKBG9udG8YAyABKAkSDQoFdGl0bGUYBCABKAkSDwoHbWVzc2FnZRgFIAEoCSI3CgtBc2tSZXNwb25zZRIoCgZyZXZpZXcYASABKAsyGC5mb3JnZS5yZXZpZXdzLnYxLlJldmlldyJnCgtMaXN0UmVxdWVzdBISCgpyZXBvc2l0b3J5GAEgASgJEiYKBXN0YXRlGAIgASgOMhcuZm9yZ2UucmV2aWV3cy52MS5TdGF0ZRINCgViZWxvdxgDIAEoDRINCgVsaW1pdBgEIAEoDSJ1CgxMaXN0UmVzcG9uc2USKQoHcmV2aWV3cxgBIAMoCzIYLmZvcmdlLnJldmlld3MudjEuUmV2aWV3EgwKBG1vcmUYAiABKAgSDAoEb3BlbhgDIAEoDRIOCgZsYW5kZWQYBCABKA0SDgoGY2xvc2VkGAUgASgNIjEKC1Nob3dSZXF1ZXN0EhIKCnJlcG9zaXRvcnkYASABKAkSDgoGbnVtYmVyGAIgASgNIncKDFNob3dSZXNwb25zZRIoCgZyZXZpZXcYASABKAsyGC5mb3JnZS5yZXZpZXdzLnYxLlJldmlldxIrCgh2ZXJzaW9ucxgCIAMoCzIZLmZvcmdlLnJldmlld3MudjEuVmVyc2lvbhIQCghjbG9zYWJsZRgDIAEoCCIyCgxDbG9zZVJlcXVlc3QSEgoKcmVwb3NpdG9yeRgBIAEoCRIOCgZudW1iZXIYAiABKA0iOQoNQ2xvc2VSZXNwb25zZRIoCgZyZXZpZXcYASABKAsyGC5mb3JnZS5yZXZpZXdzLnYxLlJldmlldyJECgVQbGFjZRIPCgd2ZXJzaW9uGAEgASgNEgwKBHBhdGgYAiABKAkSDgoGYmVmb3JlGAMgASgIEgwKBGxpbmUYBCABKA0iRQoHQ29tbWVudBIOCgZudW1iZXIYASABKA0SDgoGYXV0aG9yGAIgASgJEgwKBHRleHQYAyABKAkSDAoEbWFkZRgEIAEoAyLeAQoGVGhyZWFkEg4KBm51bWJlchgBIAEoDRImCgVwbGFjZRgCIAEoCzIXLmZvcmdlLnJldmlld3MudjEuUGxhY2USDQoFcXVvdGUYAyABKAkSKwoIY29tbWVudHMYBCADKAsyGS5mb3JnZS5yZXZpZXdzLnYxLkNvbW1lbnQSFQoIcmVzb2x2ZWQYBSABKANIAIgBARIYCgtyZXNvbHZlZF9ieRgGIAEoCUgBiAEBEhIKCnJlc29sdmFibGUYByABKAhCCwoJX3Jlc29sdmVkQg4KDF9yZXNvbHZlZF9ieSI0Cg5UaHJlYWRzUmVxdWVzdBISCgpyZXBvc2l0b3J5GAEgASgJEg4KBm51bWJlchgCIAEoDSI8Cg9UaHJlYWRzUmVzcG9uc2USKQoHdGhyZWFkcxgBIAMoCzIYLmZvcmdlLnJldmlld3MudjEuVGhyZWFkImoKDkNvbW1lbnRSZXF1ZXN0EhIKCnJlcG9zaXRvcnkYASABKAkSDgoGbnVtYmVyGAIgASgNEiYKBXBsYWNlGAMgASgLMhcuZm9yZ2UucmV2aWV3cy52MS5QbGFjZRIMCgR0ZXh0GAQgASgJIiIKD0NvbW1lbnRSZXNwb25zZRIPCgdjb21tZW50GAEgASgNIlEKDUFuc3dlclJlcXVlc3QSEgoKcmVwb3NpdG9yeRgBIAEoCRIOCgZudW1iZXIYAiABKA0SDgoGdGhyZWFkGAMgASgNEgwKBHRleHQYBCABKAkiIQoOQW5zd2VyUmVzcG9uc2USDwoHY29tbWVudBgBIAEoDSJWCg5SZXNvbHZlUmVxdWVzdBISCgpyZXBvc2l0b3J5GAEgASgJEg4KBm51bWJlchgCIAEoDRIOCgZ0aHJlYWQYAyABKA0SEAoIcmVzb2x2ZWQYBCABKAgiEQoPUmVzb2x2ZVJlc3BvbnNlInUKBVZvdWNoEgoKAmJ5GAEgASgJEhIKBW1vZGVsGAIgASgJSACIAQESDAoEbWFkZRgDIAEoAxIXCgpkaXNjb3VudGVkGAQgASgJSAGIAQESDAoEa2luZBgFIAEoCUIICgZfbW9kZWxCDQoLX2Rpc2NvdW50ZWQicwoGQ2hhbmdlEgoKAmlkGAEgASgMEg4KBm5lZWRlZBgCIAEoDRIPCgdjb3VudGVkGAMgASgNEioKCWFwcHJvdmFscxgEIAMoCzIXLmZvcmdlLnJldmlld3MudjEuVm91Y2gSEAoIYXBwcm92ZWQYBSABKAgiNAoOTGFuZGluZ1JlcXVlc3QSEgoKcmVwb3NpdG9yeRgBIAEoCRIOCgZudW1iZXIYAiABKA0i2gEKD0xhbmRpbmdSZXNwb25zZRIPCgd2ZXJzaW9uGAEgASgNEikKB2NoYW5nZXMYAiADKAsyGC5mb3JnZS5yZXZpZXdzLnYxLkNoYW5nZRIMCgRtb3JlGAMgASgIEhMKBnRlc3RlZBgEIAEoCUgAiAEBEicKBmNoZWNrcxgFIAMoCzIXLmZvcmdlLnJldmlld3MudjEuVm91Y2gSDgoGc3F1YXNoGAYgASgIEhIKCmFwcHJvdmFibGUYByABKAgSEAoIbGFuZGFibGUYCCABKAhCCQoHX3Rlc3RlZCJWCg5BcHByb3ZlUmVxdWVzdBISCgpyZXBvc2l0b3J5GAEgASgJEg4KBm51bWJlchgCIAEoDRIPCgd2ZXJzaW9uGAMgASgNEg8KB2NoYW5nZXMYBCADKAwiEQoPQXBwcm92ZVJlc3BvbnNlIlYKD1dpdGhkcmF3UmVxdWVzdBISCgpyZXBvc2l0b3J5GAEgASgJEg4KBm51bWJlchgCIAEoDRIPCgd2ZXJzaW9uGAMgASgNEg4KBmNoYW5nZRgEIAEoDCISChBXaXRoZHJhd1Jlc3BvbnNlIkIKC0xhbmRSZXF1ZXN0EhIKCnJlcG9zaXRvcnkYASABKAkSDgoGbnVtYmVyGAIgASgNEg8KB3ZlcnNpb24YAyABKA0iOAoMTGFuZFJlc3BvbnNlEigKBnJldmlldxgBIAEoCzIYLmZvcmdlLnJldmlld3MudjEuUmV2aWV3KlIKBVN0YXRlEhUKEVNUQVRFX1VOU1BFQ0lGSUVEEAASDgoKU1RBVEVfT1BFThABEhAKDFNUQVRFX0xBTkRFRBACEhAKDFNUQVRFX0NMT1NFRBADMpwHCgdSZXZpZXdzEkIKA0FzaxIcLmZvcmdlLnJldmlld3MudjEuQXNrUmVxdWVzdBodLmZvcmdlLnJldmlld3MudjEuQXNrUmVzcG9uc2USRQoETGlzdBIdLmZvcmdlLnJldmlld3MudjEuTGlzdFJlcXVlc3QaHi5mb3JnZS5yZXZpZXdzLnYxLkxpc3RSZXNwb25zZRJFCgRTaG93Eh0uZm9yZ2UucmV2aWV3cy52MS5TaG93UmVxdWVzdBoeLmZvcmdlLnJldmlld3MudjEuU2hvd1Jlc3BvbnNlEkgKBUNsb3NlEh4uZm9yZ2UucmV2aWV3cy52MS5DbG9zZVJlcXVlc3QaHy5mb3JnZS5yZXZpZXdzLnYxLkNsb3NlUmVzcG9uc2USTgoHVGhyZWFkcxIgLmZvcmdlLnJldmlld3MudjEuVGhyZWFkc1JlcXVlc3QaIS5mb3JnZS5yZXZpZXdzLnYxLlRocmVhZHNSZXNwb25zZRJOCgdDb21tZW50EiAuZm9yZ2UucmV2aWV3cy52MS5Db21tZW50UmVxdWVzdBohLmZvcmdlLnJldmlld3MudjEuQ29tbWVudFJlc3BvbnNlEksKBkFuc3dlchIfLmZvcmdlLnJldmlld3MudjEuQW5zd2VyUmVxdWVzdBogLmZvcmdlLnJldmlld3MudjEuQW5zd2VyUmVzcG9uc2USTgoHUmVzb2x2ZRIgLmZvcmdlLnJldmlld3MudjEuUmVzb2x2ZVJlcXVlc3QaIS5mb3JnZS5yZXZpZXdzLnYxLlJlc29sdmVSZXNwb25zZRJOCgdMYW5kaW5nEiAuZm9yZ2UucmV2aWV3cy52MS5MYW5kaW5nUmVxdWVzdBohLmZvcmdlLnJldmlld3MudjEuTGFuZGluZ1Jlc3BvbnNlEk4KB0FwcHJvdmUSIC5mb3JnZS5yZXZpZXdzLnYxLkFwcHJvdmVSZXF1ZXN0GiEuZm9yZ2UucmV2aWV3cy52MS5BcHByb3ZlUmVzcG9uc2USUQoIV2l0aGRyYXcSIS5mb3JnZS5yZXZpZXdzLnYxLldpdGhkcmF3UmVxdWVzdBoiLmZvcmdlLnJldmlld3MudjEuV2l0aGRyYXdSZXNwb25zZRJFCgRMYW5kEh0uZm9yZ2UucmV2aWV3cy52MS5MYW5kUmVxdWVzdBoeLmZvcmdlLnJldmlld3MudjEuTGFuZFJlc3BvbnNlYgZwcm90bzM");
 
 /**
  * @generated from message forge.reviews.v1.Review
@@ -701,6 +701,332 @@ export const ResolveResponseSchema: GenMessage<ResolveResponse> = /*@__PURE__*/
   messageDesc(file_forge_reviews_v1_reviews, 20);
 
 /**
+ * An approval of a change, or a check of what the work makes.
+ *
+ * @generated from message forge.reviews.v1.Vouch
+ */
+export type Vouch = Message<"forge.reviews.v1.Vouch"> & {
+  /**
+   * The user it is of.
+   *
+   * @generated from field: string by = 1;
+   */
+  by: string;
+
+  /**
+   * The model of the agent that gave it for them, as `provider,family,version`; absent if
+   * the person gave it.
+   *
+   * @generated from field: optional string model = 2;
+   */
+  model?: string | undefined;
+
+  /**
+   * @generated from field: int64 made = 3;
+   */
+  made: bigint;
+
+  /**
+   * Why it doesn't count, in a few words; absent if it counts.
+   *
+   * @generated from field: optional string discounted = 4;
+   */
+  discounted?: string | undefined;
+
+  /**
+   * For a check, its name.
+   *
+   * @generated from field: string kind = 5;
+   */
+  kind: string;
+};
+
+/**
+ * Describes the message forge.reviews.v1.Vouch.
+ * Use `create(VouchSchema)` to create a new message.
+ */
+export const VouchSchema: GenMessage<Vouch> = /*@__PURE__*/
+  messageDesc(file_forge_reviews_v1_reviews, 21);
+
+/**
+ * A change of the latest version.
+ *
+ * @generated from message forge.reviews.v1.Change
+ */
+export type Change = Message<"forge.reviews.v1.Change"> & {
+  /**
+   * The 32 bytes of the id of its changeset.
+   *
+   * @generated from field: bytes id = 1;
+   */
+  id: Uint8Array;
+
+  /**
+   * How many approvals it needs: 0 if the rules ask none of it.
+   *
+   * @generated from field: uint32 needed = 2;
+   */
+  needed: number;
+
+  /**
+   * How many of those it has count.
+   *
+   * @generated from field: uint32 counted = 3;
+   */
+  counted: number;
+
+  /**
+   * @generated from field: repeated forge.reviews.v1.Vouch approvals = 4;
+   */
+  approvals: Vouch[];
+
+  /**
+   * Whether the caller approved it, themselves.
+   *
+   * @generated from field: bool approved = 5;
+   */
+  approved: boolean;
+};
+
+/**
+ * Describes the message forge.reviews.v1.Change.
+ * Use `create(ChangeSchema)` to create a new message.
+ */
+export const ChangeSchema: GenMessage<Change> = /*@__PURE__*/
+  messageDesc(file_forge_reviews_v1_reviews, 22);
+
+/**
+ * @generated from message forge.reviews.v1.LandingRequest
+ */
+export type LandingRequest = Message<"forge.reviews.v1.LandingRequest"> & {
+  /**
+   * @generated from field: string repository = 1;
+   */
+  repository: string;
+
+  /**
+   * @generated from field: uint32 number = 2;
+   */
+  number: number;
+};
+
+/**
+ * Describes the message forge.reviews.v1.LandingRequest.
+ * Use `create(LandingRequestSchema)` to create a new message.
+ */
+export const LandingRequestSchema: GenMessage<LandingRequest> = /*@__PURE__*/
+  messageDesc(file_forge_reviews_v1_reviews, 23);
+
+/**
+ * @generated from message forge.reviews.v1.LandingResponse
+ */
+export type LandingResponse = Message<"forge.reviews.v1.LandingResponse"> & {
+  /**
+   * The version all of this is of.
+   *
+   * @generated from field: uint32 version = 1;
+   */
+  version: number;
+
+  /**
+   * Newest first; the first 100.
+   *
+   * @generated from field: repeated forge.reviews.v1.Change changes = 2;
+   */
+  changes: Change[];
+
+  /**
+   * Whether there are more changes than those.
+   *
+   * @generated from field: bool more = 3;
+   */
+  more: boolean;
+
+  /**
+   * The check the ref needs, if it needs one. It is of what the ref would become, which is
+   * known when landing.
+   *
+   * @generated from field: optional string tested = 4;
+   */
+  tested?: string | undefined;
+
+  /**
+   * The checks of the version as it is.
+   *
+   * @generated from field: repeated forge.reviews.v1.Vouch checks = 5;
+   */
+  checks: Vouch[];
+
+  /**
+   * Whether the changes land as one.
+   *
+   * @generated from field: bool squash = 6;
+   */
+  squash: boolean;
+
+  /**
+   * Whether the caller may approve, and land.
+   *
+   * @generated from field: bool approvable = 7;
+   */
+  approvable: boolean;
+
+  /**
+   * @generated from field: bool landable = 8;
+   */
+  landable: boolean;
+};
+
+/**
+ * Describes the message forge.reviews.v1.LandingResponse.
+ * Use `create(LandingResponseSchema)` to create a new message.
+ */
+export const LandingResponseSchema: GenMessage<LandingResponse> = /*@__PURE__*/
+  messageDesc(file_forge_reviews_v1_reviews, 24);
+
+/**
+ * @generated from message forge.reviews.v1.ApproveRequest
+ */
+export type ApproveRequest = Message<"forge.reviews.v1.ApproveRequest"> & {
+  /**
+   * @generated from field: string repository = 1;
+   */
+  repository: string;
+
+  /**
+   * @generated from field: uint32 number = 2;
+   */
+  number: number;
+
+  /**
+   * The version the caller read: another one is refused.
+   *
+   * @generated from field: uint32 version = 3;
+   */
+  version: number;
+
+  /**
+   * The ids of the changesets to approve: 1 to 100.
+   *
+   * @generated from field: repeated bytes changes = 4;
+   */
+  changes: Uint8Array[];
+};
+
+/**
+ * Describes the message forge.reviews.v1.ApproveRequest.
+ * Use `create(ApproveRequestSchema)` to create a new message.
+ */
+export const ApproveRequestSchema: GenMessage<ApproveRequest> = /*@__PURE__*/
+  messageDesc(file_forge_reviews_v1_reviews, 25);
+
+/**
+ * @generated from message forge.reviews.v1.ApproveResponse
+ */
+export type ApproveResponse = Message<"forge.reviews.v1.ApproveResponse"> & {
+};
+
+/**
+ * Describes the message forge.reviews.v1.ApproveResponse.
+ * Use `create(ApproveResponseSchema)` to create a new message.
+ */
+export const ApproveResponseSchema: GenMessage<ApproveResponse> = /*@__PURE__*/
+  messageDesc(file_forge_reviews_v1_reviews, 26);
+
+/**
+ * @generated from message forge.reviews.v1.WithdrawRequest
+ */
+export type WithdrawRequest = Message<"forge.reviews.v1.WithdrawRequest"> & {
+  /**
+   * @generated from field: string repository = 1;
+   */
+  repository: string;
+
+  /**
+   * @generated from field: uint32 number = 2;
+   */
+  number: number;
+
+  /**
+   * @generated from field: uint32 version = 3;
+   */
+  version: number;
+
+  /**
+   * The id of the changeset.
+   *
+   * @generated from field: bytes change = 4;
+   */
+  change: Uint8Array;
+};
+
+/**
+ * Describes the message forge.reviews.v1.WithdrawRequest.
+ * Use `create(WithdrawRequestSchema)` to create a new message.
+ */
+export const WithdrawRequestSchema: GenMessage<WithdrawRequest> = /*@__PURE__*/
+  messageDesc(file_forge_reviews_v1_reviews, 27);
+
+/**
+ * @generated from message forge.reviews.v1.WithdrawResponse
+ */
+export type WithdrawResponse = Message<"forge.reviews.v1.WithdrawResponse"> & {
+};
+
+/**
+ * Describes the message forge.reviews.v1.WithdrawResponse.
+ * Use `create(WithdrawResponseSchema)` to create a new message.
+ */
+export const WithdrawResponseSchema: GenMessage<WithdrawResponse> = /*@__PURE__*/
+  messageDesc(file_forge_reviews_v1_reviews, 28);
+
+/**
+ * @generated from message forge.reviews.v1.LandRequest
+ */
+export type LandRequest = Message<"forge.reviews.v1.LandRequest"> & {
+  /**
+   * @generated from field: string repository = 1;
+   */
+  repository: string;
+
+  /**
+   * @generated from field: uint32 number = 2;
+   */
+  number: number;
+
+  /**
+   * The version the caller read: another one is refused.
+   *
+   * @generated from field: uint32 version = 3;
+   */
+  version: number;
+};
+
+/**
+ * Describes the message forge.reviews.v1.LandRequest.
+ * Use `create(LandRequestSchema)` to create a new message.
+ */
+export const LandRequestSchema: GenMessage<LandRequest> = /*@__PURE__*/
+  messageDesc(file_forge_reviews_v1_reviews, 29);
+
+/**
+ * @generated from message forge.reviews.v1.LandResponse
+ */
+export type LandResponse = Message<"forge.reviews.v1.LandResponse"> & {
+  /**
+   * @generated from field: forge.reviews.v1.Review review = 1;
+   */
+  review?: Review | undefined;
+};
+
+/**
+ * Describes the message forge.reviews.v1.LandResponse.
+ * Use `create(LandResponseSchema)` to create a new message.
+ */
+export const LandResponseSchema: GenMessage<LandResponse> = /*@__PURE__*/
+  messageDesc(file_forge_reviews_v1_reviews, 30);
+
+/**
  * @generated from enum forge.reviews.v1.State
  */
 export enum State {
@@ -823,6 +1149,49 @@ export const Reviews: GenService<{
     methodKind: "unary";
     input: typeof ResolveRequestSchema;
     output: typeof ResolveResponseSchema;
+  },
+  /**
+   * What an open review still needs to land: the rules of the ref, and what is there. Anyone
+   * may ask.
+   *
+   * @generated from rpc forge.reviews.v1.Reviews.Landing
+   */
+  landing: {
+    methodKind: "unary";
+    input: typeof LandingRequestSchema;
+    output: typeof LandingResponseSchema;
+  },
+  /**
+   * Approves changes of the latest version, in the name of the caller. Anyone signed in may;
+   * the rules of the ref say whose approvals count.
+   *
+   * @generated from rpc forge.reviews.v1.Reviews.Approve
+   */
+  approve: {
+    methodKind: "unary";
+    input: typeof ApproveRequestSchema;
+    output: typeof ApproveResponseSchema;
+  },
+  /**
+   * Takes back the caller's approval of a change of the latest version.
+   *
+   * @generated from rpc forge.reviews.v1.Reviews.Withdraw
+   */
+  withdraw: {
+    methodKind: "unary";
+    input: typeof WithdrawRequestSchema;
+    output: typeof WithdrawResponseSchema;
+  },
+  /**
+   * Lands the latest version onto its ref, in the name of the caller. Only the owner of the
+   * workspace may.
+   *
+   * @generated from rpc forge.reviews.v1.Reviews.Land
+   */
+  land: {
+    methodKind: "unary";
+    input: typeof LandRequestSchema;
+    output: typeof LandResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_forge_reviews_v1_reviews, 0);
