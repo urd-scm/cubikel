@@ -1,12 +1,14 @@
 /** The workspaces of a repository: who works on what, and what each has of its own. */
 
-import { error, type RequestEvent } from '@sveltejs/kit';
+import { error, redirect, type RequestEvent } from '@sveltejs/kit';
 import { Reason } from '../gen/forge/accounts/v1/accounts_pb.js';
 import { State } from '../gen/forge/reviews/v1/reviews_pb.js';
 import type { WorkspaceInfo } from '../gen/urd/repo/v1/types_pb.js';
 import { toHex } from '../hex';
+import { href } from '../paths';
 import type { ChangesetView } from '../types';
-import { refusal, reviews } from './accounts';
+import { asCaller, field, refusal, refused, reviews, signedInOnly } from './accounts';
+import { attachmentsOf } from './attachments';
 import { config } from './config';
 import { diffOf, reading } from './pages';
 import { changesOf } from './reviews';
@@ -115,13 +117,13 @@ export async function workspacePage(event: RequestEvent, repo: string, name: str
 		const { onto, base } = await startOf(c, workspace);
 		const from = base === null ? null : toHex(base);
 		const nothing = { changes: [] as ChangesetView[], more: false };
-		const [{ changes, more }, diff] =
+		const [{ changes, more }, diff, attachments] = await Promise.all([
+			from === null || from === head ? nothing : changesOf(c, from, head),
 			from === null || from === head
-				? [nothing, null]
-				: await Promise.all([
-						changesOf(c, from, head),
-						diffOf(c, from, head, event.url.searchParams.get('after'))
-					]);
+				? null
+				: diffOf(c, from, head, event.url.searchParams.get('after')),
+			attachmentsOf(c, repo, head, { case: 'workspace', value: name })
+		]);
 		const view = workspaceView(name, workspace, open);
 		return {
 			kind: 'workspace' as const,
@@ -131,6 +133,11 @@ export async function workspacePage(event: RequestEvent, repo: string, name: str
 			changes,
 			more,
 			diff,
+			attachments,
+			/** The version a form that deletes it was shown for. */
+			version: String(workspace.version),
+			/** Whether the reader may delete it. */
+			mine: event.locals.account !== null && event.locals.account.name === view.owner,
 			/** Whether the reader may ask for its review. */
 			askable:
 				view.review === null &&
@@ -139,6 +146,22 @@ export async function workspacePage(event: RequestEvent, repo: string, name: str
 				event.locals.account.name === view.owner
 		};
 	});
+}
+
+/** Deletes a workspace as the form showed it, in the name of who is signed in. */
+export async function deleteWorkspace(event: RequestEvent, repo: string, name: string) {
+	signedInOnly(event);
+	const version = field(await event.request.formData(), 'version');
+	if (!/^\d{1,19}$/.test(version)) error(400, { message: 'This form names no version.' });
+	try {
+		await reviews().deleteWorkspace(
+			{ repository: repo, workspace: name, version: BigInt(version) },
+			asCaller(event)
+		);
+	} catch (thrown) {
+		return refused(event, 'delete', thrown);
+	}
+	redirect(303, href({ repo, view: 'workspaces' }));
 }
 
 export type WorkspacesPage = Awaited<ReturnType<typeof workspacesPage>>;

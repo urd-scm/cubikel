@@ -450,4 +450,5 @@ methods! { pb::Reviews as pb for Reviews:
     approve(ApproveRequest) -> ApproveResponse: |this, client, ask| this.approve(&client, &ask);
     withdraw(WithdrawRequest) -> WithdrawResponse: |this, client, ask| this.withdraw(&client, &ask);
     land(LandRequest) -> LandResponse: |this, client, ask| this.land(&client, &ask);
+    delete_workspace(DeleteWorkspaceRequest) -> DeleteWorkspaceResponse: |this, client, ask| this.delete_workspace(&client, &ask);
 }

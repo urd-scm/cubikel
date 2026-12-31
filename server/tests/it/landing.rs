@@ -3,6 +3,7 @@
 use sqlx::PgPool;
 use urd_forge::pb::reviews::{self as pb, State};
 use urd_forge::pb::{Reason, SignUpRequest};
+use urd_proto::attach::v1::{self as attach, Subject, subject};
 use urd_proto::attest::v1::{About, Agent, AttestRequest};
 use urd_proto::v1::{ApprovalRule, RefRules};
 
@@ -417,4 +418,92 @@ async fn the_name_of_a_user_of_the_server_is_not_taken_by_signing_up(pool: PgPoo
         reason(begun.forge.client().sign_up(request).await),
         Reason::NameTaken
     );
+}
+
+fn attached_to(subject: subject::Subject) -> Subject {
+    Subject {
+        subject: Some(subject),
+        ..Default::default()
+    }
+}
+
+/// The kinds and names of what is attached to a workspace or a change.
+async fn attached(work: &Work, to: subject::Subject) -> Vec<(String, String)> {
+    let request = attach::ListRequest {
+        subject: Some(attached_to(to)).into(),
+        ..Default::default()
+    };
+    let found = work.attachments().list(request).await.unwrap().into_owned();
+    let names = found.attachments.into_iter();
+    names.map(|found| (found.kind, found.name)).collect()
+}
+
+#[sqlx::test]
+async fn the_plans_stay_on_the_change_and_the_workspace_may_go(pool: PgPool) {
+    let begun = begin(pool).await;
+    let (forge, alice, work) = (&begun.forge, &begun.alice, &begun.work);
+    work.attach("retry", "plan", "plan.md", "# Retry\n").await;
+    work.attach("retry", "notes", "seen.md", "one\n").await;
+    let request = pb::LandRequest {
+        delete_workspace: true,
+        ..land(1)
+    };
+    let landed = call!(forge, land_with_options, alice, request).unwrap();
+    assert_eq!(landed.undone, None);
+    assert!(work.info("retry").await.is_none());
+    let change = work.change_of(&begun.changes[0]).await;
+    assert_eq!(
+        attached(work, subject::Subject::Change(change)).await,
+        [("plan".to_owned(), "plan.md".to_owned())]
+    );
+}
+
+#[sqlx::test]
+async fn a_workspace_that_landed_stays_unless_asked(pool: PgPool) {
+    let begun = begin(pool).await;
+    let (forge, alice, work) = (&begun.forge, &begun.alice, &begun.work);
+    work.attach("retry", "plan", "plan.md", "# Retry\n").await;
+    call!(forge, land_with_options, alice, land(1)).unwrap();
+    assert!(work.info("retry").await.is_some());
+    let change = work.change_of(&begun.changes[0]).await;
+    assert_eq!(
+        attached(work, subject::Subject::Change(change)).await.len(),
+        1
+    );
+}
+
+#[sqlx::test]
+async fn only_its_owner_deletes_a_workspace_as_they_read_it(pool: PgPool) {
+    let begun = begin(pool).await;
+    let (forge, work) = (&begun.forge, &begun.work);
+    let now = work.info("retry").await.unwrap().version;
+    let delete = async |who: &As, workspace: &str, version| {
+        let request = pb::DeleteWorkspaceRequest {
+            repository: "team/mono".into(),
+            workspace: workspace.into(),
+            version,
+            ..Default::default()
+        };
+        call!(forge, delete_workspace_with_options, who, request)
+    };
+    let nobody = As::default();
+    assert_eq!(
+        reason(delete(&nobody, "retry", now).await),
+        Reason::NotSignedIn
+    );
+    assert_eq!(
+        reason(delete(&begun.bob, "retry", now).await),
+        Reason::NotYours
+    );
+    assert_eq!(
+        reason(delete(&begun.alice, "retry", now - 1).await),
+        Reason::Moved
+    );
+    assert_eq!(
+        reason(delete(&begun.alice, "none", now).await),
+        Reason::NoWorkspace
+    );
+    assert!(work.info("retry").await.is_some());
+    delete(&begun.alice, "retry", now).await.unwrap();
+    assert!(work.info("retry").await.is_none());
 }

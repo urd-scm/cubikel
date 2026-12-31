@@ -1,5 +1,6 @@
 <!-- A review: what its author says of it, its changes, and their diff, at one version. -->
 <script lang="ts">
+	import Attachments from '#lib/components/Attachments.svelte';
 	import CopyScript from '#lib/components/CopyScript.svelte';
 	import Diff from '#lib/components/Diff.svelte';
 	import Prose from '#lib/components/Prose.svelte';
@@ -120,9 +121,11 @@
 				{/if}
 				<span class="soft">
 					Workspace
-					<a href={href({ repo, view: 'workspace', name: review.workspace })}>
-						{review.workspace}
-					</a>.
+					{#if page.workspaceThere}<a
+							href={href({ repo, view: 'workspace', name: review.workspace })}
+						>
+							{review.workspace}
+						</a>{:else}{review.workspace}, now deleted{/if}.
 				</span>
 			</p>
 		</div>
@@ -152,6 +155,8 @@
 			<ToLand
 				{repo}
 				onto={review.onto}
+				workspace={review.workspace}
+				extra={page.attachments.filter((of) => of.kind !== 'plan').length}
 				landing={page.landing}
 				openThreads={review.openThreads}
 				{now}
@@ -186,6 +191,7 @@
 
 		{#if page.message}<div class="message"><Prose html={page.message} script={false} /></div>{/if}
 		<CopyScript />
+		<Attachments attachments={page.attachments} {now} />
 
 		<section aria-labelledby="changes">
 			<h3 id="changes">Changes</h3>

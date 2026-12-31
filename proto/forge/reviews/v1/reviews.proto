@@ -38,8 +38,11 @@ service Reviews {
   // Takes back the caller's approval of a change of the latest version.
   rpc Withdraw(WithdrawRequest) returns (WithdrawResponse);
   // Lands the latest version onto its ref, in the name of the caller. Only the owner of the
-  // workspace may.
+  // workspace may. Its plans stay on the first of the changes it landed.
   rpc Land(LandRequest) returns (LandResponse);
+  // Deletes a workspace, in the name of the caller, with what is attached to it. Its owner
+  // may. Its changesets stay, and so does what landed.
+  rpc DeleteWorkspace(DeleteWorkspaceRequest) returns (DeleteWorkspaceResponse);
 }
 
 enum State {
@@ -284,7 +287,19 @@ message LandRequest {
   uint32 number = 2;
   // The version the caller read: another one is refused.
   uint32 version = 3;
+  // Whether the workspace is deleted once its work landed and its plans are kept.
+  bool delete_workspace = 4;
 }
 message LandResponse {
   Review review = 1;
+  // What wasn't done after the work landed, in words: absent if all was.
+  optional string undone = 2;
 }
+
+message DeleteWorkspaceRequest {
+  string repository = 1;
+  string workspace = 2;
+  // The version of the workspace the caller read: another one is refused.
+  uint64 version = 3;
+}
+message DeleteWorkspaceResponse {}

@@ -12,6 +12,7 @@ use base64::engine::general_purpose::{STANDARD, STANDARD_NO_PAD};
 use buffa::Message as _;
 use connectrpc::{ConnectError, ErrorCode};
 use tokio::task::JoinSet;
+use urd_proto::attach::v1::{self as attach, subject};
 use urd_proto::attest::v1::{self as attest, Attestation};
 use urd_proto::v1::error as why;
 use urd_proto::v1::{self as repo, ApprovalRule, Approver, Counting};
@@ -32,6 +33,8 @@ const AT_ONCE: usize = 16;
 const FILES: u64 = 1000;
 /// The kind of an approval where the ref has no rule of them.
 const APPROVAL: &str = "approval";
+/// The kind of the attachments that stay with what landed.
+const PLAN: &str = "plan";
 /// The most files a refusal names.
 const NAMED: usize = 3;
 
@@ -354,6 +357,14 @@ fn moved() -> Failure {
     )
 }
 
+fn cannot_act() -> Failure {
+    refused(
+        Reason::CannotAct,
+        "This forge can't act on the Urd server for people: who runs it has to give it a \
+         credential for that.",
+    )
+}
+
 fn no_right() -> Failure {
     refused(
         Reason::NoRight,
@@ -370,6 +381,95 @@ fn not_attested(error: ConnectError) -> Failure {
     }
 }
 
+/// The failure of a call that deletes a workspace.
+fn not_deleted(error: ConnectError, workspace: &str) -> Failure {
+    use why::refusal::Refusal;
+    use why::repo_error::Error;
+
+    match detail(&error) {
+        Some(Error::Moved(_)) => return moved(),
+        Some(Error::Refused(refusal)) if matches!(refusal.refusal, Some(Refusal::NotOwner(_))) => {
+            return refused(
+                Reason::NotYours,
+                format!("Only the owner of {workspace} deletes it."),
+            );
+        }
+        _ => {}
+    }
+    match error.code {
+        ErrorCode::PermissionDenied => no_right(),
+        ErrorCode::NotFound => gone(workspace),
+        _ => UrdError::from(error).into(),
+    }
+}
+
+fn gone(workspace: &str) -> Failure {
+    refused(
+        Reason::NoWorkspace,
+        format!("There is no workspace {workspace} anymore."),
+    )
+}
+
+fn attached_to(subject: subject::Subject) -> attach::Subject {
+    attach::Subject {
+        subject: Some(subject),
+        ..Default::default()
+    }
+}
+
+/// Copies the plans of a workspace to the change of `landed`, the first changeset it landed:
+/// they outlive it. A changeset without a change id can keep none, and says so with `false`
+/// if there was a plan.
+async fn keep_plans(
+    urd: &Urd,
+    acting: &Acting,
+    repository: &str,
+    workspace: &str,
+    landed: &[u8],
+) -> Result<bool, UrdError> {
+    let request = attach::ListRequest {
+        subject: Some(attached_to(subject::Subject::Workspace(workspace.into()))).into(),
+        kind: Some(PLAN.into()),
+        ..Default::default()
+    };
+    let plans = acting.attachments.list(request).await?.into_owned();
+    if plans.attachments.is_empty() {
+        return Ok(true);
+    }
+    let request = view::ChangesetsRequest {
+        ids: vec![landed.to_vec()],
+        ..Default::default()
+    };
+    let found = urd.view(repository)?.changesets(request).await?;
+    let changeset = found.into_owned().changesets.into_iter().next();
+    let change = changeset
+        .and_then(|found| found.changeset.into_option())
+        .and_then(|changeset| changeset.change.into_option());
+    let Some(change) = change else {
+        return Ok(false);
+    };
+    let subject = attached_to(subject::Subject::Change(change.value));
+    for plan in plans.attachments {
+        let request = attach::GetRequest {
+            subject: Some(subject.clone()).into(),
+            kind: plan.kind.clone(),
+            name: plan.name.clone(),
+            ..Default::default()
+        };
+        let there = acting.attachments.get(request).await?.into_owned();
+        let request = attach::SetRequest {
+            subject: Some(subject.clone()).into(),
+            kind: plan.kind,
+            name: plan.name,
+            content: plan.content,
+            expected: there.attachment.as_option().map(|there| there.version),
+            ..Default::default()
+        };
+        acting.attachments.set(request).await?;
+    }
+    Ok(true)
+}
+
 /// An open review a caller acts on.
 struct Act<'a> {
     caller: String,
@@ -382,11 +482,7 @@ impl Act<'_> {
     /// What acts for the caller.
     async fn acting(&self) -> Answer<Acting> {
         if !self.urd.acts() {
-            return Err(refused(
-                Reason::CannotAct,
-                "This forge can't approve or land for people: who runs it has to give it a \
-                 credential for that.",
-            ));
+            return Err(cannot_act());
         }
         self.urd
             .acting_for(&self.caller, &self.review.repository, Right::Write)
@@ -633,6 +729,10 @@ impl Inner {
             Ok(landed) => landed.into_owned(),
             Err(why) => return Err(not_landed(why, workspace, onto)),
         };
+        let kept_plans = match landed.landed.first() {
+            Some(first) => keep_plans(act.urd, &acting, repository, workspace, &first.landed).await,
+            None => Ok(true),
+        };
         // What follows the workspaces would say it too, a moment later.
         let version = landed
             .workspace
@@ -641,11 +741,79 @@ impl Inner {
         self.store
             .review_moved(*id, kept(version), now_millis(), Moved::Landed)
             .await?;
+        // It landed, whatever fails from here: that is said, and is no refusal.
+        let stays = format!("so the workspace {workspace} is still there");
+        let undone = match kept_plans {
+            Ok(true) if ask.delete_workspace => {
+                let request = repo::DeleteWorkspaceRequest {
+                    name: workspace.clone(),
+                    expected: version,
+                    ..Default::default()
+                };
+                let deleted = acting.repo.delete_workspace(request).await;
+                deleted.err().map(|why| {
+                    tracing::warn!("{workspace} landed and was not deleted: {why}");
+                    format!("It landed, but its workspace {workspace} couldn't be deleted.")
+                })
+            }
+            Ok(true) => None,
+            Ok(false) => Some(format!(
+                "It landed, but its changes can't hold its plans, {stays}."
+            )),
+            Err(why) => {
+                tracing::warn!("the plans of {workspace} were not kept: {why}");
+                Some(format!(
+                    "It landed, but its plans couldn't be kept on the change, {stays}."
+                ))
+            }
+        };
         let landed = self.found(repository, ask.number).await?;
         Ok(pb::LandResponse {
             review: Some(review(landed)).into(),
+            undone,
             ..Default::default()
         })
+    }
+
+    pub(crate) async fn delete_workspace(
+        &self,
+        client: &Client,
+        ask: &pb::DeleteWorkspaceRequest,
+    ) -> Answer<pb::DeleteWorkspaceResponse> {
+        let (caller, _) = self.caller(client).await?;
+        let urd = self.urd_of(&ask.repository)?;
+        if !urd.acts() {
+            return Err(cannot_act());
+        }
+        let request = repo::WorkspaceInfoRequest {
+            name: ask.workspace.clone(),
+            ..Default::default()
+        };
+        let found = urd.repo(&ask.repository)?.workspace_info(request).await;
+        let found = found.map_err(UrdError::from)?.into_owned();
+        let Some(workspace) = found.workspace.into_option() else {
+            return Err(gone(&ask.workspace));
+        };
+        // The server lets who administers a repository delete any, and one of no one be deleted
+        // by who writes: here it is for its owner.
+        if workspace.owner.as_ref() != Some(&caller.name) {
+            return Err(refused(
+                Reason::NotYours,
+                format!("Only the owner of {} deletes it.", ask.workspace),
+            ));
+        }
+        let acting = urd
+            .acting_for(&caller.name, &ask.repository, Right::Write)
+            .await?
+            .ok_or_else(no_right)?;
+        let request = repo::DeleteWorkspaceRequest {
+            name: ask.workspace.clone(),
+            expected: ask.version,
+            ..Default::default()
+        };
+        let deleted = acting.repo.delete_workspace(request).await;
+        deleted.map_err(|why| not_deleted(why, &ask.workspace))?;
+        Ok(pb::DeleteWorkspaceResponse::default())
     }
 }
 
