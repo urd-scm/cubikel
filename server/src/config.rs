@@ -13,6 +13,9 @@
 //! repositories = ["urd"]                          # those the web part shows
 //! ```
 //!
+//! A repository may have another name on the forge than on the server:
+//! `{ name = "team/app", server_name = "app" }`, as the configuration of the web part says too.
+//!
 //! The token needs to read these repositories, and nothing more. The mint token makes the forge
 //! able to act for a person who approves or lands: `urdd token mint --user forge --op mint --ttl 90d`,
 //! with a `--repo` for each repository. It gives no more than each person may do by themselves,
@@ -38,6 +41,45 @@ pub enum SignUp {
     Admins,
 }
 
+/// A repository the forge shows.
+#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
+#[serde(from = "RepositoryKeys")]
+pub struct Repository {
+    /// Its name on the forge.
+    pub name: String,
+    /// Its name on the server, most often the same.
+    pub server_name: String,
+}
+
+/// How the file says a repository: its name, or both its names.
+#[derive(Deserialize)]
+#[serde(untagged)]
+enum RepositoryKeys {
+    Name(String),
+    Names(RepositoryNames),
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct RepositoryNames {
+    name: String,
+    server_name: String,
+}
+
+impl From<RepositoryKeys> for Repository {
+    fn from(keys: RepositoryKeys) -> Self {
+        match keys {
+            RepositoryKeys::Name(name) => Self {
+                server_name: name.clone(),
+                name,
+            },
+            RepositoryKeys::Names(RepositoryNames { name, server_name }) => {
+                Self { name, server_name }
+            }
+        }
+    }
+}
+
 /// The Urd server the forge is of.
 #[derive(Clone)]
 pub struct UrdConfig {
@@ -48,7 +90,7 @@ pub struct UrdConfig {
     /// The token that asks for tokens of people; without it, the forge can't act for them.
     pub mint_token: Option<String>,
     /// The repositories the forge shows.
-    pub repositories: Vec<String>,
+    pub repositories: Vec<Repository>,
 }
 
 impl std::fmt::Debug for UrdConfig {
@@ -116,7 +158,7 @@ struct UrdKeys {
     token_file: Option<PathBuf>,
     mint_token: Option<String>,
     mint_token_file: Option<PathBuf>,
-    repositories: Vec<String>,
+    repositories: Vec<Repository>,
 }
 
 impl UrdKeys {
@@ -145,7 +187,12 @@ impl UrdKeys {
         if !self.server.starts_with("http://") && !self.server.starts_with("https://") {
             return Err(invalid("`urd.server` must be an http or https URL"));
         }
-        if let Some(name) = self.repositories.iter().find(|r| !rules::is_repository(r)) {
+        let wrong = self
+            .repositories
+            .iter()
+            .flat_map(|r| [&r.name, &r.server_name])
+            .find(|name| !rules::is_repository(name));
+        if let Some(name) = wrong {
             return Err(invalid(&format!(
                 "{name:?} can't be the name of a repository"
             )));
@@ -233,7 +280,7 @@ mod tests {
         assert_eq!(config.sign_up, None);
         assert!(config.urd.is_none());
         let config = parse(
-            "listen = '[::1]:1'\ndatabase = 'x'\n[urd]\nserver = 'https://u/'\ntoken_file = 't'\nmint_token_file = 'm'\nrepositories = ['a', 'team/app']",
+            "listen = '[::1]:1'\ndatabase = 'x'\n[urd]\nserver = 'https://u/'\ntoken_file = 't'\nmint_token_file = 'm'\nrepositories = ['a', { name = 'team/app', server_name = 'app' }]",
         )
         .unwrap();
         // Before the token is taken out, as a log would show it.
@@ -242,7 +289,8 @@ mod tests {
         assert_eq!(urd.server, "https://u");
         assert_eq!(urd.token.as_deref(), Some("postgres://from-a-file"));
         assert_eq!(urd.mint_token.as_deref(), Some("postgres://from-a-file"));
-        assert_eq!(urd.repositories, ["a", "team/app"]);
+        let names = urd.repositories.iter().map(|r| (&*r.name, &*r.server_name));
+        assert_eq!(names.collect::<Vec<_>>(), [("a", "a"), ("team/app", "app")]);
     }
 
     #[test]
@@ -251,6 +299,8 @@ mod tests {
             "server = 'https://u'",
             "server = 'u'\nrepositories = []",
             "server = 'https://u'\nrepositories = ['../a']",
+            "server = 'https://u'\nrepositories = [{ name = 'a', server_name = '../a' }]",
+            "server = 'https://u'\nrepositories = [{ name = 'a', server = 'b' }]",
             "server = 'https://u'\nrepositories = []\ntoken = ''",
             "server = 'https://u'\nrepositories = []\ntoken = 'a'\ntoken_file = 'b'",
             "server = 'https://u'\nrepositories = []\nmint_token = ''",

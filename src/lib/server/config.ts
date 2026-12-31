@@ -31,8 +31,10 @@ import { resolve, dirname } from 'node:path';
 
 /** A repository the forge shows. */
 export interface Repository {
-	/** Its name on the server: lowercase letters, digits, `.`, `_`, `-`, separated by `/`. */
+	/** Its name on the forge: lowercase letters, digits, `.`, `_`, `-`, separated by `/`. */
 	name: string;
+	/** Its name on the server, most often the same. */
+	serverName: string;
 	/** A line that says what it is; empty for none. */
 	description: string;
 }
@@ -132,18 +134,22 @@ export function parseConfig(
 	const repositories = list.map((item: unknown, i): Repository => {
 		const where = `\`repositories[${i}]\``;
 		if (!isObject(item)) fail(`${where} must be an object`);
-		onlyKeys(item, ['name', 'description'], `${where}: `);
-		const name = item.name;
-		if (typeof name !== 'string' || !NAME.test(name) || name.split('/').some(dotted)) {
-			fail(
-				`\`repositories[${i}].name\` must be a repository's name: lowercase letters, digits, '.', '_', '-', separated by '/'`
-			);
-		}
+		onlyKeys(item, ['name', 'serverName', 'description'], `${where}: `);
+		const named = (key: 'name' | 'serverName', given: unknown): string => {
+			if (typeof given !== 'string' || !NAME.test(given) || given.split('/').some(dotted)) {
+				fail(
+					`\`repositories[${i}].${key}\` must be a repository's name: lowercase letters, digits, '.', '_', '-', separated by '/'`
+				);
+			}
+			return given;
+		};
+		const name = named('name', item.name);
+		const serverName = named('serverName', item.serverName ?? name);
 		if (seen.has(name)) fail(`the repository ${name} is listed twice`);
 		seen.add(name);
 		const description = item.description ?? '';
 		if (typeof description !== 'string') fail(`\`repositories[${i}].description\` must be a text`);
-		return { name, description };
+		return { name, serverName, description };
 	});
 
 	return { server, token, repositories, outsideImages, backend };
