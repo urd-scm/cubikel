@@ -1,14 +1,17 @@
 <!-- Markdown rendered by the server, without raw HTML and sanitised (see markdown.ts). -->
 <script lang="ts">
-	import copy from '#lib/copy.js?raw';
+	import CopyScript from './CopyScript.svelte';
 
-	let { html }: { html: string } = $props();
+	let {
+		html,
+		script = true
+	}: {
+		html: string;
+		/** Whether to send the script that copies code: once in a page. */ script?: boolean;
+	} = $props();
 </script>
 
-<svelte:head>
-	<!-- eslint-disable-next-line svelte/no-at-html-tags -->
-	{@html `<script>${copy}<${'/'}script>`}
-</svelte:head>
+{#if script}<CopyScript />{/if}
 
 <!-- eslint-disable-next-line svelte/no-at-html-tags -->
 <div class="prose">{@html html}</div>

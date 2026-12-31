@@ -127,3 +127,95 @@ test('there is no page for a review that is not there', async ({ page }) => {
 		expect((await page.goto(path))?.status(), path).toBe(404);
 	}
 });
+
+test('lines are commented, answered, resolved, and keep their text', async ({ browser }) => {
+	const [bob, carol, workspace] = [aName('bob'), aName('carol'), aName('talk')];
+	const page = await openPage(browser);
+	await signUp(page, bob);
+	const work = new Worker(bob);
+	const [file, other] = [`${workspace}.md`, `${workspace}-2.md`];
+	await work.commit(workspace, file, 'one\ntwo\nthree\n', 'Write three lines');
+	await work.commit(workspace, other, 'kept\n', 'Write one more');
+	await askFor(page, workspace);
+	await page.getByRole('button', { name: 'Ask for the review' }).click();
+	const review = page.url();
+
+	// Who isn't signed in reads, and is asked to sign in.
+	const visitor = await openPage(browser);
+	await visitor.goto(review);
+	await expect(visitor.getByRole('link', { name: 'Sign in' }).last()).toBeVisible();
+	await expect(visitor.locator('.hunks .n a')).toHaveCount(0);
+
+	const reader = await openPage(browser);
+	await signUp(reader, carol);
+	await reader.goto(review);
+	const of = (p: Page, name: string) => p.locator('section.file', { hasText: name });
+	await of(reader, file).getByRole('link', { name: '2', exact: true }).click();
+	await expect(reader.getByLabel('Comment on line 2')).toBeVisible();
+	// Refused, the form stays under its line with what was typed.
+	await reader.getByLabel('Comment on line 2').fill('   ');
+	await reader.getByRole('button', { name: 'Comment', exact: true }).last().click();
+	await expect(reader.getByText('Write something first.')).toBeVisible();
+	await reader
+		.getByLabel('Comment on line 2')
+		.fill('Why **two**?\n\n# comment.1\n\n<script>alert(1)</script>');
+	await reader.getByRole('button', { name: 'Comment', exact: true }).last().click();
+	await expect(reader).toHaveURL(/#comment\.1$/);
+	const row = of(reader, file).locator('tr', { hasText: 'two' }).first();
+	const under = row.locator('xpath=following-sibling::tr[1]');
+	await expect(under.locator('strong')).toHaveText('two');
+	await expect(under.locator('script')).toHaveCount(0);
+	await expect(reader.locator('[id="comment.1"]')).toHaveCount(1);
+
+	// One on a file that won't change, and one on the review as a whole.
+	await of(reader, other).getByRole('link', { name: '1', exact: true }).click();
+	await reader.getByLabel('Comment on line 1').fill('This one stays');
+	await reader.getByRole('button', { name: 'Comment', exact: true }).last().click();
+	await reader.getByText('Comment on the whole review').click();
+	await reader.getByLabel('Your comment').fill('Good work');
+	await reader.getByRole('button', { name: 'Comment', exact: true }).first().click();
+	const discussion = page.getByRole('region', { name: 'Discussion' });
+	await page.goto(review);
+	await expect(discussion).toContainText('2 open threads on the lines below');
+	await expect(discussion.getByText('Good work')).toBeVisible();
+
+	// Its author answers, and changes the line.
+	const first = page.getByRole('region', { name: 'Thread 1', exact: true });
+	await first.getByText('Answer', { exact: true }).click();
+	await first.getByLabel('Your answer').fill('It goes away.');
+	await first.getByRole('button', { name: 'Send the answer' }).click();
+	await expect(page).toHaveURL(/#comment\.4$/);
+	await expect(first.getByText('It goes away.')).toBeVisible();
+	await work.commit(workspace, file, 'one\nthree\n', 'Two lines are enough');
+	// The page stays on the version that was answered, and says there is another.
+	const newer = page.getByRole('link', { name: 'see version 2' });
+	await comes(page, () => expect(newer).toBeVisible({ timeout: 200 }));
+	await newer.click();
+	// The thread left the line, now another, and says where it was. The other file's stays.
+	await expect(discussion.getByText('It goes away.')).toBeVisible();
+	await expect(discussion.locator('pre', { hasText: 'two' })).toBeVisible();
+	await expect(of(page, other).getByText('This one stays')).toBeVisible();
+	await expect(of(page, file).getByRole('region')).toHaveCount(0);
+	await discussion.getByRole('link', { name: `${file}, line 2, on version 1` }).click();
+	await expect(page.getByText('This is version 1.')).toBeVisible();
+	await expect(of(page, file).getByText('It goes away.')).toBeVisible();
+
+	// Resolved, it folds, on the version it was resolved from; and it can be opened again.
+	await first.getByRole('button', { name: 'Resolve' }).click();
+	await expect(page.getByText('This is version 1.')).toBeVisible();
+	await expect(first.getByText(`Resolved by ${bob}`)).toBeVisible();
+	await page.goto(review);
+	await expect(discussion).toContainText('1 open thread on the lines below');
+	await first.getByText(`Resolved by ${bob}`).click();
+	await first.getByRole('button', { name: 'Open again' }).click();
+	await expect(first.getByRole('button', { name: 'Resolve' })).toBeVisible();
+	await page.goto('/work/reviews');
+	await expect(page.locator('li', { hasText: bob }).first()).toContainText('3 open threads');
+
+	// Only who started it, the author and admins resolve; anyone signed in answers.
+	const stranger = await openPage(browser);
+	await signUp(stranger, aName('dave'));
+	await stranger.goto(review);
+	await expect(stranger.getByText('Answer', { exact: true }).first()).toBeVisible();
+	await expect(stranger.getByRole('button', { name: 'Resolve' })).toHaveCount(0);
+});

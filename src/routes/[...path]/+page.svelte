@@ -33,7 +33,7 @@
 		page={data.page}
 		description={data.description}
 		now={data.now}
-		problem={form?.problem.message ?? null}
+		problem={form?.problem ?? null}
 	/>
 {:else if data.page.kind === 'ask'}
 	<AskView

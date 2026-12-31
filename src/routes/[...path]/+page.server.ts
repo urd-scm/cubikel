@@ -3,7 +3,17 @@ import { parseLocation, type Location } from '#lib/paths.ts';
 import { config } from '#lib/server/config.ts';
 import { blob, changeset, go, home, log, refs, tags, tree } from '#lib/server/pages.ts';
 import { ownersOfRepositories, profileOf } from '#lib/server/owners.ts';
-import { ask, askPage, close, openReviews, reviewPage, reviewsPage } from '#lib/server/reviews.ts';
+import {
+	answer,
+	ask,
+	askPage,
+	close,
+	comment,
+	openReviews,
+	resolve,
+	reviewPage,
+	reviewsPage
+} from '#lib/server/reviews.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 /**
@@ -39,17 +49,25 @@ const here = (event: RequestEvent) =>
 		config().repositories.map((r) => r.name)
 	);
 
+/** A form of the page of a review. */
+function ofReview<T>(act: (event: RequestEvent, repo: string, number: number) => Promise<T>) {
+	return (event: RequestEvent) => {
+		const location = here(event);
+		if (location?.view !== 'review') error(404, { message: 'There is no page here.' });
+		return act(event, location.repo, location.number);
+	};
+}
+
 export const actions: Actions = {
 	ask: async (event) => {
 		const location = here(event);
 		if (location?.view !== 'ask') error(404, { message: 'There is no page here.' });
 		return ask(event, location.repo);
 	},
-	close: async (event) => {
-		const location = here(event);
-		if (location?.view !== 'review') error(404, { message: 'There is no page here.' });
-		return close(event, location.repo, location.number);
-	}
+	close: ofReview(close),
+	comment: ofReview(comment),
+	answer: ofReview(answer),
+	resolve: ofReview(resolve)
 };
 
 /** What a page of a repository shows. */

@@ -2,7 +2,7 @@
 <script lang="ts">
 	import RepoHeader from '#lib/components/RepoHeader.svelte';
 	import When from '#lib/components/When.svelte';
-	import { formatCount } from '#lib/format.ts';
+	import { formatCount, plural } from '#lib/format.ts';
 	import { href } from '#lib/paths.ts';
 	import { ROOMS, type ReviewState } from '#lib/reviews.ts';
 	import type { ReviewsPage } from '#lib/server/reviews.ts';
@@ -60,6 +60,7 @@
 						{:else}
 							asked <When at={review.made} {now} />
 						{/if}
+						{#if review.openThreads > 0}· {plural(review.openThreads, 'open thread')}{/if}
 					</p>
 				</div>
 				<span class="soft">#{review.number}</span>

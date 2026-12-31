@@ -166,7 +166,9 @@ DATABASE_URL=postgres://forge:forge@127.0.0.1:5433/forge cargo test
 
 With a table `[urd]` in its configuration, which names the Urd server, a token that reads it and the
 repositories, the backend has reviews: the owner of a workspace asks for one, and it follows the
-workspace until it lands. Its tests start a real `urdd`, from the folder `URD_BIN` names.
+workspace until it lands. Its tests start a real `urdd`, from the folder `URD_BIN` names. Anyone signed in comments on
+a review or on a line of it; a comment on a line stays with the version it was made on, and shows
+under the line for as long as the file is the same.
 
 The configuration is described in `server/src/config.rs`. Every query is in
 `server/src/store.rs`, checked when compiling against what `server/.sqlx` keeps of it. After
