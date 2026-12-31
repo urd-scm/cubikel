@@ -9,7 +9,7 @@ test('the repositories of the configuration are listed, each with its latest cha
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Repositories');
 
 	const items = page.locator('ul.repos > li');
-	await expect(items).toHaveCount(5);
+	await expect(items).toHaveCount(6);
 	await expect(items.nth(0)).toContainText('fixture');
 	await expect(items.nth(0)).toContainText('Point the README at the guide that moved');
 	await expect(items.nth(1)).toContainText('The same history, under a name with a slash');

@@ -12,6 +12,7 @@
 // - `fixture`: the history, with hostile contents (HTML and scripts in Markdown, in file
 //   names and in messages), binary and large files, a merge, refs and tags;
 // - `team/app`: the same store under a name with a slash;
+// - `work`: the same store again, which the tests of reviews change;
 // - `empty`: a repository without history;
 // - `regions`: a history with two regions, written through the server (see below):
 //   `secret`, which the forge's user does not read, and `shared`, which it reads.
@@ -351,7 +352,7 @@ execFileSync(
 	['init', data, '--listen', `127.0.0.1:${port}`, '--admin', `127.0.0.1:${port + 1}`],
 	{ stdio: 'inherit' }
 );
-for (const name of ['fixture', 'team/app']) {
+for (const name of ['fixture', 'team/app', 'work']) {
 	const store = join(data, 'repos', name, 'store');
 	mkdirSync(dirname(store), { recursive: true });
 	cpSync(join(work, '.urd', 'store'), store, { recursive: true });
@@ -535,6 +536,7 @@ writeFileSync(
 			repositories: [
 				{ name: 'fixture', description: 'Hostile content, binary files, a merge, refs and tags' },
 				{ name: 'team/app', description: 'The same history, under a name with a slash' },
+				{ name: 'work', description: 'The same history, to work on' },
 				{ name: 'empty', description: 'A repository without history' },
 				{ name: 'regions', description: 'A folder the forge reads, and one it does not' }
 			]

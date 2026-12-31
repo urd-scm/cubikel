@@ -84,7 +84,7 @@ export const SHOW_BYTES = 1024 * 1024;
 export const README_BYTES = 512 * 1024;
 
 /** Runs the calls of a page, and turns a failed call into the page that says why. */
-async function reading<T>(repo: string, read: () => Promise<T>): Promise<T> {
+export async function reading<T>(repo: string, read: () => Promise<T>): Promise<T> {
 	try {
 		return await read();
 	} catch (thrown) {
@@ -248,14 +248,14 @@ async function resolve(c: Clients, rev: string, relink: (rev: string) => string)
 	unresolved(rev, answer.outcome, relink);
 }
 
-async function readChangeset(c: Clients, id: string): Promise<ChangesetView> {
+export async function readChangeset(c: Clients, id: string): Promise<ChangesetView> {
 	const answer = await c.view.changesets({ ids: [bytes(id)] });
 	const changeset = answer.changesets[0]?.changeset;
 	if (!changeset) error(404, { message: `The repository does not know the changeset ${id}.` });
 	return changesetView(changeset);
 }
 
-function bytes(hex: string): Uint8Array {
+export function bytes(hex: string): Uint8Array {
 	const value = fromHex(hex);
 	if (!value) error(400, { message: `${hex} is not an id.` });
 	return value;
@@ -740,6 +740,55 @@ async function diffColours(
 	);
 }
 
+/**
+ * A page of what changed from a changeset to another, or from the first parent of `to` if
+ * `from` is null: the files after `after`.
+ */
+export async function diffOf(
+	c: Clients,
+	from: string | null,
+	to: string,
+	after: string | null
+): Promise<DiffView> {
+	const page = await c.view.diff({
+		from: from === null ? undefined : bytes(from),
+		to: bytes(to),
+		after: after ?? undefined,
+		limit: BigInt(DIFF_PAGE)
+	});
+	const numbered = page.files.map((file) => file.hunks.map(numberLines));
+	const colours = await diffColours(c, page.files, numbered);
+	return {
+		from: page.from?.hex ?? null,
+		after,
+		next: nextDiffAfter(page.files, page.more),
+		limits: limitsText(page.limits),
+		files: page.files.map((file, f): FileDiffView => ({
+			path: file.path,
+			anchor: anchorOf(file.path),
+			label: changeLabel(file),
+			change: CHANGES[file.change] ?? 'modified',
+			fromPath: file.fromPath ?? null,
+			before: sideView(file.before),
+			after: sideView(file.after),
+			omitted: omittedText(file.omitted, page.limits),
+			onNextPage: isPageOmission(file.omitted),
+			hunks: file.hunks.map((hunk, h) => ({
+				header: `@@ -${hunk.beforeStart},${hunk.beforeLines} +${hunk.afterStart},${hunk.afterLines} @@`,
+				lines: numbered[f][h].map((line, l) => ({ ...line, html: colours[f][h][l] }))
+			})),
+			added: file.addedLines,
+			removed: file.removedLines
+		}))
+	};
+}
+
+/** What someone wrote in Markdown, as safe HTML; its links are read from the top of `rev`. */
+export async function messageOf(repo: string, rev: string, text: string): Promise<string> {
+	if (text === '') return '';
+	return renderMarkdown(text, { repo, rev, dir: '', outsideImage: outsideImage() });
+}
+
 /** A changeset, and a page of its diff against its first parent. */
 export async function changeset(
 	location: { repo: string; view: 'changeset'; rev: string },
@@ -754,35 +803,7 @@ export async function changeset(
 			const query = after === null ? '' : `?after=${encodeURIComponent(after)}`;
 			redirect(308, href({ repo, view: 'changeset', rev: id }) + query);
 		}
-		const [view, page] = await Promise.all([
-			readChangeset(c, id),
-			c.view.diff({ to: bytes(id), after: after ?? undefined, limit: BigInt(DIFF_PAGE) })
-		]);
-		const numbered = page.files.map((file) => file.hunks.map(numberLines));
-		const colours = await diffColours(c, page.files, numbered);
-		const diff: DiffView = {
-			from: page.from?.hex ?? null,
-			after,
-			next: nextDiffAfter(page.files, page.more),
-			limits: limitsText(page.limits),
-			files: page.files.map((file, f): FileDiffView => ({
-				path: file.path,
-				anchor: anchorOf(file.path),
-				label: changeLabel(file),
-				change: CHANGES[file.change] ?? 'modified',
-				fromPath: file.fromPath ?? null,
-				before: sideView(file.before),
-				after: sideView(file.after),
-				omitted: omittedText(file.omitted, page.limits),
-				onNextPage: isPageOmission(file.omitted),
-				hunks: file.hunks.map((hunk, h) => ({
-					header: `@@ -${hunk.beforeStart},${hunk.beforeLines} +${hunk.afterStart},${hunk.afterLines} @@`,
-					lines: numbered[f][h].map((line, l) => ({ ...line, html: colours[f][h][l] }))
-				})),
-				added: file.addedLines,
-				removed: file.removedLines
-			}))
-		};
+		const [view, diff] = await Promise.all([readChangeset(c, id), diffOf(c, null, id, after)]);
 		return { kind: 'changeset' as const, repo, changeset: view, diff };
 	});
 }

@@ -138,7 +138,7 @@ as text. The Eclipse Layout Kernel (`elkjs`, under the EPL 2.0) places the boxes
 ## The backend
 
 `server/` is a Rust program, `urd-forge`, for what a forge knows that Urd doesn't. It has the
-accounts, and will have the reviews. Its service is defined in `proto/`, and it keeps
+accounts and the reviews. Its services are defined in `proto/`, and it keeps
 everything in PostgreSQL, 18 or later. A forge whose configuration names no `backend` works
 without it: it shows repositories, and no one signs in.
 
@@ -163,6 +163,10 @@ export SQLX_OFFLINE=true                 # compile without asking the database
 cargo run -- serve
 DATABASE_URL=postgres://forge:forge@127.0.0.1:5433/forge cargo test
 ```
+
+With a table `[urd]` in its configuration, which names the Urd server, a token that reads it and the
+repositories, the backend has reviews: the owner of a workspace asks for one, and it follows the
+workspace until it lands. Its tests start a real `urdd`, from the folder `URD_BIN` names.
 
 The configuration is described in `server/src/config.rs`. Every query is in
 `server/src/store.rs`, checked when compiling against what `server/.sqlx` keeps of it. After

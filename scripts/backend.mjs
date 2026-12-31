@@ -22,7 +22,13 @@ for (const sql of ['DROP DATABASE IF EXISTS forge_e2e WITH (FORCE)', 'CREATE DAT
 }
 writeFileSync(
 	'.fixture/backend.toml',
-	`listen = "127.0.0.1:7795"\ndatabase = "${server}/forge_e2e"\nreserved_names = ["kept"]\n`
+	`listen = "127.0.0.1:7795"\ndatabase = "${server}/forge_e2e"\nreserved_names = ["kept"]
+
+[urd]
+server = "http://127.0.0.1:7790"
+token_file = "forge.token"
+repositories = ["work"]
+`
 );
 const backend = spawn(program, ['--config', '.fixture/backend.toml', 'serve'], {
 	stdio: ['ignore', 'pipe', 'inherit']

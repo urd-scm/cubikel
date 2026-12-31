@@ -1,0 +1,70 @@
+/** Work in the repository `work` of the fixture, as `urd` would do it, over Connect's JSON. */
+
+import { execFileSync } from 'node:child_process';
+import { join } from 'node:path';
+
+const SERVER = 'http://127.0.0.1:7790';
+const REPO = 'work';
+
+/** Someone who writes the repository. */
+export class Worker {
+	private readonly token: string;
+
+	constructor(name: string) {
+		const urdd = join(process.env.URD_BIN ?? '.urd-target/release', 'urdd');
+		const args = ['--user', name, '--repo', REPO, '--op', 'write', '--ttl', '1h'];
+		this.token = execFileSync(urdd, ['token', 'mint', ...args, '--dir', '.fixture/data'], {
+			encoding: 'utf8'
+		}).trim();
+	}
+
+	private async call(method: string, body: object): Promise<unknown> {
+		const answer = await fetch(`${SERVER}/${REPO}/urd.repo.v1.Repo/${method}`, {
+			method: 'POST',
+			headers: {
+				authorization: `Bearer ${this.token}`,
+				'content-type': 'application/json',
+				'connect-protocol-version': '1'
+			},
+			body: JSON.stringify(body)
+		});
+		const text = await answer.text();
+		if (!answer.ok) throw new Error(`${method}: ${answer.status} ${text}`);
+		return JSON.parse(text) as unknown;
+	}
+
+	private async version(workspace: string): Promise<string> {
+		const info = await this.call('WorkspaceInfo', { name: workspace });
+		return (info as { workspace?: { version: string } }).workspace?.version ?? '0';
+	}
+
+	/** Commits a file on a workspace, made at the head of `main` if there is none. */
+	async commit(workspace: string, path: string, text: string, message: string) {
+		const expected = await this.version(workspace);
+		await this.call('CommitFiles', {
+			workspace,
+			expected,
+			base: expected === '0' ? { ref: 'main' } : undefined,
+			edits: [
+				{
+					path,
+					put: { bytes: Buffer.from(text).toString('base64'), kind: 'FILE_KIND_REGULAR' }
+				}
+			],
+			message,
+			author: { name: 'Bob Worker', email: 'bob@example.com' }
+		});
+	}
+
+	async land(workspace: string) {
+		const expected = await this.version(workspace);
+		await this.call('Land', { workspace, expected, onto: 'main' });
+	}
+
+	async delete(workspace: string) {
+		await this.call('DeleteWorkspace', {
+			name: workspace,
+			expected: await this.version(workspace)
+		});
+	}
+}

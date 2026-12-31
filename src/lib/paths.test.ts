@@ -14,6 +14,17 @@ import {
 const repos = ['urd', 'team/app', 'team', 'tree'];
 
 describe('parseLocation', () => {
+	it('reads the reviews of a repository', () => {
+		expect(parseLocation('/urd/reviews', repos)).toEqual({ repo: 'urd', view: 'reviews' });
+		expect(parseLocation('/urd/reviews/new', repos)).toEqual({ repo: 'urd', view: 'ask' });
+		const review = { repo: 'urd', view: 'review' as const, number: 12 };
+		expect(parseLocation('/urd/reviews/12', repos)).toEqual(review);
+		expect(href(review)).toBe('/urd/reviews/12');
+		for (const rest of ['0', '012', '-1', '1.5', 'x', '1/2', '12345678901']) {
+			expect(parseLocation(`/urd/reviews/${rest}`, repos)).toBeNull();
+		}
+	});
+
 	it('reads a repository home', () => {
 		expect(parseLocation('/urd', repos)).toEqual({ repo: 'urd', view: 'home' });
 	});
