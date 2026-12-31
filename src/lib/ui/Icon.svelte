@@ -11,6 +11,8 @@
 		right: 'M5.5 3l5 5-5 5',
 		plus: 'M8 2v12M2 8h12',
 		close: 'M3 3l10 10M13 3L3 13',
+		// Out of a room, onto main.
+		land: 'M2.5 11V4L5 1.5h6L13.5 4v7M8 5v9.5M5 11.5l3 3 3-3',
 		find: 'M11 11l4 4M2 5l3-3h4l3 3v4l-3 3H5L2 9z',
 		copy: 'M5 5h9v9H5zM11 5V2H2v9h3'
 	};

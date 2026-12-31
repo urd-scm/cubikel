@@ -33,7 +33,7 @@ test('work is approved and lands from the page, without a script', async ({ brow
 	await expect(box(visitor).getByRole('button')).toHaveCount(0);
 
 	await box(hers)
-		.getByRole('button', { name: `Land 2 changes onto ${ref}` })
+		.getByRole('button', { name: `Land on ${ref}` })
 		.click();
 	await expect(box(hers).getByRole('alert')).toContainText('2 changes lack approvals');
 	await expect(state(hers)).toHaveText('Open');
@@ -92,6 +92,6 @@ test('what changed since it was read does not land, and says so', async ({ brows
 	await page.setViewportSize({ width: 360, height: 800 });
 	const wide = () => page.locator('html').evaluate((html) => html.scrollWidth - html.clientWidth);
 	expect(await wide()).toBe(0);
-	await box(page).getByRole('button', { name: 'Land 2 changes onto main' }).click();
+	await box(page).getByRole('button', { name: 'Land on main' }).click();
 	await expect(state(page)).toHaveText('Landed');
 });

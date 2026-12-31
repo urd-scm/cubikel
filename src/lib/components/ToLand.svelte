@@ -9,6 +9,7 @@
 	import { href } from '#lib/paths.ts';
 	import type { Problem } from '#lib/server/accounts.ts';
 	import Button from '#lib/ui/Button.svelte';
+	import Icon from '#lib/ui/Icon.svelte';
 	import When from './When.svelte';
 
 	let {
@@ -29,7 +30,6 @@
 	} = $props();
 	const { needing, done } = $derived(approvedOf(landing));
 	const left = $derived(landing.changes.filter((change) => !change.approved));
-	const count = $derived(landing.more ? 'the changes' : plural(landing.changes.length, 'change'));
 </script>
 
 {#snippet vouch(of: VouchView)}
@@ -51,8 +51,11 @@
 		<form method="POST" action="?/land">
 			<input type="hidden" name="version" value={landing.version} />
 			<Button type="submit" look="main" size="large">
-				Land {count} onto {onto}{landing.squash && landing.changes.length > 1 ? ', as one' : ''}
+				<Icon name="land" />Land on {onto}
 			</Button>
+			{#if landing.squash && landing.changes.length > 1}
+				<p class="soft">The changes land as one.</p>
+			{/if}
 		</form>
 	{/if}
 	{#if problem}<p class="problem" role="alert">{problem.message}</p>{/if}
