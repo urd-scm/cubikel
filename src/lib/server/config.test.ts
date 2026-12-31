@@ -10,15 +10,18 @@ describe('the configuration', () => {
 				json({
 					server: 'http://127.0.0.1:7700',
 					token: 'secret',
-					repositories: [{ name: 'urd', description: 'The core' }, { name: 'team/app' }]
+					repositories: [
+						{ name: 'team/urd', serverName: 'urd', description: 'The core' },
+						{ name: 'team/app' }
+					]
 				})
 			)
 		).toEqual({
 			server: 'http://127.0.0.1:7700',
 			token: 'secret',
 			repositories: [
-				{ name: 'urd', description: 'The core' },
-				{ name: 'team/app', description: '' }
+				{ name: 'team/urd', serverName: 'urd', description: 'The core' },
+				{ name: 'team/app', serverName: 'team/app', description: '' }
 			],
 			outsideImages: true,
 			backend: null

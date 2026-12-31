@@ -123,7 +123,7 @@ impl Urdd {
     /// The table of the backend's configuration for this server.
     pub(crate) fn config(&self) -> String {
         format!(
-            "[urd]\nserver = '{}'\ntoken = '{}'\nrepositories = ['mono']\n",
+            "[urd]\nserver = '{}'\ntoken = '{}'\nrepositories = ['mono', {{ name = 'team/mono', server_name = 'mono' }}]\n",
             self.url,
             self.token("forge", "read")
         )

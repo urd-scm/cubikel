@@ -186,7 +186,7 @@ beforeAll(async () => {
 		request.on('data', (chunk: Buffer) => chunks.push(chunk));
 		request.on('end', () => {
 			const body = Buffer.concat(chunks);
-			const method = (request.url ?? '').replace(/^\/fixture\//, '');
+			const method = (request.url ?? '').replace(/^\/team\/served\//, '');
 			calls.push({ method, body });
 			const answer = answers[method]?.(body);
 			if (answer === undefined) {
@@ -230,7 +230,7 @@ beforeAll(async () => {
 		JSON.stringify({
 			server: `http://127.0.0.1:${address.port}`,
 			token: 'a-read-token',
-			repositories: [{ name: 'fixture' }]
+			repositories: [{ name: 'fixture', serverName: 'team/served' }]
 		})
 	);
 	vi.stubEnv('FORGE_CONFIG', join(folder, 'forge.config.json'));

@@ -21,7 +21,7 @@ macro_rules! call {
 
 async fn landing(forge: &Forge, who: &As) -> pb::LandingResponse {
     let request = pb::LandingRequest {
-        repository: "mono".into(),
+        repository: "team/mono".into(),
         number: 1,
         ..Default::default()
     };
@@ -30,7 +30,7 @@ async fn landing(forge: &Forge, who: &As) -> pb::LandingResponse {
 
 fn approve(version: u32, changes: Vec<Vec<u8>>) -> pb::ApproveRequest {
     pb::ApproveRequest {
-        repository: "mono".into(),
+        repository: "team/mono".into(),
         number: 1,
         version,
         changes,
@@ -40,7 +40,7 @@ fn approve(version: u32, changes: Vec<Vec<u8>>) -> pb::ApproveRequest {
 
 fn withdraw(change: Vec<u8>) -> pb::WithdrawRequest {
     pb::WithdrawRequest {
-        repository: "mono".into(),
+        repository: "team/mono".into(),
         number: 1,
         version: 1,
         change,
@@ -50,7 +50,7 @@ fn withdraw(change: Vec<u8>) -> pb::WithdrawRequest {
 
 fn land(version: u32) -> pb::LandRequest {
     pb::LandRequest {
-        repository: "mono".into(),
+        repository: "team/mono".into(),
         number: 1,
         version,
         ..Default::default()
@@ -102,7 +102,7 @@ async fn begin(pool: PgPool) -> Begun {
     let one = work.commit("retry", "src/a.txt", "1\n").await;
     let two = work.commit("retry", "b.txt", "2\n").await;
     let ask = pb::AskRequest {
-        repository: "mono".into(),
+        repository: "team/mono".into(),
         workspace: "retry".into(),
         title: "Retry".into(),
         ..Default::default()

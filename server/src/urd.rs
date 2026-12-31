@@ -14,7 +14,7 @@ use urd_proto::v1::{self as repo, RepoClient};
 use urd_proto::view::v1::ViewClient;
 use urd_proto::watch::v1::WatchClient;
 
-use crate::config::UrdConfig;
+use crate::config::{Repository, UrdConfig};
 
 /// The longest a call may take.
 const TIMEOUT: Duration = Duration::from_secs(15);
@@ -84,13 +84,25 @@ impl Urd {
     }
 
     /// The repositories the forge shows.
-    pub fn repositories(&self) -> &[String] {
+    pub fn repositories(&self) -> &[Repository] {
         &self.config.repositories
+    }
+
+    /// The name on the server of a repository of the forge.
+    fn on_server<'a>(&'a self, repository: &'a str) -> &'a str {
+        self.config
+            .repositories
+            .iter()
+            .find(|r| r.name == repository)
+            .map_or(repository, |r| &r.server_name)
     }
 
     /// Whether the forge shows a repository.
     pub fn shows(&self, repository: &str) -> bool {
-        self.config.repositories.iter().any(|r| r == repository)
+        self.config
+            .repositories
+            .iter()
+            .any(|r| r.name == repository)
     }
 
     /// Whether the forge can act for people.
@@ -99,7 +111,7 @@ impl Urd {
     }
 
     fn client_config(&self, repository: &str) -> Result<ClientConfig, UrdError> {
-        let path = format!("/{repository}");
+        let path = format!("/{}", self.on_server(repository));
         self.config_with(&path, self.config.token.as_deref())
     }
 
@@ -141,7 +153,7 @@ impl Urd {
             return Ok(None);
         };
         let config = self
-            .config_with(&format!("/{repository}"), Some(&token))?
+            .config_with(&format!("/{}", self.on_server(repository)), Some(&token))?
             .with_default_timeout(TIMEOUT);
         Ok(Some(Acting {
             attestations: AttestationsClient::new(self.http.clone(), config.clone()),
@@ -164,7 +176,10 @@ impl Urd {
             .with_default_timeout(TIMEOUT);
         let request = MintRequest {
             user: user.into(),
-            repositories: repositories.iter().map(|&name| name.into()).collect(),
+            repositories: repositories
+                .iter()
+                .map(|name| self.on_server(name).into())
+                .collect(),
             op: match right {
                 Right::Read => "read".into(),
                 Right::Write => "write".into(),
@@ -345,7 +360,7 @@ impl Urd {
                 limit: 1,
                 ..Default::default()
             };
-            let answer = self.repo(repository)?.workspaces(request).await?;
+            let answer = self.repo(&repository.name)?.workspaces(request).await?;
             if !answer.into_owned().workspaces.is_empty() {
                 return Ok(true);
             }
@@ -354,7 +369,7 @@ impl Urd {
             .config
             .repositories
             .iter()
-            .map(String::as_str)
+            .map(|repository| &*repository.name)
             .collect();
         for some in all.chunks(MINTED_AT_ONCE) {
             if self.mint(name, some, Right::Read).await?.is_some() {

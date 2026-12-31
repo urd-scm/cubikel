@@ -59,7 +59,8 @@ const byRepo = new Map<string, Clients>();
 export function clients(repo: string): Clients {
 	let found = byRepo.get(repo);
 	if (found) return found;
-	const { server, token } = config();
+	const { server, token, repositories } = config();
+	const serverName = repositories.find(({ name }) => name === repo)?.serverName ?? repo;
 	sessions ??= new Http2SessionManager(server, {
 		pingIntervalMs: 30_000,
 		idleConnectionTimeoutMs: 60_000
@@ -72,7 +73,7 @@ export function clients(repo: string): Clients {
 		});
 	}
 	const transport = createConnectTransport({
-		baseUrl: `${server}/${repo}`,
+		baseUrl: `${server}/${serverName}`,
 		httpVersion: '2',
 		sessionManager: sessions,
 		useBinaryFormat: true,
