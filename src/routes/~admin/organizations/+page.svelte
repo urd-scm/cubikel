@@ -8,7 +8,7 @@
 </script>
 
 <svelte:head>
-	<title>Organizations · Admin settings · Urd forge</title>
+	<title>Organizations · Admin settings · Cubikel</title>
 </svelte:head>
 
 <div class="top">

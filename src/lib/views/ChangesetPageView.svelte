@@ -26,7 +26,7 @@
 </script>
 
 <svelte:head>
-	<title>{c.summary || shortId(c.id)} · {page.repo} · Urd forge</title>
+	<title>{c.summary || shortId(c.id)} · {page.repo} · Cubikel</title>
 </svelte:head>
 
 <RepoHeader repo={page.repo} {description} tab="history" rev={c.id} />

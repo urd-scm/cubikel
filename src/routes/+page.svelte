@@ -12,7 +12,7 @@
 </script>
 
 <svelte:head>
-	<title>Repositories · Urd forge</title>
+	<title>Repositories · Cubikel</title>
 	<meta name="description" content="Repositories served by Urd: files, history and changesets." />
 </svelte:head>
 

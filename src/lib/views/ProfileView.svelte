@@ -14,7 +14,7 @@
 </script>
 
 <svelte:head>
-	<title>{title} · Urd forge</title>
+	<title>{title} · Cubikel</title>
 </svelte:head>
 
 <div class="head">
