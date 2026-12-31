@@ -41,6 +41,8 @@ export interface Place {
 	 * Without it, every image from elsewhere is a link.
 	 */
 	outsideImage?: (url: string) => string | null;
+	/** Whether the page holds many texts: their headings then have no id, which could be the same. */
+	many?: boolean;
 }
 
 /** What the renderer is handed beside the text. */
@@ -49,6 +51,8 @@ type Env = {
 	coloured: Map<Token, string>;
 	/** The marks that stand for the blocks drawn. */
 	marks: Map<Token, string>;
+	/** Whether headings have no id. */
+	many: boolean;
 };
 
 const SCHEME = /^[a-z][a-z0-9+.-]*:/i;
@@ -119,7 +123,7 @@ function makeRenderer(): Renderer {
 		const tokens = state.tokens;
 		for (let i = 0; i < tokens.length; i++) {
 			const token = tokens[i];
-			if (token.type === 'heading_open') {
+			if (token.type === 'heading_open' && !(state.env as Env).many) {
 				const base = slug(inlineText(tokens[i + 1])) || 'section';
 				const count = used.get(base) ?? 0;
 				used.set(base, count + 1);
@@ -350,7 +354,7 @@ export const COLOURED_CHARS = 128 * 1024;
 
 /** The safe HTML of a README. */
 export async function renderMarkdown(source: string, place: Place): Promise<string> {
-	const env: Env = { coloured: new Map(), marks: new Map() };
+	const env: Env = { coloured: new Map(), marks: new Map(), many: place.many ?? false };
 	const drawings = new Map<string, string>();
 	const tokens = renderer.parse(source, env);
 	let left = COLOURED_CHARS;

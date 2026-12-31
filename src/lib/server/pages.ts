@@ -786,7 +786,7 @@ export async function diffOf(
 /** What someone wrote in Markdown, as safe HTML; its links are read from the top of `rev`. */
 export async function messageOf(repo: string, rev: string, text: string): Promise<string> {
 	if (text === '') return '';
-	return renderMarkdown(text, { repo, rev, dir: '', outsideImage: outsideImage() });
+	return renderMarkdown(text, { repo, rev, dir: '', outsideImage: outsideImage(), many: true });
 }
 
 /** A changeset, and a page of its diff against its first parent. */

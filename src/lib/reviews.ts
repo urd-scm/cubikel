@@ -18,6 +18,8 @@ export interface ReviewView {
 	endedBy: string | null;
 	/** The number of its latest version. */
 	version: number;
+	/** How many of its threads are not resolved. */
+	openThreads: number;
 }
 
 /** What a review held at one time. */

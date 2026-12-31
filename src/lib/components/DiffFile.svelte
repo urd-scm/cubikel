@@ -6,14 +6,18 @@
 	import { formatBytes } from '#lib/format.ts';
 	import { href } from '#lib/paths.ts';
 	import Icon from '#lib/ui/Icon.svelte';
-	import type { FileDiffView } from '#lib/types.ts';
+	import { lineKey, sidePath, type LineKey, type Talk } from '#lib/threads.ts';
+	import type { DiffLineView, FileDiffView } from '#lib/types.ts';
+	import Thread from './Thread.svelte';
+	import Writing from './Writing.svelte';
 
 	let {
 		repo,
 		changeset,
 		parent,
 		file,
-		nextPage
+		nextPage,
+		talk = null
 	}: {
 		repo: string;
 		/** The changeset compared to, in hex. */
@@ -23,7 +27,19 @@
 		file: FileDiffView;
 		/** The URL of the page that shows this file's hunks, if this one leaves them out. */
 		nextPage: string | null;
+		talk?: Talk | null;
 	} = $props();
+
+	const placed = $derived(talk?.placed[file.anchor]);
+	const writing = $derived(talk?.writing?.anchor === file.anchor ? talk.writing.line : null);
+
+	/** The names of a line: an unchanged one has a number on both sides. */
+	function keysOf(line: DiffLineView): LineKey[] {
+		const keys: LineKey[] = [];
+		if (line.before !== null) keys.push(lineKey(true, line.before));
+		if (line.after !== null) keys.push(lineKey(false, line.after));
+		return keys;
+	}
 
 	const kindName = { file: 'file', exec: 'executable', link: 'symbolic link', dir: 'folder' };
 
@@ -97,10 +113,52 @@
 					<tbody>
 						<tr class="h"><td colspan="4">{hunk.header}</td></tr>
 						{#each hunk.lines as line, i (i)}
+							{const keys = $derived(talk ? keysOf(line) : [])}
+							{const last = $derived(keys.at(-1))}
+							{const said = $derived(placed ? keys.flatMap((key) => placed[key] ?? []) : [])}
 							<!-- The HTML of a line comes from the server's highlighter, which escapes the code. -->
 							<!-- eslint-disable svelte/no-at-html-tags -->
 							<!-- prettier-ignore -->
-							<tr class={line.kind === 'added' ? 'a' : line.kind === 'removed' ? 'r' : 'u'}><td class="n">{line.before ?? ''}</td><td class="n">{line.after ?? ''}</td><td class="s">{line.kind === 'added' ? '+' : line.kind === 'removed' ? '−' : ''}</td><td class="t">{#if line.html !== null}{@html line.html}{:else}{line.text}{/if}{#if line.notUtf8}<i> (not UTF-8)</i>{/if}{#if line.noNewline}<i> (no newline at the end)</i>{/if}</td></tr>
+							<tr class={line.kind === 'added' ? 'a' : line.kind === 'removed' ? 'r' : 'u'}><td class="n">{#if talk?.signedIn && last && line.after === null}<a href={talk.write(file.anchor, last)}>{line.before}</a>{:else}{line.before ?? ''}{/if}</td><td class="n">{#if talk?.signedIn && last && line.after !== null}<a href={talk.write(file.anchor, last)}>{line.after}</a>{:else}{line.after ?? ''}{/if}</td><td class="s">{line.kind === 'added' ? '+' : line.kind === 'removed' ? '−' : ''}</td><td class="t">{#if line.html !== null}{@html line.html}{:else}{line.text}{/if}{#if line.notUtf8}<i> (not UTF-8)</i>{/if}{#if line.noNewline}<i> (no newline at the end)</i>{/if}</td></tr>
+							{#if talk && (said.length > 0 || (writing !== null && writing === last))}
+								<tr class="said">
+									<td colspan="4">
+										<div class="talk">
+											{#each said as thread (thread.number)}
+												<Thread
+													{thread}
+													now={talk.now}
+													signedIn={talk.signedIn}
+													act={talk.act}
+													problem={talk.problem}
+												/>
+											{/each}
+											{#if writing !== null && writing === last}
+												<div class="writing" id="writing">
+													<Writing
+														action={talk.act('comment')}
+														id="new-comment"
+														label="Comment on line {writing.slice(1)}{line.after === null
+															? ', before the change'
+															: ''}"
+														send="Comment"
+														hidden={{
+															version: talk.version,
+															path: sidePath(file, line.after === null),
+															line: writing
+														}}
+														problem={talk.problem?.form === 'comment' &&
+														talk.problem.typed.line === writing
+															? talk.problem
+															: null}
+														cancel="{talk.self}#{file.anchor}"
+													/>
+												</div>
+											{/if}
+										</div>
+									</td>
+								</tr>
+							{/if}
 						{/each}
 					</tbody>
 				{/each}
@@ -174,6 +232,39 @@
 		line-height: 1.6;
 		font-variant-ligatures: none;
 		tab-size: 4;
+		container-type: inline-size;
+	}
+	/* What is said stays in sight while long lines scroll. */
+	.talk {
+		position: sticky;
+		left: 0;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--space-3);
+		width: min(48rem, 100cqw);
+		padding: var(--space-3) var(--space-4);
+	}
+	.said {
+		background: var(--tint);
+	}
+	.writing {
+		border: 2px solid var(--edge);
+		background: var(--page);
+		padding: var(--space-3) var(--space-4);
+		font-family: var(--body);
+		font-size: 1rem;
+		line-height: 1.5;
+		white-space: normal;
+		scroll-margin-top: 8rem;
+	}
+	.n a {
+		display: block;
+		color: inherit;
+		text-decoration: none;
+	}
+	.n a:is(:hover, :focus-visible) {
+		background: var(--work);
+		color: var(--page);
 	}
 	.hunks :global(table) {
 		border-collapse: collapse;

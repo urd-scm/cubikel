@@ -2,11 +2,25 @@
 
 import { error, redirect, type RequestEvent } from '@sveltejs/kit';
 import { Reason } from '../gen/forge/accounts/v1/accounts_pb.js';
-import { State, type Review } from '../gen/forge/reviews/v1/reviews_pb.js';
+import {
+	State,
+	type Review,
+	type Thread,
+	type Version
+} from '../gen/forge/reviews/v1/reviews_pb.js';
 import { toHex } from '../hex';
 import { href } from '../paths';
 import type { ReviewState, ReviewView, VersionView } from '../reviews';
 import type { ChangesetView } from '../types';
+import {
+	anchorOfComment,
+	placeThreads,
+	readLineKey,
+	type CommentView,
+	type LineKey,
+	type PlaceView,
+	type ThreadView
+} from '../threads';
 import { asCaller, broken, field, refusal, refused, reviews, signedInOnly } from './accounts';
 import { config } from './config';
 import { bytes, changesetView, diffOf, messageOf, reading } from './pages';
@@ -20,6 +34,8 @@ const CHANGES = 100;
 const WORKSPACES = 100;
 /** How long the pages of a repository wait to know how many reviews are open. */
 const COUNT_TIMEOUT_MS = 1000;
+/** The most files of older versions compared to the ones shown, to keep threads on their lines. */
+const COMPARED = 100;
 
 const STATES: Record<ReviewState, State> = {
 	open: State.OPEN,
@@ -38,7 +54,8 @@ function reviewView(r: Review): ReviewView {
 		made: Number(r.made) / 1000,
 		ended: r.ended === undefined ? null : Number(r.ended) / 1000,
 		endedBy: r.endedBy ?? null,
-		version: r.version
+		version: r.version,
+		openThreads: r.openThreads
 	};
 }
 
@@ -107,12 +124,64 @@ async function changesOf(c: Clients, base: string, head: string) {
 	return { changes: page.changesets.map(changesetView), more: page.rest !== undefined };
 }
 
+async function threadView(repo: string, onto: string, thread: Thread): Promise<ThreadView> {
+	const { place } = thread;
+	return {
+		number: thread.number,
+		place: place
+			? { version: place.version, path: place.path, before: place.before, line: place.line }
+			: null,
+		quote: thread.quote,
+		comments: await Promise.all(
+			thread.comments.map(async (comment): Promise<CommentView> => ({
+				number: comment.number,
+				author: comment.author,
+				html: await messageOf(repo, onto, comment.text),
+				made: Number(comment.made) / 1000
+			}))
+		),
+		resolvedBy: thread.resolvedBy ?? null,
+		resolvable: thread.resolvable
+	};
+}
+
+/** The side of a version a place is of, as one text. */
+const sideOf = (place: PlaceView) => `${place.version} ${place.before} ${place.path}`;
+
+/**
+ * The contents of the files threads were started on, at the versions they were: where the
+ * page shows the same contents, their lines are the same.
+ */
+async function contentsOf(c: Clients, threads: ThreadView[], versions: Version[]) {
+	const places = new Map<string, PlaceView>();
+	for (const { place } of threads) {
+		if (place && places.size < COMPARED) places.set(sideOf(place), place);
+	}
+	const read = [...places].map(async ([side, place]): Promise<[string, string]> => {
+		const version = versions.find((v) => v.number === place.version);
+		if (!version) return [side, ''];
+		const at = place.before ? version.base : version.head;
+		const { entry } = await c.repo.entry({ at, path: place.path });
+		return [side, entry ? toHex(entry.id) : ''];
+	});
+	return new Map(await Promise.all(read));
+}
+
+/** The line a form is asked for under. */
+function writingAt(query: URLSearchParams) {
+	const [anchor, line] = [query.get('in'), query.get('on')];
+	if (anchor === null || line === null || readLineKey(line) === null) return null;
+	return { anchor, line: line as LineKey };
+}
+
 /** A review, at one of its versions. */
 export async function reviewPage(event: RequestEvent, repo: string, number: number) {
 	const query = event.url.searchParams;
-	const { review, versions, closable } = await reviews()
-		.show({ repository: repo, number }, asCaller(event))
-		.catch(missing);
+	const which = { repository: repo, number };
+	const [{ review, versions, closable }, said] = await Promise.all([
+		reviews().show(which, asCaller(event)),
+		reviews().threads(which, asCaller(event))
+	]).catch(missing);
 	if (!review) throw new Error('the backend gave no review');
 	const asked = query.get('version');
 	const version = asked === null ? versions.at(-1) : versions.find((v) => `${v.number}` === asked);
@@ -121,11 +190,17 @@ export async function reviewPage(event: RequestEvent, repo: string, number: numb
 	const after = query.get('after');
 	const c = clients(repo);
 	return reading(repo, async () => {
-		const [{ changes, more }, diff, message] = await Promise.all([
+		const [{ changes, more }, diff, message, threads] = await Promise.all([
 			changesOf(c, base, head),
 			diffOf(c, base, head, after),
-			messageOf(repo, review.onto, review.message)
+			messageOf(repo, review.onto, review.message),
+			Promise.all(said.threads.map((thread) => threadView(repo, review.onto, thread)))
 		]);
+		const contents = await contentsOf(c, threads, versions);
+		const { placed, others } = placeThreads(threads, diff.files, (place, content) => {
+			const was = contents.get(sideOf(place)) ?? '';
+			return was !== '' && was === content;
+		});
 		return {
 			kind: 'review' as const,
 			repo,
@@ -139,6 +214,10 @@ export async function reviewPage(event: RequestEvent, repo: string, number: numb
 			changes,
 			more,
 			diff,
+			placed,
+			others,
+			writing: writingAt(query),
+			signedIn: event.locals.account !== null,
 			closable
 		};
 	});
@@ -191,6 +270,79 @@ export async function ask(event: RequestEvent, repo: string) {
 		return refused(event, 'ask', thrown, { title, message });
 	}
 	redirect(303, href({ repo, view: 'review', number }));
+}
+
+/** The page of a review a form was sent from: at the same version, and the same files. */
+function pageOf(event: RequestEvent, repo: string, number: number, comment: number) {
+	const query = new URLSearchParams();
+	for (const name of ['version', 'after']) {
+		const value = event.url.searchParams.get(name);
+		if (value !== null) query.set(name, value);
+	}
+	const asked = query.size > 0 ? `?${query}` : '';
+	return `${href({ repo, view: 'review', number })}${asked}#${anchorOfComment(comment)}`;
+}
+
+/** Starts a thread, on the line the form names or on the review as a whole. */
+export async function comment(event: RequestEvent, repo: string, number: number) {
+	signedInOnly(event);
+	const form = await event.request.formData();
+	const [text, line, path] = [field(form, 'text'), field(form, 'line'), field(form, 'path')];
+	const read = readLineKey(line);
+	if (line !== '' && read === null) error(400, { message: 'This form names no line.' });
+	const version = Number(field(form, 'version'));
+	if (read && !(Number.isInteger(version) && version > 0 && version < 2 ** 31)) {
+		error(400, { message: 'This form names no version.' });
+	}
+	let made: number;
+	try {
+		const place = read ? { version, path, ...read } : undefined;
+		const answer = await reviews().comment(
+			{ repository: repo, number, place, text },
+			asCaller(event)
+		);
+		made = answer.comment;
+	} catch (thrown) {
+		return refused(event, 'comment', thrown, { text, line });
+	}
+	redirect(303, pageOf(event, repo, number, made));
+}
+
+/** The thread a form names. */
+function threadOf(form: FormData): number {
+	const thread = field(form, 'thread');
+	if (!/^[1-9]\d{0,8}$/.test(thread)) error(400, { message: 'This form names no thread.' });
+	return Number(thread);
+}
+
+export async function answer(event: RequestEvent, repo: string, number: number) {
+	signedInOnly(event);
+	const form = await event.request.formData();
+	const [text, thread] = [field(form, 'text'), threadOf(form)];
+	let made: number;
+	try {
+		const said = await reviews().answer(
+			{ repository: repo, number, thread, text },
+			asCaller(event)
+		);
+		made = said.comment;
+	} catch (thrown) {
+		return refused(event, 'answer', thrown, { text, thread: `${thread}` });
+	}
+	redirect(303, pageOf(event, repo, number, made));
+}
+
+export async function resolve(event: RequestEvent, repo: string, number: number) {
+	signedInOnly(event);
+	const form = await event.request.formData();
+	const thread = threadOf(form);
+	const resolved = field(form, 'resolved') === 'yes';
+	try {
+		await reviews().resolve({ repository: repo, number, thread, resolved }, asCaller(event));
+	} catch (thrown) {
+		return refused(event, 'resolve', thrown);
+	}
+	redirect(303, pageOf(event, repo, number, thread));
 }
 
 export async function close(event: RequestEvent, repo: string, number: number) {
