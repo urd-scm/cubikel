@@ -874,7 +874,8 @@ function townColours(name) {
 	h = Math.imul(h, 2246822507);
 	h ^= h >>> 13;
 	const sets = Object.keys(TOWNS);
-	return name === 'urd' ? null : sets[(h >>> 0) % sets.length];
+	// On a forge where it belongs to an organization, its name has the owner before it.
+	return name === 'urd' || name === 'urd/urd' ? null : sets[(h >>> 0) % sets.length];
 }
 
 const PICTURE = { width: 640, height: 160 };
