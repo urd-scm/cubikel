@@ -10,7 +10,7 @@
 	const query = $derived(back === '/' ? '' : `?back=${encodeURIComponent(back)}`);
 </script>
 
-<AccountPage title="Sign in" problem={form?.problem.message}>
+<AccountPage title="Sign in" logo problem={form?.problem.message}>
 	<form method="POST" action="?/in">
 		<input type="hidden" name="back" value={back} />
 		<TextField

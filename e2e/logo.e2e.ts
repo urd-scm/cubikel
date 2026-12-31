@@ -17,3 +17,13 @@ for (const [where, width, shown, hidden] of [
 		expect(logo.y).toBeGreaterThanOrEqual(bar.y);
 		expect(logo.y + logo.height).toBeLessThanOrEqual(bar.y + bar.height);
 	});
+
+test('the page to sign in has the logo above its form, on a phone too', async ({ page }) => {
+	await page.setViewportSize({ width: 390, height: 700 });
+	await page.goto('/~sign-in');
+	const main = page.getByRole('main');
+	const logo = (await main.locator('.logo svg').boundingBox())!;
+	const title = (await main.getByRole('heading', { name: 'Sign in' }).boundingBox())!;
+	expect(logo.height).toBeGreaterThan(100);
+	expect(logo.y + logo.height).toBeLessThan(title.y);
+});
