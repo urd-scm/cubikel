@@ -1,9 +1,10 @@
-import { error } from '@sveltejs/kit';
+import { error, type RequestEvent } from '@sveltejs/kit';
 import { parseLocation, type Location } from '#lib/paths.ts';
 import { config } from '#lib/server/config.ts';
 import { blob, changeset, go, home, log, refs, tags, tree } from '#lib/server/pages.ts';
 import { ownersOfRepositories, profileOf } from '#lib/server/owners.ts';
-import type { PageServerLoad } from './$types';
+import { ask, askPage, close, openReviews, reviewPage, reviewsPage } from '#lib/server/reviews.ts';
+import type { Actions, PageServerLoad } from './$types';
 
 /**
  * Every page of a repository. Its URL is read by the forge's own grammar, not by the
@@ -19,16 +20,41 @@ export const load: PageServerLoad = async (event) => {
 	if (!location) {
 		// Not a repository: a person or an organization, or nothing.
 		const profile = await profileOf(event, url.pathname);
-		return { description: '', owner: null, now: Date.now() / 1000, page: profile };
+		return { description: '', owner: null, reviews: null, now: Date.now() / 1000, page: profile };
 	}
 	const description = repositories.find((r) => r.name === location.repo)?.description ?? '';
 	const now = Date.now() / 1000;
-	const [page, owners] = await Promise.all([show(location, url), ownersOfRepositories()]);
-	return { description, owner: owners.get(location.repo) ?? null, now, page };
+	const [page, owners, reviews] = await Promise.all([
+		show(event, location),
+		ownersOfRepositories(),
+		openReviews(location.repo)
+	]);
+	return { description, owner: owners.get(location.repo) ?? null, reviews, now, page };
+};
+
+/** The page of a repository a form was sent from. */
+const here = (event: RequestEvent) =>
+	parseLocation(
+		event.url.pathname,
+		config().repositories.map((r) => r.name)
+	);
+
+export const actions: Actions = {
+	ask: async (event) => {
+		const location = here(event);
+		if (location?.view !== 'ask') error(404, { message: 'There is no page here.' });
+		return ask(event, location.repo);
+	},
+	close: async (event) => {
+		const location = here(event);
+		if (location?.view !== 'review') error(404, { message: 'There is no page here.' });
+		return close(event, location.repo, location.number);
+	}
 };
 
 /** What a page of a repository shows. */
-async function show(location: Location, url: URL) {
+async function show(event: RequestEvent, location: Location) {
+	const { url } = event;
 	const after = url.searchParams.get('after');
 	switch (location.view) {
 		case 'home':
@@ -41,6 +67,12 @@ async function show(location: Location, url: URL) {
 			return log(location, url.searchParams.get('page'));
 		case 'changeset':
 			return changeset(location, after);
+		case 'reviews':
+			return reviewsPage(location.repo, url.searchParams);
+		case 'review':
+			return reviewPage(event, location.repo, location.number);
+		case 'ask':
+			return askPage(event, location.repo);
 		case 'refs':
 			return refs(location.repo, after);
 		case 'tags':

@@ -6,6 +6,7 @@
  * - `/<repo>/blob/<rev>/<path>`: a file at a revision; `/<repo>/raw/<rev>/<path>`, its bytes.
  * - `/<repo>/log/<rev>[/<path>]`: history from a revision, optionally of a path.
  * - `/<repo>/changeset/<rev>`: a changeset and its diff.
+ * - `/<repo>/reviews`, `/<repo>/reviews/new`, `/<repo>/reviews/<number>`: its reviews.
  * - `/<repo>/refs`, `/<repo>/tags`; `/<repo>/go`, where the menu of revisions sends.
  *
  * A repository's name may hold slashes (`team/app`), so it is found among the configured
@@ -19,7 +20,8 @@ export type PathView = 'tree' | 'blob' | 'raw' | 'log';
 
 /** A page of the forge, as its URL names it. */
 export type Location =
-	| { repo: string; view: 'home' | 'refs' | 'tags' | 'go' }
+	| { repo: string; view: 'home' | 'refs' | 'tags' | 'go' | 'reviews' | 'ask' }
+	| { repo: string; view: 'review'; number: number }
 	| { repo: string; view: PathView; rev: string; path: string }
 	| { repo: string; view: 'changeset'; rev: string };
 
@@ -111,6 +113,12 @@ export function href(location: Location): string {
 		case 'tags':
 		case 'go':
 			return `/${repo}/${location.view}`;
+		case 'reviews':
+			return `/${repo}/reviews`;
+		case 'ask':
+			return `/${repo}/reviews/new`;
+		case 'review':
+			return `/${repo}/reviews/${location.number}`;
 		case 'changeset':
 			return `/${repo}/changeset/${encodeSegment(location.rev)}`;
 		default: {
@@ -144,6 +152,12 @@ function parseRest(repo: string, rest: string[]): Location | null {
 	const [view, rawRev, ...rawPath] = rest;
 	if (view === 'refs' || view === 'tags' || view === 'go') {
 		return rest.length === 1 ? { repo, view } : null;
+	}
+	if (view === 'reviews') {
+		if (rawPath.length > 0) return null;
+		if (rawRev === undefined) return { repo, view };
+		if (rawRev === 'new') return { repo, view: 'ask' };
+		return /^[1-9]\d{0,8}$/.test(rawRev) ? { repo, view: 'review', number: Number(rawRev) } : null;
 	}
 	if (rawRev === undefined) return null;
 	const rev = decodeSegment(rawRev);

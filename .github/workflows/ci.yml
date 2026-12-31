@@ -31,57 +31,16 @@ jobs:
       - run: npm run lint
       - run: npm run test:unit -- --run
 
-  backend:
-    name: Backend, against PostgreSQL
+  urd:
+    name: Urd's binaries
     runs-on: ubuntu-latest
-    services:
-      postgres:
-        image: postgres:18-alpine
-        env:
-          POSTGRES_USER: forge
-          POSTGRES_PASSWORD: forge
-        ports: ['5432:5432']
-        options: --health-cmd "pg_isready -U forge -h 127.0.0.1" --health-interval 2s --health-retries 30
-    env:
-      DATABASE_URL: postgres://forge:forge@127.0.0.1:5432/forge
-      # It compiles as it does without a database: against what is kept of each query.
-      SQLX_OFFLINE: 'true'
-    defaults:
-      run:
-        working-directory: server
+    outputs:
+      commit: ${{ steps.urd.outputs.commit }}
     steps:
       - uses: actions/checkout@v7
-      - uses: dtolnay/rust-toolchain@stable
-        with:
-          components: clippy, rustfmt
-      - uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: server
-      - run: cargo fmt --check
-      - name: What is kept of each query is what the database says
+      - name: The backend and the web part are of the same commit of Urd
         run: |
-          cat migrations/*.sql | psql "$DATABASE_URL" -q -v ON_ERROR_STOP=1
-          ./queries.sh
-          git add --intent-to-add .sqlx && git diff --exit-code -- .sqlx
-      - run: cargo clippy --locked --all-targets -- -D warnings
-      - run: cargo test --locked
-
-  e2e:
-    name: End to end, against urdd
-    runs-on: ubuntu-latest
-    services:
-      postgres:
-        image: postgres:18-alpine
-        env:
-          POSTGRES_USER: forge
-          POSTGRES_PASSWORD: forge
-        ports: ['5432:5432']
-        options: --health-cmd "pg_isready -U forge -h 127.0.0.1" --health-interval 2s --health-retries 30
-    env:
-      URD_BIN: .urd-bin
-      FORGE_DATABASE: postgres://forge:forge@127.0.0.1:5432
-    steps:
-      - uses: actions/checkout@v7
+          test "$(sed -n 's/^ *ref: *//p' buf.gen.yaml)" = "$(sed -n 's/^urd-proto = .*rev = "\([0-9a-f]*\)".*/\1/p' server/Cargo.toml)"
       - name: The commit of Urd the client is generated from
         id: urd
         run: |
@@ -111,6 +70,73 @@ jobs:
             --manifest-path .urd-src/Cargo.toml --target-dir .urd-target
           mkdir -p .urd-bin
           cp .urd-target/release/urdd .urd-target/release/urd .urd-bin/
+
+  backend:
+    name: Backend, against PostgreSQL and urdd
+    needs: urd
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: forge
+          POSTGRES_PASSWORD: forge
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U forge -h 127.0.0.1" --health-interval 2s --health-retries 30
+    env:
+      DATABASE_URL: postgres://forge:forge@127.0.0.1:5432/forge
+      # It compiles as it does without a database: against what is kept of each query.
+      SQLX_OFFLINE: 'true'
+      URD_BIN: ${{ github.workspace }}/.urd-bin
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v7
+      - name: Urd's binaries
+        uses: actions/cache/restore@v6
+        with:
+          path: .urd-bin
+          key: urd-bin-${{ runner.os }}-${{ needs.urd.outputs.commit }}
+          fail-on-cache-miss: true
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: server
+      - run: cargo fmt --check
+      - name: What is kept of each query is what the database says
+        run: |
+          cat migrations/*.sql | psql "$DATABASE_URL" -q -v ON_ERROR_STOP=1
+          ./queries.sh
+          git add --intent-to-add .sqlx && git diff --exit-code -- .sqlx
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo test --locked
+
+  e2e:
+    name: End to end, against urdd
+    needs: urd
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: forge
+          POSTGRES_PASSWORD: forge
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U forge -h 127.0.0.1" --health-interval 2s --health-retries 30
+    env:
+      URD_BIN: .urd-bin
+      FORGE_DATABASE: postgres://forge:forge@127.0.0.1:5432
+    steps:
+      - uses: actions/checkout@v7
+      - name: Urd's binaries
+        uses: actions/cache/restore@v6
+        with:
+          path: .urd-bin
+          key: urd-bin-${{ runner.os }}-${{ needs.urd.outputs.commit }}
+          fail-on-cache-miss: true
       - uses: actions/setup-node@v7
         with:
           node-version: 22

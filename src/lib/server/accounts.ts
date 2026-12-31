@@ -24,13 +24,18 @@ import {
 	type NewSession
 } from '../gen/forge/accounts/v1/accounts_pb.js';
 import { Owners } from '../gen/forge/accounts/v1/owners_pb.js';
+import { Reviews } from '../gen/forge/reviews/v1/reviews_pb.js';
 import type { Happened, Person } from '../people';
 import { config } from './config';
 
 /** The longest a call may take: a password takes tens of milliseconds, and may wait its turn. */
 const CALL_TIMEOUT_MS = 10_000;
 
-let clients: { accounts: Client<typeof Accounts>; owners: Client<typeof Owners> } | null = null;
+let clients: {
+	accounts: Client<typeof Accounts>;
+	owners: Client<typeof Owners>;
+	reviews: Client<typeof Reviews>;
+} | null = null;
 
 /** The clients of the backend. A forge without one has no page about accounts. */
 function backend() {
@@ -45,7 +50,8 @@ function backend() {
 		});
 		clients = {
 			accounts: createClient(Accounts, transport),
-			owners: createClient(Owners, transport)
+			owners: createClient(Owners, transport),
+			reviews: createClient(Reviews, transport)
 		};
 	}
 	return clients;
@@ -53,6 +59,7 @@ function backend() {
 
 export const accounts = () => backend().accounts;
 export const owners = () => backend().owners;
+export const reviews = () => backend().reviews;
 
 /**
  * The name of the cookie. Over HTTPS its prefix makes browsers refuse one that another site of
@@ -186,7 +193,9 @@ const FIELDS: Partial<Record<Reason, string>> = {
 	[Reason.BAD_ABOUT]: 'about',
 	[Reason.NO_ACCOUNT]: 'name',
 	[Reason.NO_OWNER]: 'owner',
-	[Reason.WRONG_CODE]: 'code'
+	[Reason.WRONG_CODE]: 'code',
+	[Reason.BAD_TITLE]: 'title',
+	[Reason.BAD_MESSAGE]: 'message'
 };
 
 /** Answers a form whose call was refused. A session that ended leads to signing in. */

@@ -5,10 +5,11 @@
 	import { page } from '$app/state';
 	import Owner from '#lib/components/Owner.svelte';
 	import Picture from '#lib/components/Picture.svelte';
+	import { formatCount } from '#lib/format.ts';
 	import { href, splitPath } from '#lib/paths.ts';
 	import Tabs from '#lib/ui/Tabs.svelte';
 
-	type Tab = 'files' | 'history' | 'refs' | 'tags' | null;
+	type Tab = 'files' | 'history' | 'reviews' | 'refs' | 'tags' | null;
 
 	let {
 		repo,
@@ -25,6 +26,8 @@
 
 	/** Who owns it, by the forge. */
 	const owner = $derived(page.data.owner as string | null | undefined);
+	/** How many of its reviews are open; null for a forge without reviews. */
+	const open = $derived(page.data.reviews as number | null | undefined);
 	const names = $derived(splitPath(repo));
 	const tabs = $derived([
 		{
@@ -37,6 +40,15 @@
 			label: 'History',
 			to: href({ repo, view: 'log', rev: rev ?? 'main', path: '' })
 		},
+		...(typeof open === 'number'
+			? [
+					{
+						id: 'reviews',
+						label: open > 0 ? `Reviews ${formatCount(open)}` : 'Reviews',
+						to: href({ repo, view: 'reviews' })
+					}
+				]
+			: []),
 		{ id: 'refs', label: 'Refs', to: href({ repo, view: 'refs' }) },
 		{ id: 'tags', label: 'Tags', to: href({ repo, view: 'tags' }) }
 	]);
