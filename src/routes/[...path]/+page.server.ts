@@ -1,7 +1,17 @@
 import { error, type RequestEvent } from '@sveltejs/kit';
 import { parseLocation, type Location } from '#lib/paths.ts';
 import { config } from '#lib/server/config.ts';
-import { blob, changeset, go, home, log, refs, tags, tree } from '#lib/server/pages.ts';
+import {
+	blob,
+	changeset,
+	contributors,
+	go,
+	home,
+	log,
+	refs,
+	tags,
+	tree
+} from '#lib/server/pages.ts';
 import { ownersOfRepositories, profileOf } from '#lib/server/owners.ts';
 import {
 	answer,
@@ -100,6 +110,8 @@ async function show(event: RequestEvent, location: Location) {
 			return askPage(event, location.repo);
 		case 'workspaces':
 			return workspacesPage(location.repo, after);
+		case 'contributors':
+			return contributors(location.repo);
 		case 'workspace':
 			return workspacePage(event, location.repo, location.name);
 		case 'refs':

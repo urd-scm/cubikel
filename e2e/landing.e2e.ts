@@ -23,7 +23,13 @@ test('work is approved and lands from the page, without a script', async ({ brow
 	const work = new Worker(alice);
 	await new Worker('root', 'admin').makeRef(ref, 1);
 	await work.commit(workspace, `${workspace}-1.md`, 'one\n', 'Write the first part');
-	await work.commit(workspace, `${workspace}-2.md`, 'two\n', 'Write the second part');
+	await work.commit(
+		workspace,
+		`${workspace}-2.md`,
+		'two\n',
+		'Write the second part',
+		'acme,large,2.1'
+	);
 	await work.setOnto(workspace, ref);
 	const review = await askFor(hers, workspace);
 
@@ -76,7 +82,7 @@ test('what changed since it was read does not land, and says so', async ({ brows
 	await work.commit(workspace, `${workspace}.md`, 'one\n', 'Write it');
 	const review = await askFor(page, workspace);
 	await expect(box(page)).toContainText('main asks for no approval and no check');
-	await work.commit(workspace, `${workspace}-2.md`, 'two\n', 'Write more');
+	await work.commit(workspace, `${workspace}-2.md`, 'two\n', 'Write more', 'acme,large,2.1');
 	await box(page).getByRole('button', { name: /^Land/ }).click();
 	await expect(page.getByRole('alert')).toContainText('changed since you opened this page');
 	await expect(state(page)).toHaveText('Open');
@@ -94,4 +100,11 @@ test('what changed since it was read does not land, and says so', async ({ brows
 	expect(await wide()).toBe(0);
 	await box(page).getByRole('button', { name: 'Land on main' }).click();
 	await expect(state(page)).toHaveText('Landed');
+
+	// What an agent made and landed counts for it, beside its author.
+	await page.goto('/work/contributors');
+	const agents = page.getByRole('region', { name: /^Agents/ });
+	await expect(agents.getByRole('listitem').filter({ hasText: 'Acme Large 2.1' })).toBeVisible();
+	const people = page.getByRole('region', { name: /^People/ });
+	await expect(people.getByRole('listitem').filter({ hasText: 'Bob Worker' })).toBeVisible();
 });

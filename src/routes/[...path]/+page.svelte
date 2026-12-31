@@ -2,6 +2,7 @@
 	import AskView from '#lib/views/AskView.svelte';
 	import BlobView from '#lib/views/BlobView.svelte';
 	import ChangesetPageView from '#lib/views/ChangesetPageView.svelte';
+	import ContributorsView from '#lib/views/ContributorsView.svelte';
 	import HomeView from '#lib/views/HomeView.svelte';
 	import LogView from '#lib/views/LogView.svelte';
 	import NamesView from '#lib/views/NamesView.svelte';
@@ -46,6 +47,8 @@
 	/>
 {:else if data.page.kind === 'workspaces'}
 	<WorkspacesView page={data.page} description={data.description} now={data.now} />
+{:else if data.page.kind === 'contributors'}
+	<ContributorsView page={data.page} description={data.description} />
 {:else if data.page.kind === 'workspace'}
 	<WorkspaceView page={data.page} description={data.description} now={data.now} />
 {:else}

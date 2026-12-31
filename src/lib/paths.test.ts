@@ -34,6 +34,13 @@ describe('parseLocation', () => {
 		expect(parseLocation('/urd/workspaces/a/b', repos)).toBeNull();
 	});
 
+	it('reads the contributors of a repository', () => {
+		const contributors = { repo: 'team/app', view: 'contributors' as const };
+		expect(parseLocation('/team/app/contributors', repos)).toEqual(contributors);
+		expect(href(contributors)).toBe('/team/app/contributors');
+		expect(parseLocation('/team/app/contributors/ada', repos)).toBeNull();
+	});
+
 	it('reads a repository home', () => {
 		expect(parseLocation('/urd', repos)).toEqual({ repo: 'urd', view: 'home' });
 	});
