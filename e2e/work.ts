@@ -47,7 +47,7 @@ export class Worker {
 	}
 
 	/** Commits a file on a workspace, made at the head of `main` if there is none. */
-	async commit(workspace: string, path: string, text: string, message: string) {
+	async commit(workspace: string, path: string, text: string, message: string, model?: string) {
 		const expected = await this.version(workspace);
 		await this.call('CommitFiles', {
 			workspace,
@@ -60,7 +60,8 @@ export class Worker {
 				}
 			],
 			message,
-			author: { name: 'Bob Worker', email: 'bob@example.com' }
+			author: { name: 'Bob Worker', email: 'bob@example.com' },
+			agent: model === undefined ? undefined : { model, id: 'desk-1', program: 'acme-cli/3.1' }
 		});
 	}
 

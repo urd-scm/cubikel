@@ -7,12 +7,13 @@
 // admin makes on the server's folder: `urdd token mint --user forge --op mint --repo mono`.
 // No operation holds that right, `admin` neither.
 //
-// A minted token holds, on each repository asked that the caller's mint right covers, the
-// user's own grant there, the larger of the grant of the repository and that of `*`,
-// lowered to the operation asked; nothing on a repository where the user has no grant. It
-// never administers, never manages users, never mints. It lasts 15 minutes at most. It names
-// its user, and the token that asked for it: revoking that token revokes every token it had
-// minted, from the next call after the server reads its list of revoked tokens again.
+// A minted token allows, at each call, on each repository asked that the caller's mint
+// right covered, the user's own grant there as it is then, the larger of the grant of the
+// repository and that of `*`, lowered to the operation asked; nothing on a repository where
+// the user has no grant then, and nothing once the user is gone. It never administers,
+// never manages users, never mints. It lasts 15 minutes at most. It names its user, and the
+// token that asked for it: revoking that token revokes every token it had minted, from the
+// next call after the server reads its list of revoked tokens again.
 //
 // A call is refused:
 //
@@ -54,7 +55,8 @@ export type MintRequest = Message<"urd.auth.v1.MintRequest"> & {
 
   /**
    * The repositories it is for, by their names: 1 to 64, never `*`. Those the caller's mint
-   * right does not cover, and those the user has no grant on, are left out of the token.
+   * right does not cover are left out of the token; on one the user has no grant on, it
+   * allows nothing while the user has none.
    *
    * @generated from field: repeated string repositories = 2;
    */
@@ -173,7 +175,8 @@ export type MintResponse = Message<"urd.auth.v1.MintResponse"> & {
   expires: bigint;
 
   /**
-   * What it allows, on each repository it is for, in the order of their names.
+   * What it allows when it is minted, on each repository it is for, in the order of their
+   * names: at each call, what the user's grants give then.
    *
    * @generated from field: repeated urd.auth.v1.Grant grants = 3;
    */

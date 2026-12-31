@@ -1,4 +1,5 @@
 import type { ThreadView } from './threads';
+import type { ChangesetView } from './types';
 
 /** What a review still needs to land, as its page shows it. */
 
@@ -39,10 +40,12 @@ export interface LandingView {
 	landable: boolean;
 }
 
-/** An agent's model, `provider,family,version`, as people say it. */
+/** An agent's model, `provider,family,version`, as people say it: `Acme Large 2.1`. */
 export function agentName(model: string): string {
-	const [, family, version] = model.split(',');
-	return family && version ? `${family} ${version}` : model;
+	return model
+		.split(',')
+		.map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+		.join(' ');
 }
 
 /** How many of the changes that need approvals have them. */
@@ -54,10 +57,16 @@ export function approvedOf({ changes }: LandingView): { needing: number; done: n
 	};
 }
 
-/** Who did something for a review: people, its author first, then the agents that approved. */
-export function tookPart(author: string, threads: ThreadView[], landing: LandingView | null) {
+/** Who did something for a review: people, its author first, then the agents that worked on
+ * it or approved. */
+export function tookPart(
+	author: string,
+	changes: Pick<ChangesetView, 'agent'>[],
+	threads: ThreadView[],
+	landing: LandingView | null
+) {
 	const people = new Set([author]);
-	const agents = new Set<string>();
+	const agents = new Set(changes.flatMap(({ agent }) => (agent ? [agent.name] : [])));
 	for (const { comments } of threads) for (const comment of comments) people.add(comment.author);
 	for (const { approvals } of landing?.changes ?? []) {
 		for (const { by, agent } of approvals) {

@@ -18,6 +18,8 @@ import {
 } from '../diff';
 import { formatBytes, formatCount, isFullId, plural, summary } from '../format';
 import { fromHex, toHex } from '../hex';
+import { agentName } from '../landing';
+import { latestWorkspaces } from './workspace-list';
 import { imageType, languageOf } from '../language';
 import { namespaceOf, regionMark, restrictedFile, unreadRegion, type RegionView } from '../regions';
 import {
@@ -110,6 +112,14 @@ export function changesetView(changeset: Changeset): ChangesetView {
 		id: changeset.id?.hex ?? '',
 		parents: changeset.parents.map((id) => id.hex),
 		author: personView(changeset.author),
+		agent: changeset.agent
+			? {
+					name: agentName(changeset.agent.model),
+					model: changeset.agent.model,
+					id: changeset.agent.id ?? null,
+					program: changeset.agent.program ?? null
+				}
+			: null,
 		committer: personView(changeset.committer),
 		message: changeset.message,
 		summary: summary(changeset.message),
@@ -390,14 +400,15 @@ export async function home(repo: string) {
 			return { kind: 'home' as const, repo, empty: true as const };
 		}
 		const at = bytes(start.id);
-		const [listing, history, refs, tags, changeset, access, names] = await Promise.all([
+		const [listing, history, refs, tags, changeset, access, names, workspaces] = await Promise.all([
 			c.repo.listDir({ at, limit: BigInt(LISTING_PAGE) }),
 			c.view.history({ include: [at], limit: BigInt(HOME_NAMES) }),
 			namesPage(c, 'refs', HOME_NAMES),
 			namesPage(c, 'tags', HOME_NAMES),
 			readChangeset(c, start.id),
 			accessOf(c),
-			menu
+			menu,
+			latestWorkspaces(c, HOME_NAMES)
 		]);
 		const tagged = await taggedNames(
 			c,
@@ -424,6 +435,7 @@ export async function home(repo: string) {
 			languages,
 			history: history.changesets.map(changesetView),
 			historyMore: history.rest !== undefined,
+			workspaces,
 			refs: refs.names.map(({ name, id }) => ({
 				name,
 				rev: refRevision(name, tagged.has(name)),

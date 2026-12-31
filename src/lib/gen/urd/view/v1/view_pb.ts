@@ -37,7 +37,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file urd/view/v1/view.proto.
  */
 export const file_urd_view_v1_view: GenFile = /*@__PURE__*/
-  fileDesc("ChZ1cmQvdmlldy92MS92aWV3LnByb3RvEgt1cmQudmlldy52MSIgCgJJZBINCgV2YWx1ZRgBIAEoDBILCgNoZXgYAiABKAkiPwoEVGltZRIPCgdzZWNvbmRzGAEgASgDEg4KBm1pbGxpcxgCIAEoDRIWCg5vZmZzZXRfbWludXRlcxgDIAEoBSJGCgZQZXJzb24SDAoEbmFtZRgBIAEoCRINCgVlbWFpbBgCIAEoCRIfCgR0aW1lGAMgASgLMhEudXJkLnZpZXcudjEuVGltZSI+CgpGaWxlQ291bnRzEhAKCG1vZGlmaWVkGAEgASgEEg0KBWFkZGVkGAIgASgEEg8KB3JlbW92ZWQYAyABKAQi9wEKCUNoYW5nZXNldBIbCgJpZBgBIAEoCzIPLnVyZC52aWV3LnYxLklkEiAKB3BhcmVudHMYAiADKAsyDy51cmQudmlldy52MS5JZBIjCgZhdXRob3IYAyABKAsyEy51cmQudmlldy52MS5QZXJzb24SJgoJY29tbWl0dGVyGAQgASgLMhMudXJkLnZpZXcudjEuUGVyc29uEg8KB21lc3NhZ2UYBSABKAkSJgoFZmlsZXMYBiABKAsyFy51cmQudmlldy52MS5GaWxlQ291bnRzEiUKBmNoYW5nZRgHIAEoCzIVLnVyZC52aWV3LnYxLkNoYW5nZUlkIicKCENoYW5nZUlkEg0KBXZhbHVlGAEgASgMEgwKBHRleHQYAiABKAkiUgoMSGlzdG9yeVJhbmdlEiAKB2luY2x1ZGUYASADKAsyDy51cmQudmlldy52MS5JZBIgCgdleGNsdWRlGAIgAygLMg8udXJkLnZpZXcudjEuSWQiIAoRQ2hhbmdlc2V0c1JlcXVlc3QSCwoDaWRzGAEgAygMIkUKEkNoYW5nZXNldHNSZXNwb25zZRIvCgpjaGFuZ2VzZXRzGAEgAygLMhsudXJkLnZpZXcudjEuTWF5YmVDaGFuZ2VzZXQiOwoOTWF5YmVDaGFuZ2VzZXQSKQoJY2hhbmdlc2V0GAEgASgLMhYudXJkLnZpZXcudjEuQ2hhbmdlc2V0Il0KDkhpc3RvcnlSZXF1ZXN0Eg8KB2luY2x1ZGUYASADKAwSDwoHZXhjbHVkZRgCIAMoDBINCgVsaW1pdBgDIAEoBBIRCgRwYXRoGAQgASgJSACIAQFCBwoFX3BhdGgiZgoPSGlzdG9yeVJlc3BvbnNlEioKCmNoYW5nZXNldHMYASADKAsyFi51cmQudmlldy52MS5DaGFuZ2VzZXQSJwoEcmVzdBgCIAEoCzIZLnVyZC52aWV3LnYxLkhpc3RvcnlSYW5nZSKEAQoLRGlmZlJlcXVlc3QSEQoEZnJvbRgBIAEoDEgAiAEBEgoKAnRvGAIgASgMEhIKBWFmdGVyGAMgASgJSAGIAQESDQoFbGltaXQYBCABKAQSFAoHY29udGV4dBgFIAEoDUgCiAEBQgcKBV9mcm9tQggKBl9hZnRlckIKCghfY29udGV4dCKnAQoMRGlmZlJlc3BvbnNlEh0KBGZyb20YASABKAsyDy51cmQudmlldy52MS5JZBIbCgJ0bxgCIAEoCzIPLnVyZC52aWV3LnYxLklkEiQKBWZpbGVzGAMgAygLMhUudXJkLnZpZXcudjEuRmlsZURpZmYSDAoEbW9yZRgEIAEoCBInCgZsaW1pdHMYBSABKAsyFy51cmQudmlldy52MS5EaWZmTGltaXRzImEKCkRpZmZMaW1pdHMSDQoFZmlsZXMYASABKAQSDQoFbGluZXMYAiABKAQSEgoKZmlsZV9saW5lcxgDIAEoBBISCgpmaWxlX2J5dGVzGAQgASgEEg0KBWJ5dGVzGAUgASgEIl8KCEZpbGVTaWRlEiAKB2NvbnRlbnQYASABKAsyDy51cmQudmlldy52MS5JZBIMCgRzaXplGAIgASgEEiMKBGtpbmQYAyABKA4yFS51cmQudmlldy52MS5GaWxlS2luZCKlAgoIRmlsZURpZmYSDAoEcGF0aBgBIAEoCRIjCgZjaGFuZ2UYAiABKA4yEy51cmQudmlldy52MS5DaGFuZ2USJQoGYmVmb3JlGAMgASgLMhUudXJkLnZpZXcudjEuRmlsZVNpZGUSJAoFYWZ0ZXIYBCABKAsyFS51cmQudmlldy52MS5GaWxlU2lkZRIWCglmcm9tX3BhdGgYBSABKAlIAIgBARIlCgdvbWl0dGVkGAYgASgOMhQudXJkLnZpZXcudjEuT21pdHRlZBIgCgVodW5rcxgHIAMoCzIRLnVyZC52aWV3LnYxLkh1bmsSEwoLYWRkZWRfbGluZXMYCCABKA0SFQoNcmVtb3ZlZF9saW5lcxgJIAEoDUIMCgpfZnJvbV9wYXRoIn4KBEh1bmsSFAoMYmVmb3JlX3N0YXJ0GAEgASgNEhQKDGJlZm9yZV9saW5lcxgCIAEoDRITCgthZnRlcl9zdGFydBgDIAEoDRITCgthZnRlcl9saW5lcxgEIAEoDRIgCgVsaW5lcxgFIAMoCzIRLnVyZC52aWV3LnYxLkxpbmUiZwoETGluZRIjCgRraW5kGAEgASgOMhUudXJkLnZpZXcudjEuTGluZUtpbmQSDAoEdGV4dBgCIAEoCRIQCgNyYXcYAyABKAxIAIgBARISCgpub19uZXdsaW5lGAQgASgIQgYKBF9yYXciIgoOUmVzb2x2ZVJlcXVlc3QSEAoIcmV2aXNpb24YASABKAkiwQEKD1Jlc29sdmVSZXNwb25zZRIkCgljaGFuZ2VzZXQYASABKAsyDy51cmQudmlldy52MS5JZEgAEicKB2ludmFsaWQYAiABKAsyFC51cmQudmlldy52MS5JbnZhbGlkSAASJwoHdW5rbm93bhgDIAEoCzIULnVyZC52aWV3LnYxLlVua25vd25IABIrCglhbWJpZ3VvdXMYBCABKAsyFi51cmQudmlldy52MS5BbWJpZ3VvdXNIAEIJCgdvdXRjb21lIi0KB0ludmFsaWQSEAoIcG9zaXRpb24YASABKA0SEAoIZXhwZWN0ZWQYAiABKAkiVAoHVW5rbm93bhIqCgZyZWFzb24YASABKA4yGi51cmQudmlldy52MS5Vbmtub3duUmVhc29uEh0KBGZyb20YAiABKAsyDy51cmQudmlldy52MS5JZCJNCglBbWJpZ3VvdXMSDQoFZm9ybXMYASADKAkSIwoHbWF0Y2hlcxgCIAMoCzISLnVyZC52aWV3LnYxLk1hdGNoEgwKBG1vcmUYAyABKAgiUQoFTWF0Y2gSIgoJY2hhbmdlc2V0GAEgASgLMg8udXJkLnZpZXcudjEuSWQSFgoJc291cmNlX2lkGAIgASgJSACIAQFCDAoKX3NvdXJjZV9pZCptCghGaWxlS2luZBIZChVGSUxFX0tJTkRfVU5TUEVDSUZJRUQQABIVChFGSUxFX0tJTkRfUkVHVUxBUhABEhgKFEZJTEVfS0lORF9FWEVDVVRBQkxFEAISFQoRRklMRV9LSU5EX1NZTUxJTksQAyqbAQoGQ2hhbmdlEhYKEkNIQU5HRV9VTlNQRUNJRklFRBAAEhAKDENIQU5HRV9BRERFRBABEhIKDkNIQU5HRV9SRU1PVkVEEAISEwoPQ0hBTkdFX01PRElGSUVEEAMSFwoTQ0hBTkdFX01PREVfQ0hBTkdFRBAEEhIKDkNIQU5HRV9SRU5BTUVEEAUSEQoNQ0hBTkdFX0NPUElFRBAGKsIBCgdPbWl0dGVkEhAKDE9NSVRURURfTk9ORRAAEhIKDk9NSVRURURfQklOQVJZEAESFQoRT01JVFRFRF9UT09fTEFSR0UQAhIaChZPTUlUVEVEX1RPT19NQU5ZX0xJTkVTEAMSFgoST01JVFRFRF9QQUdFX0ZJTEVTEAQSFgoST01JVFRFRF9QQUdFX0xJTkVTEAUSFgoST01JVFRFRF9QQUdFX0JZVEVTEAYSFgoST01JVFRFRF9SRVNUUklDVEVEEAcqTwoITGluZUtpbmQSFwoTTElORV9LSU5EX1VOQ0hBTkdFRBAAEhMKD0xJTkVfS0lORF9BRERFRBABEhUKEUxJTkVfS0lORF9SRU1PVkVEEAIqnQIKDVVua25vd25SZWFzb24SHgoaVU5LTk9XTl9SRUFTT05fVU5TUEVDSUZJRUQQABIdChlVTktOT1dOX1JFQVNPTl9OT19ISVNUT1JZEAESGwoXVU5LTk9XTl9SRUFTT05fTk9fTUFUQ0gQAhIaChZVTktOT1dOX1JFQVNPTl9OT19OQU1FEAMSGQoVVU5LTk9XTl9SRUFTT05fTk9fUkVGEAQSGQoVVU5LTk9XTl9SRUFTT05fTk9fVEFHEAUSIQodVU5LTk9XTl9SRUFTT05fVU5LTk9XTl9TT1VSQ0UQBhIdChlVTktOT1dOX1JFQVNPTl9OT1RfTUFQUEVEEAcSHAoYVU5LTk9XTl9SRUFTT05fUEFTVF9ST09UEAgysgIKBFZpZXcSUgoKQ2hhbmdlc2V0cxIeLnVyZC52aWV3LnYxLkNoYW5nZXNldHNSZXF1ZXN0Gh8udXJkLnZpZXcudjEuQ2hhbmdlc2V0c1Jlc3BvbnNlIgOQAgESSQoHSGlzdG9yeRIbLnVyZC52aWV3LnYxLkhpc3RvcnlSZXF1ZXN0GhwudXJkLnZpZXcudjEuSGlzdG9yeVJlc3BvbnNlIgOQAgESQAoERGlmZhIYLnVyZC52aWV3LnYxLkRpZmZSZXF1ZXN0GhkudXJkLnZpZXcudjEuRGlmZlJlc3BvbnNlIgOQAgESSQoHUmVzb2x2ZRIbLnVyZC52aWV3LnYxLlJlc29sdmVSZXF1ZXN0GhwudXJkLnZpZXcudjEuUmVzb2x2ZVJlc3BvbnNlIgOQAgFiBnByb3RvMw");
+  fileDesc("ChZ1cmQvdmlldy92MS92aWV3LnByb3RvEgt1cmQudmlldy52MSIgCgJJZBINCgV2YWx1ZRgBIAEoDBILCgNoZXgYAiABKAkiPwoEVGltZRIPCgdzZWNvbmRzGAEgASgDEg4KBm1pbGxpcxgCIAEoDRIWCg5vZmZzZXRfbWludXRlcxgDIAEoBSJGCgZQZXJzb24SDAoEbmFtZRgBIAEoCRINCgVlbWFpbBgCIAEoCRIfCgR0aW1lGAMgASgLMhEudXJkLnZpZXcudjEuVGltZSI+CgpGaWxlQ291bnRzEhAKCG1vZGlmaWVkGAEgASgEEg0KBWFkZGVkGAIgASgEEg8KB3JlbW92ZWQYAyABKAQimgIKCUNoYW5nZXNldBIbCgJpZBgBIAEoCzIPLnVyZC52aWV3LnYxLklkEiAKB3BhcmVudHMYAiADKAsyDy51cmQudmlldy52MS5JZBIjCgZhdXRob3IYAyABKAsyEy51cmQudmlldy52MS5QZXJzb24SJgoJY29tbWl0dGVyGAQgASgLMhMudXJkLnZpZXcudjEuUGVyc29uEg8KB21lc3NhZ2UYBSABKAkSJgoFZmlsZXMYBiABKAsyFy51cmQudmlldy52MS5GaWxlQ291bnRzEiUKBmNoYW5nZRgHIAEoCzIVLnVyZC52aWV3LnYxLkNoYW5nZUlkEiEKBWFnZW50GAggASgLMhIudXJkLnZpZXcudjEuQWdlbnQiUAoFQWdlbnQSDQoFbW9kZWwYASABKAkSDwoCaWQYAiABKAlIAIgBARIUCgdwcm9ncmFtGAMgASgJSAGIAQFCBQoDX2lkQgoKCF9wcm9ncmFtIicKCENoYW5nZUlkEg0KBXZhbHVlGAEgASgMEgwKBHRleHQYAiABKAkiUgoMSGlzdG9yeVJhbmdlEiAKB2luY2x1ZGUYASADKAsyDy51cmQudmlldy52MS5JZBIgCgdleGNsdWRlGAIgAygLMg8udXJkLnZpZXcudjEuSWQiIAoRQ2hhbmdlc2V0c1JlcXVlc3QSCwoDaWRzGAEgAygMIkUKEkNoYW5nZXNldHNSZXNwb25zZRIvCgpjaGFuZ2VzZXRzGAEgAygLMhsudXJkLnZpZXcudjEuTWF5YmVDaGFuZ2VzZXQiOwoOTWF5YmVDaGFuZ2VzZXQSKQoJY2hhbmdlc2V0GAEgASgLMhYudXJkLnZpZXcudjEuQ2hhbmdlc2V0Il0KDkhpc3RvcnlSZXF1ZXN0Eg8KB2luY2x1ZGUYASADKAwSDwoHZXhjbHVkZRgCIAMoDBINCgVsaW1pdBgDIAEoBBIRCgRwYXRoGAQgASgJSACIAQFCBwoFX3BhdGgiZgoPSGlzdG9yeVJlc3BvbnNlEioKCmNoYW5nZXNldHMYASADKAsyFi51cmQudmlldy52MS5DaGFuZ2VzZXQSJwoEcmVzdBgCIAEoCzIZLnVyZC52aWV3LnYxLkhpc3RvcnlSYW5nZSKEAQoLRGlmZlJlcXVlc3QSEQoEZnJvbRgBIAEoDEgAiAEBEgoKAnRvGAIgASgMEhIKBWFmdGVyGAMgASgJSAGIAQESDQoFbGltaXQYBCABKAQSFAoHY29udGV4dBgFIAEoDUgCiAEBQgcKBV9mcm9tQggKBl9hZnRlckIKCghfY29udGV4dCKnAQoMRGlmZlJlc3BvbnNlEh0KBGZyb20YASABKAsyDy51cmQudmlldy52MS5JZBIbCgJ0bxgCIAEoCzIPLnVyZC52aWV3LnYxLklkEiQKBWZpbGVzGAMgAygLMhUudXJkLnZpZXcudjEuRmlsZURpZmYSDAoEbW9yZRgEIAEoCBInCgZsaW1pdHMYBSABKAsyFy51cmQudmlldy52MS5EaWZmTGltaXRzImEKCkRpZmZMaW1pdHMSDQoFZmlsZXMYASABKAQSDQoFbGluZXMYAiABKAQSEgoKZmlsZV9saW5lcxgDIAEoBBISCgpmaWxlX2J5dGVzGAQgASgEEg0KBWJ5dGVzGAUgASgEIl8KCEZpbGVTaWRlEiAKB2NvbnRlbnQYASABKAsyDy51cmQudmlldy52MS5JZBIMCgRzaXplGAIgASgEEiMKBGtpbmQYAyABKA4yFS51cmQudmlldy52MS5GaWxlS2luZCKlAgoIRmlsZURpZmYSDAoEcGF0aBgBIAEoCRIjCgZjaGFuZ2UYAiABKA4yEy51cmQudmlldy52MS5DaGFuZ2USJQoGYmVmb3JlGAMgASgLMhUudXJkLnZpZXcudjEuRmlsZVNpZGUSJAoFYWZ0ZXIYBCABKAsyFS51cmQudmlldy52MS5GaWxlU2lkZRIWCglmcm9tX3BhdGgYBSABKAlIAIgBARIlCgdvbWl0dGVkGAYgASgOMhQudXJkLnZpZXcudjEuT21pdHRlZBIgCgVodW5rcxgHIAMoCzIRLnVyZC52aWV3LnYxLkh1bmsSEwoLYWRkZWRfbGluZXMYCCABKA0SFQoNcmVtb3ZlZF9saW5lcxgJIAEoDUIMCgpfZnJvbV9wYXRoIn4KBEh1bmsSFAoMYmVmb3JlX3N0YXJ0GAEgASgNEhQKDGJlZm9yZV9saW5lcxgCIAEoDRITCgthZnRlcl9zdGFydBgDIAEoDRITCgthZnRlcl9saW5lcxgEIAEoDRIgCgVsaW5lcxgFIAMoCzIRLnVyZC52aWV3LnYxLkxpbmUiZwoETGluZRIjCgRraW5kGAEgASgOMhUudXJkLnZpZXcudjEuTGluZUtpbmQSDAoEdGV4dBgCIAEoCRIQCgNyYXcYAyABKAxIAIgBARISCgpub19uZXdsaW5lGAQgASgIQgYKBF9yYXciIgoOUmVzb2x2ZVJlcXVlc3QSEAoIcmV2aXNpb24YASABKAkiwQEKD1Jlc29sdmVSZXNwb25zZRIkCgljaGFuZ2VzZXQYASABKAsyDy51cmQudmlldy52MS5JZEgAEicKB2ludmFsaWQYAiABKAsyFC51cmQudmlldy52MS5JbnZhbGlkSAASJwoHdW5rbm93bhgDIAEoCzIULnVyZC52aWV3LnYxLlVua25vd25IABIrCglhbWJpZ3VvdXMYBCABKAsyFi51cmQudmlldy52MS5BbWJpZ3VvdXNIAEIJCgdvdXRjb21lIi0KB0ludmFsaWQSEAoIcG9zaXRpb24YASABKA0SEAoIZXhwZWN0ZWQYAiABKAkiVAoHVW5rbm93bhIqCgZyZWFzb24YASABKA4yGi51cmQudmlldy52MS5Vbmtub3duUmVhc29uEh0KBGZyb20YAiABKAsyDy51cmQudmlldy52MS5JZCJNCglBbWJpZ3VvdXMSDQoFZm9ybXMYASADKAkSIwoHbWF0Y2hlcxgCIAMoCzISLnVyZC52aWV3LnYxLk1hdGNoEgwKBG1vcmUYAyABKAgiUQoFTWF0Y2gSIgoJY2hhbmdlc2V0GAEgASgLMg8udXJkLnZpZXcudjEuSWQSFgoJc291cmNlX2lkGAIgASgJSACIAQFCDAoKX3NvdXJjZV9pZCptCghGaWxlS2luZBIZChVGSUxFX0tJTkRfVU5TUEVDSUZJRUQQABIVChFGSUxFX0tJTkRfUkVHVUxBUhABEhgKFEZJTEVfS0lORF9FWEVDVVRBQkxFEAISFQoRRklMRV9LSU5EX1NZTUxJTksQAyqbAQoGQ2hhbmdlEhYKEkNIQU5HRV9VTlNQRUNJRklFRBAAEhAKDENIQU5HRV9BRERFRBABEhIKDkNIQU5HRV9SRU1PVkVEEAISEwoPQ0hBTkdFX01PRElGSUVEEAMSFwoTQ0hBTkdFX01PREVfQ0hBTkdFRBAEEhIKDkNIQU5HRV9SRU5BTUVEEAUSEQoNQ0hBTkdFX0NPUElFRBAGKsIBCgdPbWl0dGVkEhAKDE9NSVRURURfTk9ORRAAEhIKDk9NSVRURURfQklOQVJZEAESFQoRT01JVFRFRF9UT09fTEFSR0UQAhIaChZPTUlUVEVEX1RPT19NQU5ZX0xJTkVTEAMSFgoST01JVFRFRF9QQUdFX0ZJTEVTEAQSFgoST01JVFRFRF9QQUdFX0xJTkVTEAUSFgoST01JVFRFRF9QQUdFX0JZVEVTEAYSFgoST01JVFRFRF9SRVNUUklDVEVEEAcqTwoITGluZUtpbmQSFwoTTElORV9LSU5EX1VOQ0hBTkdFRBAAEhMKD0xJTkVfS0lORF9BRERFRBABEhUKEUxJTkVfS0lORF9SRU1PVkVEEAIqnQIKDVVua25vd25SZWFzb24SHgoaVU5LTk9XTl9SRUFTT05fVU5TUEVDSUZJRUQQABIdChlVTktOT1dOX1JFQVNPTl9OT19ISVNUT1JZEAESGwoXVU5LTk9XTl9SRUFTT05fTk9fTUFUQ0gQAhIaChZVTktOT1dOX1JFQVNPTl9OT19OQU1FEAMSGQoVVU5LTk9XTl9SRUFTT05fTk9fUkVGEAQSGQoVVU5LTk9XTl9SRUFTT05fTk9fVEFHEAUSIQodVU5LTk9XTl9SRUFTT05fVU5LTk9XTl9TT1VSQ0UQBhIdChlVTktOT1dOX1JFQVNPTl9OT1RfTUFQUEVEEAcSHAoYVU5LTk9XTl9SRUFTT05fUEFTVF9ST09UEAgysgIKBFZpZXcSUgoKQ2hhbmdlc2V0cxIeLnVyZC52aWV3LnYxLkNoYW5nZXNldHNSZXF1ZXN0Gh8udXJkLnZpZXcudjEuQ2hhbmdlc2V0c1Jlc3BvbnNlIgOQAgESSQoHSGlzdG9yeRIbLnVyZC52aWV3LnYxLkhpc3RvcnlSZXF1ZXN0GhwudXJkLnZpZXcudjEuSGlzdG9yeVJlc3BvbnNlIgOQAgESQAoERGlmZhIYLnVyZC52aWV3LnYxLkRpZmZSZXF1ZXN0GhkudXJkLnZpZXcudjEuRGlmZlJlc3BvbnNlIgOQAgESSQoHUmVzb2x2ZRIbLnVyZC52aWV3LnYxLlJlc29sdmVSZXF1ZXN0GhwudXJkLnZpZXcudjEuUmVzb2x2ZVJlc3BvbnNlIgOQAgFiBnByb3RvMw");
 
 /**
  * An id: its bytes, and its display form.
@@ -230,6 +230,14 @@ export type Changeset = Message<"urd.view.v1.Changeset"> & {
    * @generated from field: urd.view.v1.ChangeId change = 7;
    */
   change?: ChangeId | undefined;
+
+  /**
+   * The agent that made it, as the changeset records it: absent when a person made it alone,
+   * or when what it records names no model.
+   *
+   * @generated from field: urd.view.v1.Agent agent = 8;
+   */
+  agent?: Agent | undefined;
 };
 
 /**
@@ -238,6 +246,41 @@ export type Changeset = Message<"urd.view.v1.Changeset"> & {
  */
 export const ChangesetSchema: GenMessage<Changeset> = /*@__PURE__*/
   messageDesc(file_urd_view_v1_view, 4);
+
+/**
+ * An agent, as it declared itself when it made a changeset: declared, not proven.
+ *
+ * @generated from message urd.view.v1.Agent
+ */
+export type Agent = Message<"urd.view.v1.Agent"> & {
+  /**
+   * Its model, exactly `provider,family,version`, as `acme,large,2.1`.
+   *
+   * @generated from field: string model = 1;
+   */
+  model: string;
+
+  /**
+   * Its id, which tells two agents of one user apart; absent if it gave none.
+   *
+   * @generated from field: optional string id = 2;
+   */
+  id?: string | undefined;
+
+  /**
+   * Its program with its version, as `acme-cli/3.1`; absent if it gave none.
+   *
+   * @generated from field: optional string program = 3;
+   */
+  program?: string | undefined;
+};
+
+/**
+ * Describes the message urd.view.v1.Agent.
+ * Use `create(AgentSchema)` to create a new message.
+ */
+export const AgentSchema: GenMessage<Agent> = /*@__PURE__*/
+  messageDesc(file_urd_view_v1_view, 5);
 
 /**
  * The id of a change: its bytes, and its display form.
@@ -266,7 +309,7 @@ export type ChangeId = Message<"urd.view.v1.ChangeId"> & {
  * Use `create(ChangeIdSchema)` to create a new message.
  */
 export const ChangeIdSchema: GenMessage<ChangeId> = /*@__PURE__*/
-  messageDesc(file_urd_view_v1_view, 5);
+  messageDesc(file_urd_view_v1_view, 6);
 
 /**
  * A range of history: the changesets of `include` and their ancestors, but those of
@@ -295,7 +338,7 @@ export type HistoryRange = Message<"urd.view.v1.HistoryRange"> & {
  * Use `create(HistoryRangeSchema)` to create a new message.
  */
 export const HistoryRangeSchema: GenMessage<HistoryRange> = /*@__PURE__*/
-  messageDesc(file_urd_view_v1_view, 6);
+  messageDesc(file_urd_view_v1_view, 7);
 
 /**
  * What `Changesets` is given.
@@ -316,7 +359,7 @@ export type ChangesetsRequest = Message<"urd.view.v1.ChangesetsRequest"> & {
  * Use `create(ChangesetsRequestSchema)` to create a new message.
  */
 export const ChangesetsRequestSchema: GenMessage<ChangesetsRequest> = /*@__PURE__*/
-  messageDesc(file_urd_view_v1_view, 7);
+  messageDesc(file_urd_view_v1_view, 8);
 
 /**
  * What `Changesets` answers.
@@ -337,7 +380,7 @@ export type ChangesetsResponse = Message<"urd.view.v1.ChangesetsResponse"> & {
  * Use `create(ChangesetsResponseSchema)` to create a new message.
  */
 export const ChangesetsResponseSchema: GenMessage<ChangesetsResponse> = /*@__PURE__*/
-  messageDesc(file_urd_view_v1_view, 8);
+  messageDesc(file_urd_view_v1_view, 9);
 
 /**
  * A changeset, or none for an id the repository does not know.
@@ -358,7 +401,7 @@ export type MaybeChangeset = Message<"urd.view.v1.MaybeChangeset"> & {
  * Use `create(MaybeChangesetSchema)` to create a new message.
  */
 export const MaybeChangesetSchema: GenMessage<MaybeChangeset> = /*@__PURE__*/
-  messageDesc(file_urd_view_v1_view, 9);
+  messageDesc(file_urd_view_v1_view, 10);
 
 /**
  * What `History` is given.
@@ -401,7 +444,7 @@ export type HistoryRequest = Message<"urd.view.v1.HistoryRequest"> & {
  * Use `create(HistoryRequestSchema)` to create a new message.
  */
 export const HistoryRequestSchema: GenMessage<HistoryRequest> = /*@__PURE__*/
-  messageDesc(file_urd_view_v1_view, 10);
+  messageDesc(file_urd_view_v1_view, 11);
 
 /**
  * What `History` answers.
@@ -432,7 +475,7 @@ export type HistoryResponse = Message<"urd.view.v1.HistoryResponse"> & {
  * Use `create(HistoryResponseSchema)` to create a new message.
  */
 export const HistoryResponseSchema: GenMessage<HistoryResponse> = /*@__PURE__*/
-  messageDesc(file_urd_view_v1_view, 11);
+  messageDesc(file_urd_view_v1_view, 12);
 
 /**
  * What `Diff` is given.
@@ -482,7 +525,7 @@ export type DiffRequest = Message<"urd.view.v1.DiffRequest"> & {
  * Use `create(DiffRequestSchema)` to create a new message.
  */
 export const DiffRequestSchema: GenMessage<DiffRequest> = /*@__PURE__*/
-  messageDesc(file_urd_view_v1_view, 12);
+  messageDesc(file_urd_view_v1_view, 13);
 
 /**
  * What `Diff` answers.
@@ -533,7 +576,7 @@ export type DiffResponse = Message<"urd.view.v1.DiffResponse"> & {
  * Use `create(DiffResponseSchema)` to create a new message.
  */
 export const DiffResponseSchema: GenMessage<DiffResponse> = /*@__PURE__*/
-  messageDesc(file_urd_view_v1_view, 13);
+  messageDesc(file_urd_view_v1_view, 14);
 
 /**
  * The limits the hunks of a page of a diff are held to. A file past one is named, with
@@ -585,7 +628,7 @@ export type DiffLimits = Message<"urd.view.v1.DiffLimits"> & {
  * Use `create(DiffLimitsSchema)` to create a new message.
  */
 export const DiffLimitsSchema: GenMessage<DiffLimits> = /*@__PURE__*/
-  messageDesc(file_urd_view_v1_view, 14);
+  messageDesc(file_urd_view_v1_view, 15);
 
 /**
  * One side of a file that differs: what a changeset holds at the path.
@@ -620,7 +663,7 @@ export type FileSide = Message<"urd.view.v1.FileSide"> & {
  * Use `create(FileSideSchema)` to create a new message.
  */
 export const FileSideSchema: GenMessage<FileSide> = /*@__PURE__*/
-  messageDesc(file_urd_view_v1_view, 15);
+  messageDesc(file_urd_view_v1_view, 16);
 
 /**
  * A file that differs between two changesets.
@@ -698,7 +741,7 @@ export type FileDiff = Message<"urd.view.v1.FileDiff"> & {
  * Use `create(FileDiffSchema)` to create a new message.
  */
 export const FileDiffSchema: GenMessage<FileDiff> = /*@__PURE__*/
-  messageDesc(file_urd_view_v1_view, 16);
+  messageDesc(file_urd_view_v1_view, 17);
 
 /**
  * A hunk: a range of lines of each side, which holds one or more changes and the
@@ -750,7 +793,7 @@ export type Hunk = Message<"urd.view.v1.Hunk"> & {
  * Use `create(HunkSchema)` to create a new message.
  */
 export const HunkSchema: GenMessage<Hunk> = /*@__PURE__*/
-  messageDesc(file_urd_view_v1_view, 17);
+  messageDesc(file_urd_view_v1_view, 18);
 
 /**
  * A line of a hunk.
@@ -793,7 +836,7 @@ export type Line = Message<"urd.view.v1.Line"> & {
  * Use `create(LineSchema)` to create a new message.
  */
 export const LineSchema: GenMessage<Line> = /*@__PURE__*/
-  messageDesc(file_urd_view_v1_view, 18);
+  messageDesc(file_urd_view_v1_view, 19);
 
 /**
  * What `Resolve` is given.
@@ -817,7 +860,7 @@ export type ResolveRequest = Message<"urd.view.v1.ResolveRequest"> & {
  * Use `create(ResolveRequestSchema)` to create a new message.
  */
 export const ResolveRequestSchema: GenMessage<ResolveRequest> = /*@__PURE__*/
-  messageDesc(file_urd_view_v1_view, 19);
+  messageDesc(file_urd_view_v1_view, 20);
 
 /**
  * What `Resolve` answers.
@@ -870,7 +913,7 @@ export type ResolveResponse = Message<"urd.view.v1.ResolveResponse"> & {
  * Use `create(ResolveResponseSchema)` to create a new message.
  */
 export const ResolveResponseSchema: GenMessage<ResolveResponse> = /*@__PURE__*/
-  messageDesc(file_urd_view_v1_view, 20);
+  messageDesc(file_urd_view_v1_view, 21);
 
 /**
  * Why a text is not a revision.
@@ -899,7 +942,7 @@ export type Invalid = Message<"urd.view.v1.Invalid"> & {
  * Use `create(InvalidSchema)` to create a new message.
  */
 export const InvalidSchema: GenMessage<Invalid> = /*@__PURE__*/
-  messageDesc(file_urd_view_v1_view, 21);
+  messageDesc(file_urd_view_v1_view, 22);
 
 /**
  * A revision that names no changeset.
@@ -928,7 +971,7 @@ export type Unknown = Message<"urd.view.v1.Unknown"> & {
  * Use `create(UnknownSchema)` to create a new message.
  */
 export const UnknownSchema: GenMessage<Unknown> = /*@__PURE__*/
-  messageDesc(file_urd_view_v1_view, 22);
+  messageDesc(file_urd_view_v1_view, 23);
 
 /**
  * A revision that names more than one thing: a ref and a tag, or the start of several
@@ -965,7 +1008,7 @@ export type Ambiguous = Message<"urd.view.v1.Ambiguous"> & {
  * Use `create(AmbiguousSchema)` to create a new message.
  */
 export const AmbiguousSchema: GenMessage<Ambiguous> = /*@__PURE__*/
-  messageDesc(file_urd_view_v1_view, 23);
+  messageDesc(file_urd_view_v1_view, 24);
 
 /**
  * A changeset whose id, or the id of whose commit in a source, starts with the digits of
@@ -995,7 +1038,7 @@ export type Match = Message<"urd.view.v1.Match"> & {
  * Use `create(MatchSchema)` to create a new message.
  */
 export const MatchSchema: GenMessage<Match> = /*@__PURE__*/
-  messageDesc(file_urd_view_v1_view, 24);
+  messageDesc(file_urd_view_v1_view, 25);
 
 /**
  * The kind of a file. No file is of the kind 0: a file's kind is always written, in JSON

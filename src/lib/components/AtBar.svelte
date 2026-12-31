@@ -8,6 +8,7 @@
 	import type { At } from '#lib/types.ts';
 	import type { Names } from '#lib/revisions.ts';
 	import Revisions from './Revisions.svelte';
+	import Author from './Author.svelte';
 	import Time from './Time.svelte';
 
 	let {
@@ -38,7 +39,7 @@
 		{c.summary || '(no message)'}
 	</a>
 	<span class="meta">
-		<span>{c.author.name}</span>
+		<Author of={c} />
 		<Time person={c.author} {now} />
 		<a class="mono plain" href={href({ repo, view: 'changeset', rev: c.id })}>{shortId(c.id)}</a>
 		{#if permalink && !isFullId(at.rev)}
