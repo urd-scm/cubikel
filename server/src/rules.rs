@@ -15,6 +15,8 @@ pub const MAX_ABOUT: usize = 160;
 pub const MAX_TITLE: usize = 200;
 /// The most bytes of the message of a review.
 pub const MAX_MESSAGE: usize = 65_536;
+/// The most comments a review holds: its page shows them all.
+pub const MAX_COMMENTS: i32 = 1000;
 /// The most bytes of a repository's name, as on the Urd server.
 const MAX_REPOSITORY: usize = 255;
 

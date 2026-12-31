@@ -16,7 +16,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file forge/reviews/v1/reviews.proto.
  */
 export const file_forge_reviews_v1_reviews: GenFile = /*@__PURE__*/
-  fileDesc("Ch5mb3JnZS9yZXZpZXdzL3YxL3Jldmlld3MucHJvdG8SEGZvcmdlLnJldmlld3MudjEihgIKBlJldmlldxISCgpyZXBvc2l0b3J5GAEgASgJEg4KBm51bWJlchgCIAEoDRINCgV0aXRsZRgDIAEoCRIPCgdtZXNzYWdlGAQgASgJEg4KBmF1dGhvchgFIAEoCRIRCgl3b3Jrc3BhY2UYBiABKAkSDAoEb250bxgHIAEoCRImCgVzdGF0ZRgIIAEoDjIXLmZvcmdlLnJldmlld3MudjEuU3RhdGUSDAoEbWFkZRgJIAEoAxISCgVlbmRlZBgKIAEoA0gAiAEBEhUKCGVuZGVkX2J5GAsgASgJSAGIAQESDwoHdmVyc2lvbhgMIAEoDUIICgZfZW5kZWRCCwoJX2VuZGVkX2J5Il4KB1ZlcnNpb24SDgoGbnVtYmVyGAEgASgNEhkKEXdvcmtzcGFjZV92ZXJzaW9uGAIgASgEEgwKBGhlYWQYAyABKAwSDAoEYmFzZRgEIAEoDBIMCgRtYWRlGAUgASgDImEKCkFza1JlcXVlc3QSEgoKcmVwb3NpdG9yeRgBIAEoCRIRCgl3b3Jrc3BhY2UYAiABKAkSDAoEb250bxgDIAEoCRINCgV0aXRsZRgEIAEoCRIPCgdtZXNzYWdlGAUgASgJIjcKC0Fza1Jlc3BvbnNlEigKBnJldmlldxgBIAEoCzIYLmZvcmdlLnJldmlld3MudjEuUmV2aWV3ImcKC0xpc3RSZXF1ZXN0EhIKCnJlcG9zaXRvcnkYASABKAkSJgoFc3RhdGUYAiABKA4yFy5mb3JnZS5yZXZpZXdzLnYxLlN0YXRlEg0KBWJlbG93GAMgASgNEg0KBWxpbWl0GAQgASgNInUKDExpc3RSZXNwb25zZRIpCgdyZXZpZXdzGAEgAygLMhguZm9yZ2UucmV2aWV3cy52MS5SZXZpZXcSDAoEbW9yZRgCIAEoCBIMCgRvcGVuGAMgASgNEg4KBmxhbmRlZBgEIAEoDRIOCgZjbG9zZWQYBSABKA0iMQoLU2hvd1JlcXVlc3QSEgoKcmVwb3NpdG9yeRgBIAEoCRIOCgZudW1iZXIYAiABKA0idwoMU2hvd1Jlc3BvbnNlEigKBnJldmlldxgBIAEoCzIYLmZvcmdlLnJldmlld3MudjEuUmV2aWV3EisKCHZlcnNpb25zGAIgAygLMhkuZm9yZ2UucmV2aWV3cy52MS5WZXJzaW9uEhAKCGNsb3NhYmxlGAMgASgIIjIKDENsb3NlUmVxdWVzdBISCgpyZXBvc2l0b3J5GAEgASgJEg4KBm51bWJlchgCIAEoDSI5Cg1DbG9zZVJlc3BvbnNlEigKBnJldmlldxgBIAEoCzIYLmZvcmdlLnJldmlld3MudjEuUmV2aWV3KlIKBVN0YXRlEhUKEVNUQVRFX1VOU1BFQ0lGSUVEEAASDgoKU1RBVEVfT1BFThABEhAKDFNUQVRFX0xBTkRFRBACEhAKDFNUQVRFX0NMT1NFRBADMqUCCgdSZXZpZXdzEkIKA0FzaxIcLmZvcmdlLnJldmlld3MudjEuQXNrUmVxdWVzdBodLmZvcmdlLnJldmlld3MudjEuQXNrUmVzcG9uc2USRQoETGlzdBIdLmZvcmdlLnJldmlld3MudjEuTGlzdFJlcXVlc3QaHi5mb3JnZS5yZXZpZXdzLnYxLkxpc3RSZXNwb25zZRJFCgRTaG93Eh0uZm9yZ2UucmV2aWV3cy52MS5TaG93UmVxdWVzdBoeLmZvcmdlLnJldmlld3MudjEuU2hvd1Jlc3BvbnNlEkgKBUNsb3NlEh4uZm9yZ2UucmV2aWV3cy52MS5DbG9zZVJlcXVlc3QaHy5mb3JnZS5yZXZpZXdzLnYxLkNsb3NlUmVzcG9uc2ViBnByb3RvMw");
+  fileDesc("Ch5mb3JnZS9yZXZpZXdzL3YxL3Jldmlld3MucHJvdG8SEGZvcmdlLnJldmlld3MudjEinAIKBlJldmlldxISCgpyZXBvc2l0b3J5GAEgASgJEg4KBm51bWJlchgCIAEoDRINCgV0aXRsZRgDIAEoCRIPCgdtZXNzYWdlGAQgASgJEg4KBmF1dGhvchgFIAEoCRIRCgl3b3Jrc3BhY2UYBiABKAkSDAoEb250bxgHIAEoCRImCgVzdGF0ZRgIIAEoDjIXLmZvcmdlLnJldmlld3MudjEuU3RhdGUSDAoEbWFkZRgJIAEoAxISCgVlbmRlZBgKIAEoA0gAiAEBEhUKCGVuZGVkX2J5GAsgASgJSAGIAQESDwoHdmVyc2lvbhgMIAEoDRIUCgxvcGVuX3RocmVhZHMYDSABKA1CCAoGX2VuZGVkQgsKCV9lbmRlZF9ieSJeCgdWZXJzaW9uEg4KBm51bWJlchgBIAEoDRIZChF3b3Jrc3BhY2VfdmVyc2lvbhgCIAEoBBIMCgRoZWFkGAMgASgMEgwKBGJhc2UYBCABKAwSDAoEbWFkZRgFIAEoAyJhCgpBc2tSZXF1ZXN0EhIKCnJlcG9zaXRvcnkYASABKAkSEQoJd29ya3NwYWNlGAIgASgJEgwKBG9udG8YAyABKAkSDQoFdGl0bGUYBCABKAkSDwoHbWVzc2FnZRgFIAEoCSI3CgtBc2tSZXNwb25zZRIoCgZyZXZpZXcYASABKAsyGC5mb3JnZS5yZXZpZXdzLnYxLlJldmlldyJnCgtMaXN0UmVxdWVzdBISCgpyZXBvc2l0b3J5GAEgASgJEiYKBXN0YXRlGAIgASgOMhcuZm9yZ2UucmV2aWV3cy52MS5TdGF0ZRINCgViZWxvdxgDIAEoDRINCgVsaW1pdBgEIAEoDSJ1CgxMaXN0UmVzcG9uc2USKQoHcmV2aWV3cxgBIAMoCzIYLmZvcmdlLnJldmlld3MudjEuUmV2aWV3EgwKBG1vcmUYAiABKAgSDAoEb3BlbhgDIAEoDRIOCgZsYW5kZWQYBCABKA0SDgoGY2xvc2VkGAUgASgNIjEKC1Nob3dSZXF1ZXN0EhIKCnJlcG9zaXRvcnkYASABKAkSDgoGbnVtYmVyGAIgASgNIncKDFNob3dSZXNwb25zZRIoCgZyZXZpZXcYASABKAsyGC5mb3JnZS5yZXZpZXdzLnYxLlJldmlldxIrCgh2ZXJzaW9ucxgCIAMoCzIZLmZvcmdlLnJldmlld3MudjEuVmVyc2lvbhIQCghjbG9zYWJsZRgDIAEoCCIyCgxDbG9zZVJlcXVlc3QSEgoKcmVwb3NpdG9yeRgBIAEoCRIOCgZudW1iZXIYAiABKA0iOQoNQ2xvc2VSZXNwb25zZRIoCgZyZXZpZXcYASABKAsyGC5mb3JnZS5yZXZpZXdzLnYxLlJldmlldyJECgVQbGFjZRIPCgd2ZXJzaW9uGAEgASgNEgwKBHBhdGgYAiABKAkSDgoGYmVmb3JlGAMgASgIEgwKBGxpbmUYBCABKA0iRQoHQ29tbWVudBIOCgZudW1iZXIYASABKA0SDgoGYXV0aG9yGAIgASgJEgwKBHRleHQYAyABKAkSDAoEbWFkZRgEIAEoAyLeAQoGVGhyZWFkEg4KBm51bWJlchgBIAEoDRImCgVwbGFjZRgCIAEoCzIXLmZvcmdlLnJldmlld3MudjEuUGxhY2USDQoFcXVvdGUYAyABKAkSKwoIY29tbWVudHMYBCADKAsyGS5mb3JnZS5yZXZpZXdzLnYxLkNvbW1lbnQSFQoIcmVzb2x2ZWQYBSABKANIAIgBARIYCgtyZXNvbHZlZF9ieRgGIAEoCUgBiAEBEhIKCnJlc29sdmFibGUYByABKAhCCwoJX3Jlc29sdmVkQg4KDF9yZXNvbHZlZF9ieSI0Cg5UaHJlYWRzUmVxdWVzdBISCgpyZXBvc2l0b3J5GAEgASgJEg4KBm51bWJlchgCIAEoDSI8Cg9UaHJlYWRzUmVzcG9uc2USKQoHdGhyZWFkcxgBIAMoCzIYLmZvcmdlLnJldmlld3MudjEuVGhyZWFkImoKDkNvbW1lbnRSZXF1ZXN0EhIKCnJlcG9zaXRvcnkYASABKAkSDgoGbnVtYmVyGAIgASgNEiYKBXBsYWNlGAMgASgLMhcuZm9yZ2UucmV2aWV3cy52MS5QbGFjZRIMCgR0ZXh0GAQgASgJIiIKD0NvbW1lbnRSZXNwb25zZRIPCgdjb21tZW50GAEgASgNIlEKDUFuc3dlclJlcXVlc3QSEgoKcmVwb3NpdG9yeRgBIAEoCRIOCgZudW1iZXIYAiABKA0SDgoGdGhyZWFkGAMgASgNEgwKBHRleHQYBCABKAkiIQoOQW5zd2VyUmVzcG9uc2USDwoHY29tbWVudBgBIAEoDSJWCg5SZXNvbHZlUmVxdWVzdBISCgpyZXBvc2l0b3J5GAEgASgJEg4KBm51bWJlchgCIAEoDRIOCgZ0aHJlYWQYAyABKA0SEAoIcmVzb2x2ZWQYBCABKAgiEQoPUmVzb2x2ZVJlc3BvbnNlKlIKBVN0YXRlEhUKEVNUQVRFX1VOU1BFQ0lGSUVEEAASDgoKU1RBVEVfT1BFThABEhAKDFNUQVRFX0xBTkRFRBACEhAKDFNUQVRFX0NMT1NFRBADMuIECgdSZXZpZXdzEkIKA0FzaxIcLmZvcmdlLnJldmlld3MudjEuQXNrUmVxdWVzdBodLmZvcmdlLnJldmlld3MudjEuQXNrUmVzcG9uc2USRQoETGlzdBIdLmZvcmdlLnJldmlld3MudjEuTGlzdFJlcXVlc3QaHi5mb3JnZS5yZXZpZXdzLnYxLkxpc3RSZXNwb25zZRJFCgRTaG93Eh0uZm9yZ2UucmV2aWV3cy52MS5TaG93UmVxdWVzdBoeLmZvcmdlLnJldmlld3MudjEuU2hvd1Jlc3BvbnNlEkgKBUNsb3NlEh4uZm9yZ2UucmV2aWV3cy52MS5DbG9zZVJlcXVlc3QaHy5mb3JnZS5yZXZpZXdzLnYxLkNsb3NlUmVzcG9uc2USTgoHVGhyZWFkcxIgLmZvcmdlLnJldmlld3MudjEuVGhyZWFkc1JlcXVlc3QaIS5mb3JnZS5yZXZpZXdzLnYxLlRocmVhZHNSZXNwb25zZRJOCgdDb21tZW50EiAuZm9yZ2UucmV2aWV3cy52MS5Db21tZW50UmVxdWVzdBohLmZvcmdlLnJldmlld3MudjEuQ29tbWVudFJlc3BvbnNlEksKBkFuc3dlchIfLmZvcmdlLnJldmlld3MudjEuQW5zd2VyUmVxdWVzdBogLmZvcmdlLnJldmlld3MudjEuQW5zd2VyUmVzcG9uc2USTgoHUmVzb2x2ZRIgLmZvcmdlLnJldmlld3MudjEuUmVzb2x2ZVJlcXVlc3QaIS5mb3JnZS5yZXZpZXdzLnYxLlJlc29sdmVSZXNwb25zZWIGcHJvdG8z");
 
 /**
  * @generated from message forge.reviews.v1.Review
@@ -95,6 +95,13 @@ export type Review = Message<"forge.reviews.v1.Review"> & {
    * @generated from field: uint32 version = 12;
    */
   version: number;
+
+  /**
+   * How many of its threads are not resolved.
+   *
+   * @generated from field: uint32 open_threads = 13;
+   */
+  openThreads: number;
 };
 
 /**
@@ -373,6 +380,327 @@ export const CloseResponseSchema: GenMessage<CloseResponse> = /*@__PURE__*/
   messageDesc(file_forge_reviews_v1_reviews, 9);
 
 /**
+ * A line of a file, at one version of a review.
+ *
+ * @generated from message forge.reviews.v1.Place
+ */
+export type Place = Message<"forge.reviews.v1.Place"> & {
+  /**
+   * @generated from field: uint32 version = 1;
+   */
+  version: number;
+
+  /**
+   * @generated from field: string path = 2;
+   */
+  path: string;
+
+  /**
+   * Whether it is of the file as it was at the base of the version, not at its head.
+   *
+   * @generated from field: bool before = 3;
+   */
+  before: boolean;
+
+  /**
+   * From 1.
+   *
+   * @generated from field: uint32 line = 4;
+   */
+  line: number;
+};
+
+/**
+ * Describes the message forge.reviews.v1.Place.
+ * Use `create(PlaceSchema)` to create a new message.
+ */
+export const PlaceSchema: GenMessage<Place> = /*@__PURE__*/
+  messageDesc(file_forge_reviews_v1_reviews, 10);
+
+/**
+ * @generated from message forge.reviews.v1.Comment
+ */
+export type Comment = Message<"forge.reviews.v1.Comment"> & {
+  /**
+   * From 1, over all the threads of the review.
+   *
+   * @generated from field: uint32 number = 1;
+   */
+  number: number;
+
+  /**
+   * @generated from field: string author = 2;
+   */
+  author: string;
+
+  /**
+   * In Markdown.
+   *
+   * @generated from field: string text = 3;
+   */
+  text: string;
+
+  /**
+   * @generated from field: int64 made = 4;
+   */
+  made: bigint;
+};
+
+/**
+ * Describes the message forge.reviews.v1.Comment.
+ * Use `create(CommentSchema)` to create a new message.
+ */
+export const CommentSchema: GenMessage<Comment> = /*@__PURE__*/
+  messageDesc(file_forge_reviews_v1_reviews, 11);
+
+/**
+ * @generated from message forge.reviews.v1.Thread
+ */
+export type Thread = Message<"forge.reviews.v1.Thread"> & {
+  /**
+   * The number of its first comment.
+   *
+   * @generated from field: uint32 number = 1;
+   */
+  number: number;
+
+  /**
+   * The line it is on; absent for the review as a whole.
+   *
+   * @generated from field: forge.reviews.v1.Place place = 2;
+   */
+  place?: Place | undefined;
+
+  /**
+   * The text of that line, cut if it is long.
+   *
+   * @generated from field: string quote = 3;
+   */
+  quote: string;
+
+  /**
+   * Oldest first, never empty.
+   *
+   * @generated from field: repeated forge.reviews.v1.Comment comments = 4;
+   */
+  comments: Comment[];
+
+  /**
+   * When it was resolved, and by whom; absent if it isn't.
+   *
+   * @generated from field: optional int64 resolved = 5;
+   */
+  resolved?: bigint | undefined;
+
+  /**
+   * @generated from field: optional string resolved_by = 6;
+   */
+  resolvedBy?: string | undefined;
+
+  /**
+   * Whether the caller may say that it is resolved, or isn't.
+   *
+   * @generated from field: bool resolvable = 7;
+   */
+  resolvable: boolean;
+};
+
+/**
+ * Describes the message forge.reviews.v1.Thread.
+ * Use `create(ThreadSchema)` to create a new message.
+ */
+export const ThreadSchema: GenMessage<Thread> = /*@__PURE__*/
+  messageDesc(file_forge_reviews_v1_reviews, 12);
+
+/**
+ * @generated from message forge.reviews.v1.ThreadsRequest
+ */
+export type ThreadsRequest = Message<"forge.reviews.v1.ThreadsRequest"> & {
+  /**
+   * @generated from field: string repository = 1;
+   */
+  repository: string;
+
+  /**
+   * @generated from field: uint32 number = 2;
+   */
+  number: number;
+};
+
+/**
+ * Describes the message forge.reviews.v1.ThreadsRequest.
+ * Use `create(ThreadsRequestSchema)` to create a new message.
+ */
+export const ThreadsRequestSchema: GenMessage<ThreadsRequest> = /*@__PURE__*/
+  messageDesc(file_forge_reviews_v1_reviews, 13);
+
+/**
+ * @generated from message forge.reviews.v1.ThreadsResponse
+ */
+export type ThreadsResponse = Message<"forge.reviews.v1.ThreadsResponse"> & {
+  /**
+   * @generated from field: repeated forge.reviews.v1.Thread threads = 1;
+   */
+  threads: Thread[];
+};
+
+/**
+ * Describes the message forge.reviews.v1.ThreadsResponse.
+ * Use `create(ThreadsResponseSchema)` to create a new message.
+ */
+export const ThreadsResponseSchema: GenMessage<ThreadsResponse> = /*@__PURE__*/
+  messageDesc(file_forge_reviews_v1_reviews, 14);
+
+/**
+ * @generated from message forge.reviews.v1.CommentRequest
+ */
+export type CommentRequest = Message<"forge.reviews.v1.CommentRequest"> & {
+  /**
+   * @generated from field: string repository = 1;
+   */
+  repository: string;
+
+  /**
+   * @generated from field: uint32 number = 2;
+   */
+  number: number;
+
+  /**
+   * Absent for the review as a whole.
+   *
+   * @generated from field: forge.reviews.v1.Place place = 3;
+   */
+  place?: Place | undefined;
+
+  /**
+   * @generated from field: string text = 4;
+   */
+  text: string;
+};
+
+/**
+ * Describes the message forge.reviews.v1.CommentRequest.
+ * Use `create(CommentRequestSchema)` to create a new message.
+ */
+export const CommentRequestSchema: GenMessage<CommentRequest> = /*@__PURE__*/
+  messageDesc(file_forge_reviews_v1_reviews, 15);
+
+/**
+ * @generated from message forge.reviews.v1.CommentResponse
+ */
+export type CommentResponse = Message<"forge.reviews.v1.CommentResponse"> & {
+  /**
+   * The number of the comment, and of its thread.
+   *
+   * @generated from field: uint32 comment = 1;
+   */
+  comment: number;
+};
+
+/**
+ * Describes the message forge.reviews.v1.CommentResponse.
+ * Use `create(CommentResponseSchema)` to create a new message.
+ */
+export const CommentResponseSchema: GenMessage<CommentResponse> = /*@__PURE__*/
+  messageDesc(file_forge_reviews_v1_reviews, 16);
+
+/**
+ * @generated from message forge.reviews.v1.AnswerRequest
+ */
+export type AnswerRequest = Message<"forge.reviews.v1.AnswerRequest"> & {
+  /**
+   * @generated from field: string repository = 1;
+   */
+  repository: string;
+
+  /**
+   * @generated from field: uint32 number = 2;
+   */
+  number: number;
+
+  /**
+   * @generated from field: uint32 thread = 3;
+   */
+  thread: number;
+
+  /**
+   * @generated from field: string text = 4;
+   */
+  text: string;
+};
+
+/**
+ * Describes the message forge.reviews.v1.AnswerRequest.
+ * Use `create(AnswerRequestSchema)` to create a new message.
+ */
+export const AnswerRequestSchema: GenMessage<AnswerRequest> = /*@__PURE__*/
+  messageDesc(file_forge_reviews_v1_reviews, 17);
+
+/**
+ * @generated from message forge.reviews.v1.AnswerResponse
+ */
+export type AnswerResponse = Message<"forge.reviews.v1.AnswerResponse"> & {
+  /**
+   * The number of the comment.
+   *
+   * @generated from field: uint32 comment = 1;
+   */
+  comment: number;
+};
+
+/**
+ * Describes the message forge.reviews.v1.AnswerResponse.
+ * Use `create(AnswerResponseSchema)` to create a new message.
+ */
+export const AnswerResponseSchema: GenMessage<AnswerResponse> = /*@__PURE__*/
+  messageDesc(file_forge_reviews_v1_reviews, 18);
+
+/**
+ * @generated from message forge.reviews.v1.ResolveRequest
+ */
+export type ResolveRequest = Message<"forge.reviews.v1.ResolveRequest"> & {
+  /**
+   * @generated from field: string repository = 1;
+   */
+  repository: string;
+
+  /**
+   * @generated from field: uint32 number = 2;
+   */
+  number: number;
+
+  /**
+   * @generated from field: uint32 thread = 3;
+   */
+  thread: number;
+
+  /**
+   * @generated from field: bool resolved = 4;
+   */
+  resolved: boolean;
+};
+
+/**
+ * Describes the message forge.reviews.v1.ResolveRequest.
+ * Use `create(ResolveRequestSchema)` to create a new message.
+ */
+export const ResolveRequestSchema: GenMessage<ResolveRequest> = /*@__PURE__*/
+  messageDesc(file_forge_reviews_v1_reviews, 19);
+
+/**
+ * @generated from message forge.reviews.v1.ResolveResponse
+ */
+export type ResolveResponse = Message<"forge.reviews.v1.ResolveResponse"> & {
+};
+
+/**
+ * Describes the message forge.reviews.v1.ResolveResponse.
+ * Use `create(ResolveResponseSchema)` to create a new message.
+ */
+export const ResolveResponseSchema: GenMessage<ResolveResponse> = /*@__PURE__*/
+  messageDesc(file_forge_reviews_v1_reviews, 20);
+
+/**
  * @generated from enum forge.reviews.v1.State
  */
 export enum State {
@@ -453,6 +781,48 @@ export const Reviews: GenService<{
     methodKind: "unary";
     input: typeof CloseRequestSchema;
     output: typeof CloseResponseSchema;
+  },
+  /**
+   * Every thread of a review, in the order they were started. Anyone may ask.
+   *
+   * @generated from rpc forge.reviews.v1.Reviews.Threads
+   */
+  threads: {
+    methodKind: "unary";
+    input: typeof ThreadsRequestSchema;
+    output: typeof ThreadsResponseSchema;
+  },
+  /**
+   * Starts a thread, on a line or on the review as a whole, whatever its state. Anyone
+   * signed in may.
+   *
+   * @generated from rpc forge.reviews.v1.Reviews.Comment
+   */
+  comment: {
+    methodKind: "unary";
+    input: typeof CommentRequestSchema;
+    output: typeof CommentResponseSchema;
+  },
+  /**
+   * Adds a comment to a thread. Anyone signed in may.
+   *
+   * @generated from rpc forge.reviews.v1.Reviews.Answer
+   */
+  answer: {
+    methodKind: "unary";
+    input: typeof AnswerRequestSchema;
+    output: typeof AnswerResponseSchema;
+  },
+  /**
+   * Says that a thread is resolved, or that it isn't. Who started it may, the author of the
+   * review, and admins.
+   *
+   * @generated from rpc forge.reviews.v1.Reviews.Resolve
+   */
+  resolve: {
+    methodKind: "unary";
+    input: typeof ResolveRequestSchema;
+    output: typeof ResolveResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_forge_reviews_v1_reviews, 0);

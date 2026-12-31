@@ -151,8 +151,10 @@ macro_rules! account {
     };
 }
 
+mod comments;
 mod owners;
 mod reviews;
+pub use comments::{Comment, Goes, NotSaid, Place, Thread};
 pub use owners::{Membered, Membership, Organization, Owned, Profile};
 pub use reviews::{Asked, Followed, Moved, Review, ReviewCounts, Version};
 

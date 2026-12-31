@@ -19,6 +19,16 @@ service Reviews {
   rpc Show(ShowRequest) returns (ShowResponse);
   // Closes an open review without landing it. The one who asked for it may, and admins.
   rpc Close(CloseRequest) returns (CloseResponse);
+  // Every thread of a review, in the order they were started. Anyone may ask.
+  rpc Threads(ThreadsRequest) returns (ThreadsResponse);
+  // Starts a thread, on a line or on the review as a whole, whatever its state. Anyone
+  // signed in may.
+  rpc Comment(CommentRequest) returns (CommentResponse);
+  // Adds a comment to a thread. Anyone signed in may.
+  rpc Answer(AnswerRequest) returns (AnswerResponse);
+  // Says that a thread is resolved, or that it isn't. Who started it may, the author of the
+  // review, and admins.
+  rpc Resolve(ResolveRequest) returns (ResolveResponse);
 }
 
 enum State {
@@ -50,6 +60,8 @@ message Review {
   optional string ended_by = 11;
   // The number of its latest version.
   uint32 version = 12;
+  // How many of its threads are not resolved.
+  uint32 open_threads = 13;
 }
 
 // What a review held at one time: the changesets from the base to the head.
@@ -112,3 +124,77 @@ message CloseRequest {
 message CloseResponse {
   Review review = 1;
 }
+
+// A line of a file, at one version of a review.
+message Place {
+  uint32 version = 1;
+  string path = 2;
+  // Whether it is of the file as it was at the base of the version, not at its head.
+  bool before = 3;
+  // From 1.
+  uint32 line = 4;
+}
+
+message Comment {
+  // From 1, over all the threads of the review.
+  uint32 number = 1;
+  string author = 2;
+  // In Markdown.
+  string text = 3;
+  int64 made = 4;
+}
+
+message Thread {
+  // The number of its first comment.
+  uint32 number = 1;
+  // The line it is on; absent for the review as a whole.
+  Place place = 2;
+  // The text of that line, cut if it is long.
+  string quote = 3;
+  // Oldest first, never empty.
+  repeated Comment comments = 4;
+  // When it was resolved, and by whom; absent if it isn't.
+  optional int64 resolved = 5;
+  optional string resolved_by = 6;
+  // Whether the caller may say that it is resolved, or isn't.
+  bool resolvable = 7;
+}
+
+message ThreadsRequest {
+  string repository = 1;
+  uint32 number = 2;
+}
+message ThreadsResponse {
+  repeated Thread threads = 1;
+}
+
+message CommentRequest {
+  string repository = 1;
+  uint32 number = 2;
+  // Absent for the review as a whole.
+  Place place = 3;
+  string text = 4;
+}
+message CommentResponse {
+  // The number of the comment, and of its thread.
+  uint32 comment = 1;
+}
+
+message AnswerRequest {
+  string repository = 1;
+  uint32 number = 2;
+  uint32 thread = 3;
+  string text = 4;
+}
+message AnswerResponse {
+  // The number of the comment.
+  uint32 comment = 1;
+}
+
+message ResolveRequest {
+  string repository = 1;
+  uint32 number = 2;
+  uint32 thread = 3;
+  bool resolved = 4;
+}
+message ResolveResponse {}

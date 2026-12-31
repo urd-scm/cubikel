@@ -64,6 +64,7 @@ fn review(of: Review) -> pb::Review {
         ended: of.ended,
         ended_by: of.ended_by,
         version: of.version.unsigned_abs(),
+        open_threads: u32::try_from(of.open_threads).unwrap_or(u32::MAX),
         ..Default::default()
     }
 }
@@ -86,7 +87,7 @@ fn kept(version: u64) -> i64 {
 
 impl Inner {
     /// The Urd server, if the forge shows this repository.
-    fn urd_of(&self, repository: &str) -> Answer<&Urd> {
+    pub(crate) fn urd_of(&self, repository: &str) -> Answer<&Urd> {
         self.urd
             .as_ref()
             .filter(|urd| urd.shows(repository))
@@ -98,7 +99,7 @@ impl Inner {
             })
     }
 
-    async fn found(&self, repository: &str, number: u32) -> Answer<Review> {
+    pub(crate) async fn found(&self, repository: &str, number: u32) -> Answer<Review> {
         self.urd_of(repository)?;
         let found = match i32::try_from(number) {
             Ok(number) => self.store.review(repository, number).await?,
@@ -441,4 +442,8 @@ methods! { pb::Reviews as pb for Reviews:
     list(ListRequest) -> ListResponse: |this, client, ask| this.list(&ask);
     show(ShowRequest) -> ShowResponse: |this, client, ask| this.show(&client, &ask);
     close(CloseRequest) -> CloseResponse: |this, client, ask| this.close(&client, &ask);
+    threads(ThreadsRequest) -> ThreadsResponse: |this, client, ask| this.threads(&client, &ask);
+    comment(CommentRequest) -> CommentResponse: |this, client, ask| this.comment(&client, &ask);
+    answer(AnswerRequest) -> AnswerResponse: |this, client, ask| this.answer(&client, &ask);
+    resolve(ResolveRequest) -> ResolveResponse: |this, client, ask| this.resolve(&client, &ask);
 }

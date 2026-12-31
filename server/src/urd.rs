@@ -15,6 +15,9 @@ use crate::config::UrdConfig;
 /// The longest a call may take.
 const TIMEOUT: Duration = Duration::from_secs(15);
 
+/// The largest file a line is read from: the largest whose changes a page shows.
+const MAX_READ: u64 = 8 * 1024 * 1024;
+
 /// The Urd server and the repositories the forge shows.
 #[derive(Clone)]
 pub struct Urd {
@@ -183,6 +186,41 @@ impl Urd {
             .map(|found| found.head))
     }
 
+    /// A line of a text file at a changeset, from 1, without its end. `None` if there is no
+    /// such line, or if the file is too large, isn't text, or is for some readers only.
+    ///
+    /// # Errors
+    ///
+    /// If the server can't be read.
+    pub async fn line(
+        &self,
+        repository: &str,
+        at: &[u8],
+        path: &str,
+        line: u32,
+    ) -> Result<Option<String>, UrdError> {
+        let client = self.repo(repository)?;
+        let request = repo::EntryRequest {
+            at: at.to_vec(),
+            path: path.into(),
+            ..Default::default()
+        };
+        let entry = client.entry(request).await?.into_owned().entry;
+        let Some(entry) = entry.into_option() else {
+            return Ok(None);
+        };
+        if entry.kind.as_known() == Some(repo::EntryKind::Dir) || entry.size > MAX_READ {
+            return Ok(None);
+        }
+        // Not said to be of a region: what only some may read is not found.
+        let request = repo::ReadContentRequest {
+            id: entry.id,
+            ..Default::default()
+        };
+        let content = client.read_content(request).await?.into_owned().content;
+        Ok(content.and_then(|bytes| line_of(&bytes, line)))
+    }
+
     /// Whether anyone of this name owns a workspace of a repository the forge shows.
     ///
     /// # Errors
@@ -202,6 +240,18 @@ impl Urd {
         }
         Ok(false)
     }
+}
+
+/// A line of a text, from 1. A last line that is empty isn't one, as in a diff.
+fn line_of(bytes: &[u8], line: u32) -> Option<String> {
+    if bytes.is_empty() || bytes.iter().take(8000).any(|byte| *byte == 0) {
+        return None;
+    }
+    let at = usize::try_from(line).ok()?.checked_sub(1)?;
+    let bytes = bytes.strip_suffix(b"\n").unwrap_or(bytes);
+    let line = bytes.split(|byte| *byte == b'\n').nth(at)?;
+    let line = line.strip_suffix(b"\r").unwrap_or(line);
+    Some(String::from_utf8_lossy(line).into_owned())
 }
 
 /// What the machine trusts.
@@ -224,4 +274,23 @@ fn tls() -> Result<rustls::ClientConfig, UrdError> {
         .map_err(|why| UrdError::Client(why.to_string()))?
         .with_root_certificates(roots)
         .with_no_client_auth())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::line_of;
+
+    #[test]
+    fn lines_are_counted_as_a_diff_counts_them() {
+        let of = |text: &[u8], n| line_of(text, n);
+        assert_eq!(of(b"a\r\n\nc", 1).as_deref(), Some("a"));
+        assert_eq!(of(b"a\n\nc", 2).as_deref(), Some(""));
+        assert_eq!(of(b"a\n\nc", 3).as_deref(), Some("c"));
+        assert_eq!(of(b"a\n", 1).as_deref(), Some("a"));
+        assert_eq!(of(b"\n", 1).as_deref(), Some(""));
+        for (text, n) in [(&b"a\n"[..], 2), (b"a\n", 0), (b"", 1), (b"a\0", 1)] {
+            assert_eq!(of(text, n), None, "{text:?} {n}");
+        }
+        assert_eq!(of(b"\xff", 1).as_deref(), Some("\u{fffd}"));
+    }
 }

@@ -31,6 +31,8 @@ pub struct Review {
     pub ended_by: Option<String>,
     /// The number of its latest version.
     pub version: i32,
+    /// How many of its threads are not resolved.
+    pub open_threads: i64,
 }
 
 /// What a review held at one time.
@@ -170,7 +172,9 @@ impl Store {
             r#"SELECT r.id, repository, number, title, message, a.name AS author, workspace, onto,
                  state, (extract(epoch FROM r.made) * 1000)::bigint AS "made!",
                  (extract(epoch FROM ended) * 1000)::bigint AS ended, e.name AS "ended_by?",
-                 (SELECT max(number) FROM review_versions WHERE review = r.id) AS "version!"
+                 (SELECT max(number) FROM review_versions WHERE review = r.id) AS "version!",
+                 (SELECT count(*) FROM threads WHERE review = r.id AND resolved IS NULL)
+                   AS "open_threads!"
                FROM reviews r JOIN accounts a ON a.id = author LEFT JOIN accounts e ON e.id = ended_by
                WHERE repository = $1 AND number = $2"#,
             repository,
@@ -193,7 +197,9 @@ impl Store {
             r#"SELECT r.id, repository, number, title, message, a.name AS author, workspace, onto,
                  state, (extract(epoch FROM r.made) * 1000)::bigint AS "made!",
                  (extract(epoch FROM ended) * 1000)::bigint AS ended, e.name AS "ended_by?",
-                 (SELECT max(number) FROM review_versions WHERE review = r.id) AS "version!"
+                 (SELECT max(number) FROM review_versions WHERE review = r.id) AS "version!",
+                 (SELECT count(*) FROM threads WHERE review = r.id AND resolved IS NULL)
+                   AS "open_threads!"
                FROM reviews r JOIN accounts a ON a.id = author LEFT JOIN accounts e ON e.id = ended_by
                WHERE repository = $1 AND state = $2 AND number < $3
                ORDER BY number DESC LIMIT $4"#,
