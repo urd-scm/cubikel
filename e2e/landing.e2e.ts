@@ -11,7 +11,7 @@ async function askFor(page: Page, workspace: string): Promise<string> {
 }
 
 const box = (page: Page) => page.getByRole('region', { name: 'To land' });
-const state = (page: Page) => page.locator('main header').first().getByRole('img');
+const state = (page: Page) => page.locator('main header .state').first();
 
 test('work is approved and lands from the page, without a script', async ({ browser }) => {
 	const [alice, bob] = [aName('alice'), aName('bob')];
@@ -36,7 +36,7 @@ test('work is approved and lands from the page, without a script', async ({ brow
 		.getByRole('button', { name: `Land 2 changes onto ${ref}` })
 		.click();
 	await expect(box(hers).getByRole('alert')).toContainText('2 changes lack approvals');
-	await expect(state(hers)).toHaveAccessibleName('open');
+	await expect(state(hers)).toHaveText('Open');
 
 	// Bob has an account, and no right in the repository; then he has.
 	await his.goto(review);
@@ -50,7 +50,7 @@ test('work is approved and lands from the page, without a script', async ({ brow
 	await box(his).getByLabel('Write the second part').uncheck();
 	await box(his).getByRole('button', { name: 'Approve' }).click();
 	await expect(box(his)).toContainText('1 of 2 changes has its approvals');
-	await expect(box(his).getByRole('link', { name: bob })).toHaveCount(1);
+	await expect(box(his).getByRole('link', { name: bob, exact: true })).toHaveCount(1);
 	await box(his)
 		.getByRole('button', { name: /^Take back my approval/ })
 		.click();
@@ -60,9 +60,10 @@ test('work is approved and lands from the page, without a script', async ({ brow
 	await expect(box(his).getByRole('button', { name: 'Approve', exact: true })).toHaveCount(0);
 
 	await hers.goto(review);
+	await expect(state(hers)).toHaveText('Ready to land');
 	await box(hers).getByRole('button', { name: /^Land/ }).click();
 	await expect(hers).toHaveURL(review);
-	await expect(state(hers)).toHaveAccessibleName('landed');
+	await expect(state(hers)).toHaveText('Landed');
 	await expect(box(hers)).toHaveCount(0);
 });
 
@@ -78,7 +79,7 @@ test('what changed since it was read does not land, and says so', async ({ brows
 	await work.commit(workspace, `${workspace}-2.md`, 'two\n', 'Write more');
 	await box(page).getByRole('button', { name: /^Land/ }).click();
 	await expect(page.getByRole('alert')).toContainText('changed since you opened this page');
-	await expect(state(page)).toHaveAccessibleName('open');
+	await expect(state(page)).toHaveText('Open');
 
 	// An older version is read, and neither approved nor landed.
 	await expect(async () => {
@@ -92,5 +93,5 @@ test('what changed since it was read does not land, and says so', async ({ brows
 	const wide = () => page.locator('html').evaluate((html) => html.scrollWidth - html.clientWidth);
 	expect(await wide()).toBe(0);
 	await box(page).getByRole('button', { name: 'Land 2 changes onto main' }).click();
-	await expect(state(page)).toHaveAccessibleName('landed');
+	await expect(state(page)).toHaveText('Landed');
 });

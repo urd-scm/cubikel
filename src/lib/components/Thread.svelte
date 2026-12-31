@@ -41,14 +41,16 @@
 	{/if}
 	{#each thread.comments as comment (comment.number)}
 		<article id={anchorOfComment(comment.number)} aria-label="Comment of {comment.author}">
-			<p class="by">
-				<Who name={comment.author} size="small" />
-				<a class="plain" href="/{comment.author}">{comment.author}</a>
-				<a class="plain soft" href="#{anchorOfComment(comment.number)}">
-					<When at={comment.made} {now} />
-				</a>
-			</p>
-			<Prose html={comment.html} script={false} />
+			<Who name={comment.author} />
+			<div>
+				<p class="by">
+					<a class="plain" href="/{comment.author}">{comment.author}</a>
+					<a class="plain soft" href="#{anchorOfComment(comment.number)}">
+						<When at={comment.made} {now} />
+					</a>
+				</p>
+				<Prose html={comment.html} script={false} />
+			</div>
 		</article>
 	{/each}
 	{#if signedIn}
@@ -97,26 +99,27 @@
 
 <style>
 	.thread {
-		border: 2px solid var(--edge);
-		background: var(--page);
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--space-4);
 		color: var(--text);
 		font-family: var(--body);
 		font-size: 1rem;
 		line-height: 1.5;
 		white-space: normal;
 	}
-	.resolved {
-		border-color: var(--line);
-	}
 	.fold {
-		border: 0;
+		border: 2px solid var(--line);
+	}
+	.fold > :global(:not(summary)) {
+		margin: var(--space-4);
 	}
 	.fold summary .soft {
 		font-weight: 400;
 		margin-left: var(--space-2);
 	}
 	.on {
-		padding: var(--space-3) var(--space-4);
+		padding: var(--space-2) var(--space-3);
 		background: var(--tint);
 		font-size: var(--small);
 		overflow-wrap: anywhere;
@@ -127,11 +130,10 @@
 		overflow-x: auto;
 	}
 	article {
-		padding: var(--space-3) var(--space-4) 0;
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr);
+		gap: 0.9rem;
 		scroll-margin-top: var(--space-4);
-	}
-	article + article {
-		border-top: 2px solid var(--line);
 	}
 	article:target .by {
 		background: var(--add);
@@ -147,14 +149,17 @@
 		font-weight: 600;
 	}
 	article :global(.prose) {
-		padding: var(--space-2) 0 0;
+		padding: 0;
+	}
+	article :global(.prose > :last-child) {
+		margin-bottom: 0;
 	}
 	.ways {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: flex-start;
 		gap: var(--space-2) var(--space-3);
-		padding: 0 var(--space-4) var(--space-3);
+		padding-left: 3.3rem;
 	}
 	.ways summary {
 		list-style: none;

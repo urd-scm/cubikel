@@ -12,7 +12,7 @@ async function comes(page: Page, check: () => Promise<void>) {
 
 /** The top of a review: its state, its title and who asks what. */
 const top = (page: Page) => page.locator('main header').first();
-const state = (page: Page) => top(page).getByRole('img');
+const state = (page: Page) => top(page).locator('.state');
 
 /** Asks for the review of a workspace, from the page of the repository. */
 async function askFor(page: Page, workspace: string) {
@@ -42,7 +42,7 @@ test('a review is asked for, read, followed, and lands', async ({ browser }) => 
 	await expect(page.getByRole('heading', { level: 2 }).first()).toContainText(
 		'Retry <b>uploads</b>'
 	);
-	await expect(state(page)).toHaveAccessibleName('open');
+	await expect(state(page)).toHaveText('Open');
 	await expect(top(page)).toContainText(`${bob} asks to land 2 changes onto main`);
 	await expect(page.locator('.message strong')).toHaveText('links');
 	await expect(page.locator('.message script')).toHaveCount(0);
@@ -53,7 +53,7 @@ test('a review is asked for, read, followed, and lands', async ({ browser }) => 
 	const visitor = await openPage(browser);
 	await visitor.goto('/work/reviews');
 	await visitor.getByRole('link', { name: 'Retry <b>uploads</b>' }).first().click();
-	await expect(state(visitor)).toHaveAccessibleName('open');
+	await expect(state(visitor)).toHaveText('Open');
 	await expect(visitor.getByRole('button', { name: 'Close without landing' })).toHaveCount(0);
 	await expect(page.getByRole('button', { name: 'Close without landing' })).toBeVisible();
 
@@ -68,7 +68,7 @@ test('a review is asked for, read, followed, and lands', async ({ browser }) => 
 
 	await work.land(workspace);
 	await page.getByRole('link', { name: 'see version 2' }).click();
-	await comes(page, () => expect(state(page)).toHaveAccessibleName('landed', { timeout: 200 }));
+	await comes(page, () => expect(state(page)).toHaveText('Landed', { timeout: 200 }));
 	// What it held is still there to read.
 	await expect(page.getByText('third text')).toBeVisible();
 	await expect(page.getByRole('button', { name: 'Close without landing' })).toHaveCount(0);
@@ -95,7 +95,7 @@ test('a review is closed, and what cannot be asked says why', async ({ browser }
 	await expect(page.locator('#message')).toHaveValue('What I typed stays.');
 	await page.locator('#title').fill('Something');
 	await page.getByRole('button', { name: 'Ask for the review' }).click();
-	await expect(state(page)).toHaveAccessibleName('open');
+	await expect(state(page)).toHaveText('Open');
 
 	await askFor(page, workspace);
 	await page.getByRole('button', { name: 'Ask for the review' }).click();
@@ -104,7 +104,7 @@ test('a review is closed, and what cannot be asked says why', async ({ browser }
 	await page.goto('/work/reviews');
 	await page.getByRole('link', { name: 'Something' }).first().click();
 	await page.getByRole('button', { name: 'Close without landing' }).click();
-	await expect(state(page)).toHaveAccessibleName('closed');
+	await expect(state(page)).toHaveText('Closed');
 	await expect(top(page)).toContainText(`Closed by ${bob}`);
 });
 
@@ -117,7 +117,7 @@ test('a review whose workspace is deleted says so', async ({ browser }) => {
 	await askFor(page, workspace);
 	await page.getByRole('button', { name: 'Ask for the review' }).click();
 	await work.delete(workspace);
-	await comes(page, () => expect(state(page)).toHaveAccessibleName('closed', { timeout: 200 }));
+	await comes(page, () => expect(state(page)).toHaveText('Closed', { timeout: 200 }));
 	await expect(top(page)).toContainText('when its workspace was deleted');
 	await expect(page.getByRole('link', { name: 'Write something' })).toBeVisible();
 });
@@ -218,4 +218,21 @@ test('lines are commented, answered, resolved, and keep their text', async ({ br
 	await stranger.goto(review);
 	await expect(stranger.getByText('Answer', { exact: true }).first()).toBeVisible();
 	await expect(stranger.getByRole('button', { name: 'Resolve' })).toHaveCount(0);
+});
+
+test('either number of an unchanged line opens the form under it', async ({ browser }) => {
+	const [bob, workspace] = [aName('bob'), aName('numbers')];
+	const page = await openPage(browser);
+	await signUp(page, bob);
+	const work = new Worker(bob);
+	await work.commit(workspace, 'README.md', '# Work\n\nThe same history.\n', 'Say it shorter');
+	await askFor(page, workspace);
+	await page.getByRole('button', { name: 'Ask for the review' }).click();
+	const numbers = page.locator('tr.u').first().locator('.n a');
+	await expect(numbers).toHaveCount(2);
+	for (const at of [0, 1]) {
+		await numbers.nth(at).click();
+		await expect(page.getByLabel(/^\s*Comment on line \d+/)).toBeVisible();
+		await page.getByRole('link', { name: 'Cancel' }).click();
+	}
 });
