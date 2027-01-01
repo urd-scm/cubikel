@@ -1,9 +1,9 @@
 # The clients of the forge's backend and of Urd's API. The last is generated from the protocol's definitions at one commit of
-# urd-scm/urd. To move to another commit, change `ref`, run `npm run gen`, and commit what
+# urd-vcs/urd. To move to another commit, change `ref`, run `npm run gen`, and commit what
 # changes under src/lib/gen. CI builds the server it tests against from the same commit.
 version: v2
 inputs:
-  - git_repo: https://github.com/urd-scm/urd.git
+  - git_repo: https://github.com/urd-vcs/urd.git
     ref: 52559805407613183dc5031ee40baa31041b6c9f
     subdir: crates/urd-proto
   # The forge's own backend.
