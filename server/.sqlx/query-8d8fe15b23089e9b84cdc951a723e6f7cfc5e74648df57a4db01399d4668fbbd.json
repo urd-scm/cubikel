@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO repositories (name, owner) SELECT $1, name FROM names WHERE name = $2\n                 ON CONFLICT (name) DO UPDATE SET owner = excluded.owner WHERE repositories.id IS NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "8d8fe15b23089e9b84cdc951a723e6f7cfc5e74648df57a4db01399d4668fbbd"
+}

@@ -24,6 +24,7 @@ import {
 	type NewSession
 } from '../gen/forge/accounts/v1/accounts_pb.js';
 import { Owners } from '../gen/forge/accounts/v1/owners_pb.js';
+import { Repositories } from '../gen/forge/repositories/v1/repositories_pb.js';
 import { Reviews } from '../gen/forge/reviews/v1/reviews_pb.js';
 import type { Happened, Person } from '../people';
 import { config } from './config';
@@ -34,6 +35,7 @@ const CALL_TIMEOUT_MS = 10_000;
 let clients: {
 	accounts: Client<typeof Accounts>;
 	owners: Client<typeof Owners>;
+	repositories: Client<typeof Repositories>;
 	reviews: Client<typeof Reviews>;
 } | null = null;
 
@@ -51,6 +53,7 @@ function backend() {
 		clients = {
 			accounts: createClient(Accounts, transport),
 			owners: createClient(Owners, transport),
+			repositories: createClient(Repositories, transport),
 			reviews: createClient(Reviews, transport)
 		};
 	}
@@ -59,6 +62,7 @@ function backend() {
 
 export const accounts = () => backend().accounts;
 export const owners = () => backend().owners;
+export const repositories = () => backend().repositories;
 export const reviews = () => backend().reviews;
 
 /**
@@ -195,7 +199,8 @@ const FIELDS: Partial<Record<Reason, string>> = {
 	[Reason.NO_OWNER]: 'owner',
 	[Reason.WRONG_CODE]: 'code',
 	[Reason.BAD_TITLE]: 'title',
-	[Reason.BAD_MESSAGE]: 'message'
+	[Reason.BAD_MESSAGE]: 'message',
+	[Reason.NOT_CONFIRMED]: 'confirm'
 };
 
 /** Answers a form whose call was refused. A session that ended leads to signing in. */

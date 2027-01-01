@@ -15,8 +15,8 @@
 
 <h1>Repositories</h1>
 <p class="soft">
-	The configuration of the forge lists them. An owner is a person or an organization. It gives no
-	right on the Urd server.
+	The configuration of the forge lists them; the ones people made here are theirs to change. An
+	owner is a person or an organization. It gives no right on the Urd server.
 </p>
 
 <datalist id="owners">

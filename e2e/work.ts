@@ -21,13 +21,17 @@ export function letWrite(name: string) {
 export class Worker {
 	private readonly token: string;
 
-	constructor(name: string, op: 'write' | 'admin' = 'write') {
-		const args = ['--user', name, '--repo', REPO, '--op', op, '--ttl', '1h'];
+	constructor(
+		name: string,
+		op: 'write' | 'admin' = 'write',
+		private readonly repo = REPO
+	) {
+		const args = ['--user', name, '--repo', repo, '--op', op, '--ttl', '1h'];
 		this.token = urdd('token', 'mint', ...args).trim();
 	}
 
 	private async call(method: string, body: object, service = 'urd.repo.v1.Repo'): Promise<unknown> {
-		const answer = await fetch(`${SERVER}/${REPO}/${service}/${method}`, {
+		const answer = await fetch(`${SERVER}/${this.repo}/${service}/${method}`, {
 			method: 'POST',
 			headers: {
 				authorization: `Bearer ${this.token}`,
@@ -47,12 +51,19 @@ export class Worker {
 	}
 
 	/** Commits a file on a workspace, made at the head of `main` if there is none. */
-	async commit(workspace: string, path: string, text: string, message: string, model?: string) {
+	async commit(
+		workspace: string,
+		path: string,
+		text: string,
+		message: string,
+		model?: string,
+		based = true
+	) {
 		const expected = await this.version(workspace);
 		await this.call('CommitFiles', {
 			workspace,
 			expected,
-			base: expected === '0' ? { ref: 'main' } : undefined,
+			base: expected === '0' && based ? { ref: 'main' } : undefined,
 			edits: [
 				{
 					path,
@@ -78,6 +89,15 @@ export class Worker {
 			head: main.ref.head,
 			rules: { approvals: { count: approvals, kind: 'approval' } }
 		});
+	}
+
+	/** Publishes a first changeset in an empty repository: `main` is there from then on. */
+	async begin(path: string, text: string) {
+		await this.commit('start', path, text, 'Start', undefined, false);
+		const { workspace } = (await this.call('WorkspaceInfo', { name: 'start' })) as {
+			workspace: { head: string };
+		};
+		await this.call('MakeRef', { name: 'main', head: workspace.head });
 	}
 
 	async setOnto(workspace: string, onto: string) {

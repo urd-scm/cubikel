@@ -14,6 +14,7 @@ use tokio::sync::Notify;
 
 use crate::config::{Config, SignUp};
 use crate::pb::{self, Reason};
+use crate::repositories::Readers;
 use crate::rules;
 use crate::secret::{self, Passwords, SecretError};
 use crate::store::{Account, Changed, Limit, Making, NotMade, Store};
@@ -48,6 +49,8 @@ pub(crate) struct Inner {
     pub(crate) urd: Option<Urd>,
     /// Told when a review is asked for.
     pub(crate) asked: Notify,
+    /// The tokens repositories are read with.
+    pub(crate) readers: Readers,
 }
 
 /// Why a call fails: refused, with words for a person, or broken.
@@ -83,6 +86,7 @@ impl From<Failure> for ConnectError {
             | Reason::BadPassword
             | Reason::BadDisplayName
             | Reason::BadAbout
+            | Reason::NotConfirmed
             | Reason::BadTitle
             | Reason::BadMessage => Self::invalid_argument(words),
             Reason::NameTaken | Reason::AlreadyOpen => Self::already_exists(words),
@@ -240,6 +244,7 @@ impl Accounts {
             code: URL_SAFE_NO_PAD.encode(code),
             urd: config.urd.clone().map(Urd::new).transpose()?,
             asked: Notify::new(),
+            readers: Readers::default(),
         })))
     }
 
@@ -262,6 +267,15 @@ impl Inner {
             return Ok((account, hash.clone()));
         }
         Err(refused(Reason::NotSignedIn, "Sign in first."))
+    }
+
+    /// Who looks, if they are signed in.
+    pub(crate) async fn viewer(&self, client: &Client) -> Answer<Option<Account>> {
+        match self.caller(client).await {
+            Ok((account, _)) => Ok(Some(account)),
+            Err(Failure::Refused(..)) => Ok(None),
+            Err(broken) => Err(broken),
+        }
     }
 
     pub(crate) async fn admin(&self, client: &Client) -> Answer<Account> {
@@ -702,8 +716,10 @@ impl Inner {
             .store
             .set_disabled(admin.id, &ask.name, ask.disabled)
             .await?;
+        let account = changed(&ask.name, done)?;
+        self.rights_changed(&ask.name).await?;
         Ok(pb::SetDisabledResponse {
-            account: Some(changed(&ask.name, done)?).into(),
+            account: Some(account).into(),
             ..Default::default()
         })
     }

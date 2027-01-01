@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT name FROM repositories r WHERE owner = $1 AND deleted IS NULL\n               AND (public OR EXISTS (SELECT FROM accounts WHERE id = $2 AND name = r.owner)\n                 OR EXISTS (SELECT FROM members WHERE organization = r.owner AND account = $2))\n             ORDER BY name",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "repositories",
+            "name": "name"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "4afbe0cc62e90fb3cd118182cb27f95e8bc5d4363211ff8d52b599da745a2c57"
+}

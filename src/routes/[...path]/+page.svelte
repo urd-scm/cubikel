@@ -9,6 +9,7 @@
 	import ProfileView from '#lib/views/ProfileView.svelte';
 	import ReviewsView from '#lib/views/ReviewsView.svelte';
 	import ReviewView from '#lib/views/ReviewView.svelte';
+	import SettingsView from '#lib/views/SettingsView.svelte';
 	import TreeView from '#lib/views/TreeView.svelte';
 	import WorkspacesView from '#lib/views/WorkspacesView.svelte';
 	import WorkspaceView from '#lib/views/WorkspaceView.svelte';
@@ -56,6 +57,8 @@
 		now={data.now}
 		problem={form?.problem ?? null}
 	/>
+{:else if data.page.kind === 'settings'}
+	<SettingsView page={data.page} problem={form?.problem ?? null} />
 {:else}
 	<NamesView page={data.page} description={data.description} now={data.now} />
 {/if}

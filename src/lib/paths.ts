@@ -8,11 +8,11 @@
  * - `/<repo>/changeset/<rev>`: a changeset and its diff.
  * - `/<repo>/reviews`, `/<repo>/reviews/new`, `/<repo>/reviews/<number>`: its reviews.
  * - `/<repo>/workspaces`, `/<repo>/workspaces/<name>`: where its work is done.
- * - `/<repo>/contributors`: who made its changes.
+ * - `/<repo>/contributors`: who made its changes; `/<repo>/settings`, for its owner.
  * - `/<repo>/refs`, `/<repo>/tags`; `/<repo>/go`, where the menu of revisions sends.
  *
- * A repository's name may hold slashes (`team/app`), so it is found among the configured
- * names, the longest first. A revision is one segment, percent-encoded: a ref may hold a
+ * A repository's name may hold slashes (`team/app`), so it is found among the names given,
+ * the longest first. A revision is one segment, percent-encoded: a ref may hold a
  * slash (`feature/x`), `git#…` a hash. A changeset that didn't land yet is known only in its
  * workspace, which its revision names: `workspace#<name>#<id>`. A path is encoded component by component, so a
  * file named `tree` or `%2F` is never read as anything but itself.
@@ -25,7 +25,16 @@ export type PathView = 'tree' | 'blob' | 'raw' | 'log';
 export type Location =
 	| {
 			repo: string;
-			view: 'home' | 'refs' | 'tags' | 'go' | 'reviews' | 'ask' | 'workspaces' | 'contributors';
+			view:
+				| 'home'
+				| 'refs'
+				| 'tags'
+				| 'go'
+				| 'reviews'
+				| 'ask'
+				| 'workspaces'
+				| 'contributors'
+				| 'settings';
 	  }
 	| { repo: string; view: 'review'; number: number }
 	| { repo: string; view: 'workspace'; name: string }
@@ -138,6 +147,7 @@ export function href(location: Location): string {
 		case 'refs':
 		case 'workspaces':
 		case 'contributors':
+		case 'settings':
 		case 'tags':
 		case 'go':
 			return `/${repo}/${location.view}`;
@@ -190,7 +200,9 @@ function parseRest(repo: string, rest: string[]): Location | null {
 		return /^[1-9]\d{0,8}$/.test(rawRev) ? { repo, view: 'review', number: Number(rawRev) } : null;
 	}
 	if (rawRev === undefined) {
-		return view === 'workspaces' || view === 'contributors' ? { repo, view } : null;
+		return view === 'workspaces' || view === 'contributors' || view === 'settings'
+			? { repo, view }
+			: null;
 	}
 	const rev = decodeSegment(rawRev);
 	if (rev === null || rev === '') return null;

@@ -410,7 +410,9 @@ export async function home(repo: string) {
 		const menu = menuNames(c);
 		const start = await defaultRevision(c);
 		if (!start) {
-			return { kind: 'home' as const, repo, empty: true as const };
+			const configured = config().repositories.find((r) => r.name === repo);
+			const url = `${config().publicServer}/${configured?.serverName ?? repo}`;
+			return { kind: 'home' as const, repo, empty: true as const, url };
 		}
 		const at = bytes(start.id);
 		const [listing, history, refs, tags, changeset, access, names, workspaces] = await Promise.all([

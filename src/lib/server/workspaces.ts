@@ -52,12 +52,15 @@ function workspaceView(
 }
 
 /** The number of the open review of each workspace; empty if they can't be known now. */
-async function openByWorkspace(repository: string): Promise<Map<string, number>> {
+async function openByWorkspace(
+	event: RequestEvent,
+	repository: string
+): Promise<Map<string, number>> {
 	if (config().backend === null) return new Map();
 	try {
 		const answer = await reviews().list(
 			{ repository, state: State.OPEN, limit: REVIEWS },
-			{ timeoutMs: REVIEWS_TIMEOUT_MS }
+			{ ...asCaller(event), timeoutMs: REVIEWS_TIMEOUT_MS }
 		);
 		return new Map(answer.reviews.map((review) => [review.workspace, review.number]));
 	} catch (thrown) {
@@ -72,12 +75,13 @@ async function openByWorkspace(repository: string): Promise<Map<string, number>>
  * A page of the workspaces. The ones that fit in one page have the latest to move first; more
  * are in the order of their names, the only one the server can page through.
  */
-export async function workspacesPage(repo: string, after: string | null) {
+export async function workspacesPage(event: RequestEvent, repo: string) {
+	const after = event.url.searchParams.get('after');
 	const c = clients(repo);
 	return reading(repo, async () => {
 		const [answer, open] = await Promise.all([
 			c.repo.workspaces({ after: after ?? undefined, limit: BigInt(LISTED) }),
-			openByWorkspace(repo)
+			openByWorkspace(event, repo)
 		]);
 		// One without a changeset has nothing to show, as the one each repository is made with.
 		const workspaces = answer.workspaces.flatMap(({ name, workspace }) =>
@@ -110,7 +114,7 @@ export async function workspacePage(event: RequestEvent, repo: string, name: str
 	return reading(repo, async () => {
 		const [{ workspace }, open] = await Promise.all([
 			c.repo.workspaceInfo({ name }),
-			openByWorkspace(repo)
+			openByWorkspace(event, repo)
 		]);
 		if (!workspace?.head) error(404, { message: `There is no workspace ${name} in ${repo}.` });
 		const head = toHex(workspace.head);

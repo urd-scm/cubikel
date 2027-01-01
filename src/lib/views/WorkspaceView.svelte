@@ -80,11 +80,8 @@
 			{#if problem}<p class="problem" role="alert">{problem.message}</p>{/if}
 			<p>
 				{#if changes.length > 0}
-					What it holds is not on {workspace.onto}: {page.more
-						? 'its changes stay'
-						: changes.length === 1
-							? 'its change stays'
-							: `its ${changes.length} changes stay`} in the repository, but nothing leads there anymore.
+					What it holds is not on {workspace.onto}, and goes with it. For some days,
+					<code>urd ws undelete {workspace.name}</code> brings it back.
 				{:else}
 					It holds no change that {workspace.onto} doesn't have.
 				{/if}

@@ -136,6 +136,8 @@ enum Reason {
   REASON_CANNOT_ACT = 36;
   // The version has no such change, or the caller didn't approve it.
   REASON_NO_CHANGE = 37;
+  // What is done for good wasn't confirmed by the right name.
+  REASON_NOT_CONFIRMED = 38;
 }
 
 // The detail of a refusal.

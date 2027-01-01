@@ -108,21 +108,28 @@ impl Store {
         .await
     }
 
-    /// The names of the repositories of an owner.
-    pub async fn repositories_of(&self, owner: &str) -> Result<Vec<String>> {
+    /// The names of the repositories of an owner that `viewer` may read.
+    pub async fn repositories_of(&self, owner: &str, viewer: Option<i64>) -> Result<Vec<String>> {
         sqlx::query_scalar!(
-            "SELECT name FROM repositories WHERE owner = $1 ORDER BY name",
-            owner
+            "SELECT name FROM repositories r WHERE owner = $1 AND deleted IS NULL
+               AND (public OR EXISTS (SELECT FROM accounts WHERE id = $2 AND name = r.owner)
+                 OR EXISTS (SELECT FROM members WHERE organization = r.owner AND account = $2))
+             ORDER BY name",
+            owner,
+            viewer
         )
         .fetch_all(&self.pool)
         .await
     }
 
-    /// Every repository that has an owner.
+    /// Every repository made elsewhere that has an owner.
     pub async fn owned(&self) -> Result<Vec<Owned>> {
-        sqlx::query_as!(Owned, "SELECT name, owner FROM repositories ORDER BY name")
-            .fetch_all(&self.pool)
-            .await
+        sqlx::query_as!(
+            Owned,
+            "SELECT name, owner FROM repositories WHERE id IS NULL ORDER BY name"
+        )
+        .fetch_all(&self.pool)
+        .await
     }
 
     /// Whether an account runs an organization.
@@ -240,7 +247,8 @@ impl Store {
             Organization,
             r#"SELECT name, display_name, (extract(epoch FROM made) * 1000)::bigint AS "made!",
                  (SELECT count(*) FROM members WHERE organization = o.name) AS "members!",
-                 (SELECT count(*) FROM repositories WHERE owner = o.name) AS "repositories!"
+                 (SELECT count(*) FROM repositories
+                  WHERE owner = o.name AND public AND deleted IS NULL) AS "repositories!"
                FROM organizations o WHERE name > $1 ORDER BY name LIMIT $2"#,
             after,
             limit
@@ -255,7 +263,7 @@ impl Store {
         let what = if let Some(owner) = owner {
             let set = sqlx::query!(
                 "INSERT INTO repositories (name, owner) SELECT $1, name FROM names WHERE name = $2
-                 ON CONFLICT (name) DO UPDATE SET owner = excluded.owner",
+                 ON CONFLICT (name) DO UPDATE SET owner = excluded.owner WHERE repositories.id IS NULL",
                 repository,
                 owner
             )
@@ -267,9 +275,12 @@ impl Store {
             }
             format!("given to {owner}")
         } else {
-            sqlx::query!("DELETE FROM repositories WHERE name = $1", repository)
-                .execute(&mut *tx)
-                .await?;
+            sqlx::query!(
+                "DELETE FROM repositories WHERE name = $1 AND id IS NULL",
+                repository
+            )
+            .execute(&mut *tx)
+            .await?;
             "left without an owner".to_owned()
         };
         log_of(&mut tx, Some(by), None, Some(repository), &what).await?;

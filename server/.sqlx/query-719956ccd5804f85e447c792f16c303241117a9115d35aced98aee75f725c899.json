@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT name, display_name, (extract(epoch FROM made) * 1000)::bigint AS \"made!\",\n                 (SELECT count(*) FROM members WHERE organization = o.name) AS \"members!\",\n                 (SELECT count(*) FROM repositories WHERE owner = o.name) AS \"repositories!\"\n               FROM organizations o WHERE name > $1 ORDER BY name LIMIT $2",
+  "query": "SELECT name, display_name, (extract(epoch FROM made) * 1000)::bigint AS \"made!\",\n                 (SELECT count(*) FROM members WHERE organization = o.name) AS \"members!\",\n                 (SELECT count(*) FROM repositories\n                  WHERE owner = o.name AND public AND deleted IS NULL) AS \"repositories!\"\n               FROM organizations o WHERE name > $1 ORDER BY name LIMIT $2",
   "describe": {
     "columns": [
       {
@@ -58,5 +58,5 @@
       null
     ]
   },
-  "hash": "d46e7668db723f6fe51efdb1340a37a6d9eb128412d05f4ba006705425ee9163"
+  "hash": "719956ccd5804f85e447c792f16c303241117a9115d35aced98aee75f725c899"
 }

@@ -1,0 +1,74 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT r.id AS \"repository!\", r.name, a.id AS account, a.name AS user, d.writes AS \"writes?\"\n               FROM due_rights d\n               FULL JOIN given_rights g ON g.repository = d.repository AND g.account = d.account\n               JOIN repositories r ON r.id = coalesce(d.repository, g.repository)\n               JOIN accounts a ON a.id = coalesce(d.account, g.account)\n               WHERE d.writes IS DISTINCT FROM g.writes AND r.deleted IS NULL\n               ORDER BY d.writes NULLS FIRST, r.name, a.name",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "repository!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "repositories",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "repositories",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "account",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "accounts",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "user",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "accounts",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "writes?",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "due_rights",
+            "name": "writes"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      true,
+      false,
+      false,
+      false,
+      true
+    ]
+  },
+  "hash": "e57cb2f8657270572b942525fd37d5c123106c3a7cb60c0450cba970cbb42bd8"
+}

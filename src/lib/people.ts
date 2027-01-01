@@ -95,3 +95,23 @@ export function browserName(agent: string): string {
 	if (browser && system) return `${browser} on ${system}`;
 	return browser ?? system ?? 'Unknown browser';
 }
+
+/** A repository made on the forge, as who reads it sees it. */
+export interface MadeRepository {
+	/** `owner/name`. */
+	name: string;
+	owner: string;
+	description: string;
+	/** Whether anyone reads it, or its owner alone. */
+	public: boolean;
+	/** Whether the reader is its owner. */
+	changeable: boolean;
+}
+
+/** A repository in the trash. */
+export interface ThrownRepository {
+	name: string;
+	/** When it was put there, and when it is deleted for good, in seconds since the epoch. */
+	deleted: number;
+	purged: number;
+}

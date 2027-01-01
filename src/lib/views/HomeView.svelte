@@ -1,5 +1,6 @@
 <!-- A repository's home: its root and README, beside its latest changes, workspaces, contributors, refs and tags. -->
 <script lang="ts">
+	import { page as shown } from '$app/state';
 	import AtBar from '#lib/components/AtBar.svelte';
 	import ContributorList from '#lib/components/ContributorList.svelte';
 	import Languages from '#lib/components/Languages.svelte';
@@ -12,9 +13,12 @@
 	import Empty from '#lib/ui/Empty.svelte';
 	import { formatCount, shortId } from '#lib/format.ts';
 	import { href } from '#lib/paths.ts';
+	import type { MadeRepository, Person } from '#lib/people.ts';
 	import type { HomePage } from '#lib/server/pages.ts';
 
 	let { page, description, now }: { page: HomePage; description: string; now: number } = $props();
+	const made = $derived(shown.data.made as MadeRepository | null | undefined);
+	const user = $derived((shown.data.account as Person | null)?.name);
 </script>
 
 <svelte:head>
@@ -29,6 +33,18 @@
 			to it.
 		</p>
 	</Empty>
+	{#if made?.changeable}
+		<section class="start">
+			<h2>Publish a project here</h2>
+			<p>In the project's folder, with an SSH key the Urd server knows you by:</p>
+			<pre>urd init
+urd commit -m "First version"
+urd remote add origin {page.url}
+urd login origin --user {user}
+urd publish</pre>
+			<p class="soft">A history of git comes along: <code>urd help import</code> says how.</p>
+		</section>
+	{/if}
 {:else}
 	<RepoHeader repo={page.repo} {description} tab="files" rev={page.at.rev} />
 	<AtBar
@@ -211,6 +227,21 @@
 {/if}
 
 <style>
+	.start {
+		display: grid;
+		gap: var(--space-3);
+		max-width: 46rem;
+		margin: var(--space-6) auto 0;
+	}
+	.start pre {
+		font-family: var(--mono);
+		font-size: 0.9rem;
+		margin: 0;
+		padding: var(--space-4);
+		background: var(--tint);
+		overflow-x: auto;
+		line-height: 1.7;
+	}
 	.columns {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) 21rem;

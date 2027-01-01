@@ -10,7 +10,8 @@
 //! server = "https://urd.example"
 //! token_file = "urd.token"                        # or token; none for a server that asks none
 //! mint_token_file = "mint.token"                  # or mint_token; without it, no one lands
-//! repositories = ["urd"]                          # those the web part shows
+//! create_token_file = "create.token"              # or create_token; without it, none is made
+//! repositories = ["urd"]                          # those made elsewhere that the web part shows
 //! ```
 //!
 //! A repository may have another name on the forge than on the server:
@@ -20,6 +21,11 @@
 //! able to act for a person who approves or lands: `urdd token mint --user forge --op mint --ttl 90d`,
 //! with a `--repo` for each repository. It gives no more than each person may do by themselves,
 //! as `urdd user grant` says.
+//!
+//! The create token lets people make repositories on the forge. It makes them, and does in them
+//! what the forge does for their owners, and nothing in any other:
+//! `urdd token mint --user forge --op create --op read --op users --op mint --op manage
+//! --repo +created --ttl 90d`.
 //!
 //! A key the backend does not know is an error: a mistyped one must not leave the forge
 //! running without what it says.
@@ -89,7 +95,9 @@ pub struct UrdConfig {
     pub token: Option<String>,
     /// The token that asks for tokens of people; without it, the forge can't act for them.
     pub mint_token: Option<String>,
-    /// The repositories the forge shows.
+    /// The token repositories are made with, and looked after; without it, none is made here.
+    pub create_token: Option<String>,
+    /// The repositories made elsewhere that the forge shows.
     pub repositories: Vec<Repository>,
 }
 
@@ -158,6 +166,8 @@ struct UrdKeys {
     token_file: Option<PathBuf>,
     mint_token: Option<String>,
     mint_token_file: Option<PathBuf>,
+    create_token: Option<String>,
+    create_token_file: Option<PathBuf>,
     repositories: Vec<Repository>,
 }
 
@@ -184,6 +194,7 @@ impl UrdKeys {
         };
         let token = one("token", self.token, self.token_file)?;
         let mint_token = one("mint_token", self.mint_token, self.mint_token_file)?;
+        let create_token = one("create_token", self.create_token, self.create_token_file)?;
         if !self.server.starts_with("http://") && !self.server.starts_with("https://") {
             return Err(invalid("`urd.server` must be an http or https URL"));
         }
@@ -201,6 +212,7 @@ impl UrdKeys {
             server: self.server.trim_end_matches('/').to_owned(),
             token,
             mint_token,
+            create_token,
             repositories: self.repositories,
         })
     }
@@ -280,7 +292,7 @@ mod tests {
         assert_eq!(config.sign_up, None);
         assert!(config.urd.is_none());
         let config = parse(
-            "listen = '[::1]:1'\ndatabase = 'x'\n[urd]\nserver = 'https://u/'\ntoken_file = 't'\nmint_token_file = 'm'\nrepositories = ['a', { name = 'team/app', server_name = 'app' }]",
+            "listen = '[::1]:1'\ndatabase = 'x'\n[urd]\nserver = 'https://u/'\ntoken_file = 't'\nmint_token_file = 'm'\ncreate_token_file = 'c'\nrepositories = ['a', { name = 'team/app', server_name = 'app' }]",
         )
         .unwrap();
         // Before the token is taken out, as a log would show it.
@@ -289,6 +301,7 @@ mod tests {
         assert_eq!(urd.server, "https://u");
         assert_eq!(urd.token.as_deref(), Some("postgres://from-a-file"));
         assert_eq!(urd.mint_token.as_deref(), Some("postgres://from-a-file"));
+        assert_eq!(urd.create_token.as_deref(), Some("postgres://from-a-file"));
         let names = urd.repositories.iter().map(|r| (&*r.name, &*r.server_name));
         assert_eq!(names.collect::<Vec<_>>(), [("a", "a"), ("team/app", "app")]);
     }

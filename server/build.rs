@@ -3,9 +3,10 @@
 use std::path::PathBuf;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    const FILES: [&str; 3] = [
+    const FILES: [&str; 4] = [
         "forge/accounts/v1/accounts.proto",
         "forge/accounts/v1/owners.proto",
+        "forge/repositories/v1/repositories.proto",
         "forge/reviews/v1/reviews.proto",
     ];
     println!("cargo::rerun-if-changed=../proto");

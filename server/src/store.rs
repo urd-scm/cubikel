@@ -12,6 +12,8 @@
     reason = "every method fails when the database does"
 )]
 
+use std::sync::Arc;
+
 use sqlx::postgres::PgPoolOptions;
 use sqlx::{PgPool, Postgres, Transaction};
 
@@ -134,6 +136,8 @@ pub enum Changed {
 #[derive(Clone, Debug)]
 pub struct Store {
     pool: PgPool,
+    /// Whose turn it is to change the repositories made here.
+    turn: Arc<tokio::sync::Mutex<()>>,
 }
 
 type Result<T> = std::result::Result<T, sqlx::Error>;
@@ -153,9 +157,11 @@ macro_rules! account {
 
 mod comments;
 mod owners;
+mod repositories;
 mod reviews;
 pub use comments::{Comment, Goes, NotSaid, Place, Thread};
 pub use owners::{Membered, Membership, Organization, Owned, Profile};
+pub use repositories::{Changing, Due, Made, Repository};
 pub use reviews::{Asked, Followed, Moved, Review, ReviewCounts, Version};
 
 impl Store {
@@ -172,12 +178,15 @@ impl Store {
             .connect(url)
             .await?;
         sqlx::migrate!().run(&pool).await?;
-        Ok(Self { pool })
+        Ok(Self::new(pool))
     }
 
     /// A store over connections already made, whose schema is up to date.
     pub fn new(pool: PgPool) -> Self {
-        Self { pool }
+        Self {
+            pool,
+            turn: Arc::default(),
+        }
     }
 
     /// Whether the database answers.
@@ -639,7 +648,8 @@ impl Store {
         Ok(())
     }
 
-    /// Deletes what no longer counts: sessions and links that ended, and old tries.
+    /// Deletes what no longer counts: sessions and links that ended, old tries, and the
+    /// repositories whose time in the trash is over.
     pub async fn clean(&self) -> Result<()> {
         sqlx::query!("DELETE FROM sessions WHERE expires <= now()")
             .execute(&self.pool)
@@ -650,7 +660,7 @@ impl Store {
         sqlx::query!("DELETE FROM tries WHERE at <= now() - interval '1 day'")
             .execute(&self.pool)
             .await?;
-        Ok(())
+        self.clean_trash().await
     }
 }
 

@@ -13,6 +13,7 @@ use urd_proto::watch::v1 as watch;
 use crate::accounts::{Accounts, Answer, Client, Failure, Inner, methods, refused};
 use crate::pb::Reason;
 use crate::pb::reviews::{self as pb, State};
+use crate::repositories::no_repository;
 use crate::rules;
 use crate::store::{Asked, Followed, Limit, Moved, Review, Version};
 use crate::urd::{Urd, UrdError};
@@ -86,21 +87,27 @@ pub(crate) fn kept(version: u64) -> i64 {
 }
 
 impl Inner {
-    /// The Urd server, if the forge shows this repository.
-    pub(crate) fn urd_of(&self, repository: &str) -> Answer<&Urd> {
-        self.urd
-            .as_ref()
-            .filter(|urd| urd.shows(repository))
-            .ok_or_else(|| {
-                refused(
-                    Reason::NoRepository,
-                    format!("There are no reviews of a repository named {repository}."),
-                )
-            })
+    /// The Urd server, if the forge shows the caller this repository.
+    pub(crate) async fn urd_of(&self, client: &Client, repository: &str) -> Answer<&Urd> {
+        let Some(urd) = &self.urd else {
+            return Err(no_repository(repository));
+        };
+        if !urd.shows(repository) {
+            let viewer = self.viewer(client).await?;
+            if self.readable(repository, viewer.as_ref()).await?.is_none() {
+                return Err(no_repository(repository));
+            }
+        }
+        Ok(urd)
     }
 
-    pub(crate) async fn found(&self, repository: &str, number: u32) -> Answer<Review> {
-        self.urd_of(repository)?;
+    pub(crate) async fn found(
+        &self,
+        client: &Client,
+        repository: &str,
+        number: u32,
+    ) -> Answer<Review> {
+        self.urd_of(client, repository).await?;
         let found = match i32::try_from(number) {
             Ok(number) => self.store.review(repository, number).await?,
             Err(_) => None,
@@ -115,7 +122,7 @@ impl Inner {
 
     async fn ask(&self, client: &Client, ask: &pb::AskRequest) -> Answer<pb::AskResponse> {
         let (caller, _) = self.caller(client).await?;
-        let urd = self.urd_of(&ask.repository)?;
+        let urd = self.urd_of(client, &ask.repository).await?;
         let title = rules::title(&ask.title).ok_or_else(|| {
             refused(
                 Reason::BadTitle,
@@ -181,15 +188,17 @@ impl Inner {
         };
         // What follows the workspaces takes this one too.
         self.asked.notify_waiters();
-        let made = self.found(&ask.repository, number.unsigned_abs()).await?;
+        let made = self
+            .found(client, &ask.repository, number.unsigned_abs())
+            .await?;
         Ok(pb::AskResponse {
             review: Some(review(made)).into(),
             ..Default::default()
         })
     }
 
-    async fn list(&self, ask: &pb::ListRequest) -> Answer<pb::ListResponse> {
-        self.urd_of(&ask.repository)?;
+    async fn list(&self, client: &Client, ask: &pb::ListRequest) -> Answer<pb::ListResponse> {
+        self.urd_of(client, &ask.repository).await?;
         let state = match ask.state.as_known() {
             Some(State::Landed) => "landed",
             Some(State::Closed) => "closed",
@@ -220,7 +229,7 @@ impl Inner {
     }
 
     async fn show(&self, client: &Client, ask: &pb::ShowRequest) -> Answer<pb::ShowResponse> {
-        let found = self.found(&ask.repository, ask.number).await?;
+        let found = self.found(client, &ask.repository, ask.number).await?;
         let versions = self.store.versions(found.id).await?;
         let closable = found.state == "open"
             && match self.caller(client).await {
@@ -238,7 +247,7 @@ impl Inner {
 
     async fn close(&self, client: &Client, ask: &pb::CloseRequest) -> Answer<pb::CloseResponse> {
         let (caller, _) = self.caller(client).await?;
-        let found = self.found(&ask.repository, ask.number).await?;
+        let found = self.found(client, &ask.repository, ask.number).await?;
         if !caller.admin && caller.name != found.author {
             return Err(refused(
                 Reason::NotYours,
@@ -248,7 +257,7 @@ impl Inner {
         if !self.store.close_review(caller.id, found.id).await? {
             return Err(refused(Reason::NotOpen, "This review isn't open anymore."));
         }
-        let closed = self.found(&ask.repository, ask.number).await?;
+        let closed = self.found(client, &ask.repository, ask.number).await?;
         Ok(pb::CloseResponse {
             review: Some(review(closed)).into(),
             ..Default::default()
@@ -440,7 +449,7 @@ pub(crate) fn now_millis() -> i64 {
 
 methods! { pb::Reviews as pb for Reviews:
     ask(AskRequest) -> AskResponse: |this, client, ask| this.ask(&client, &ask);
-    list(ListRequest) -> ListResponse: |this, client, ask| this.list(&ask);
+    list(ListRequest) -> ListResponse: |this, client, ask| this.list(&client, &ask);
     show(ShowRequest) -> ShowResponse: |this, client, ask| this.show(&client, &ask);
     close(CloseRequest) -> CloseResponse: |this, client, ask| this.close(&client, &ask);
     threads(ThreadsRequest) -> ThreadsResponse: |this, client, ask| this.threads(&client, &ask);

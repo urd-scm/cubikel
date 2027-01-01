@@ -4,6 +4,7 @@
 	import Owner from '#lib/components/Owner.svelte';
 	import Picture from '#lib/components/Picture.svelte';
 	import Time from '#lib/components/Time.svelte';
+	import Button from '#lib/ui/Button.svelte';
 	import Sign from '#lib/ui/Sign.svelte';
 	import type { PageProps } from './$types';
 
@@ -16,7 +17,10 @@
 	<meta name="description" content="Repositories served by Urd: files, history and changesets." />
 </svelte:head>
 
-<h1>Repositories</h1>
+<div class="top">
+	<h1>Repositories</h1>
+	{#if data.makes}<Button size="small" href="/~new-repository">New repository</Button>{/if}
+</div>
 
 <!-- Each repository is an item that can, later, hold the products found inside it. -->
 <ul class="repos">
@@ -31,7 +35,10 @@
 					</a>
 				</h2>
 				{#if repo.owner}
-					<p class="owner"><Owner name={repo.owner} /></p>
+					<p class="owner">
+						<Owner name={repo.owner} />
+						{#if repo.private}<span class="tag">Private</span>{/if}
+					</p>
 				{/if}
 				{#if repo.description}<p class="soft">{repo.description}</p>{/if}
 			</div>
@@ -56,12 +63,38 @@
 				{/if}
 			</div>
 		</li>
+	{:else}
+		<li class="none soft">There is no repository here yet.</li>
 	{/each}
 </ul>
+{#if data.next !== null}
+	<p class="more">
+		<Button look="line" href="/?after={encodeURIComponent(data.next)}" rel="next">
+			More repositories
+		</Button>
+	</p>
+{/if}
 
 <style>
-	h1 {
+	.top {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		align-items: center;
+		gap: var(--space-3) var(--space-5);
 		margin: var(--space-4) 0 var(--space-5);
+	}
+	.owner {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--space-2) var(--space-3);
+	}
+	.more {
+		margin-top: var(--space-5);
+	}
+	li.none {
+		grid-template-columns: minmax(0, 1fr);
 	}
 	.repos {
 		list-style: none;

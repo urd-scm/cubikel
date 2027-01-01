@@ -99,6 +99,29 @@ impl Urdd {
         format!("{}mint_token = '{}'\n", self.config(), token.trim())
     }
 
+    /// The same table, for a forge that makes repositories.
+    pub(crate) fn making_config(&self) -> String {
+        let rights = ["create", "read", "users", "mint", "manage"];
+        let mut args = vec!["token", "mint", "--user", "forge", "--repo", "+created"];
+        args.extend(rights.iter().flat_map(|right| ["--op", right]));
+        let token = run(&[&args[..], &["--ttl", "1h"]].concat(), &self.folder);
+        format!(
+            "{}create_token = '{}'\n",
+            self.acting_config(),
+            token.trim()
+        )
+    }
+
+    /// Where the server is.
+    pub(crate) fn url(&self) -> &str {
+        &self.url
+    }
+
+    /// The command of the server on its folder, as its administrator runs it.
+    pub(crate) fn command(&self, args: &[&str]) -> String {
+        run(&[args, &["--dir", "."]].concat(), &self.folder)
+    }
+
     /// The attestations of the repository `mono`, as `user` who writes it, in the workspace
     /// `retry`.
     pub(crate) fn vouching(&self, user: &str) -> AttestationsClient<HttpClient> {

@@ -20,6 +20,9 @@ pub const MAX_COMMENTS: i32 = 1000;
 /// The most bytes of a repository's name, as on the Urd server.
 const MAX_REPOSITORY: usize = 255;
 
+/// The most bytes of the part of a repository's name after its owner's.
+pub const MAX_REPOSITORY_NAME: usize = 64;
+
 /// Names no account ever has: Urd's server and the forge act under them.
 const NEVER: [&str; 4] = ["forge", "root", "urd", "urdd"];
 
@@ -76,6 +79,13 @@ pub fn is_repository(name: &str) -> bool {
         })
 }
 
+/// Whether `name` can be the part after its owner's of the name of a repository made here: as
+/// that of an account, and a little longer.
+pub fn is_repository_name(name: &str) -> bool {
+    let ends = name.ends_with(|c: char| c.is_ascii_lowercase() || c.is_ascii_digit());
+    name.len() <= MAX_REPOSITORY_NAME && !name.contains('/') && ends && is_repository(name)
+}
+
 fn line(name: &str, most: usize) -> Option<&str> {
     let name = name.trim();
     let hidden = |c: char| {
@@ -130,6 +140,16 @@ mod tests {
         }
         for name in ["", "/a", "a/", "a//b", "../a", "A", "a b", &"a".repeat(256)] {
             assert!(!is_repository(name), "{name}");
+        }
+    }
+
+    #[test]
+    fn repository_names() {
+        for name in ["a", "site.js", "a_b-c", &"a".repeat(64)] {
+            assert!(is_repository_name(name), "{name}");
+        }
+        for name in ["", "a/b", "a.", ".a", "A", "a-", &"a".repeat(65)] {
+            assert!(!is_repository_name(name), "{name}");
         }
     }
 

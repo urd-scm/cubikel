@@ -18,7 +18,7 @@
 //   `secret`, which the forge's user does not read, and `shared`, which it reads.
 //
 // The binaries come from `URD_BIN` (default `.urd-target/release`). The folder also gets
-// `mint.token`, the backend's way to act for people,
+// `mint.token`, the backend's way to act for people, `create.token`, its way to make repositories,
 // `forge.token`, a read token of the server for every repository, minted on its key, and
 // `forge.config.json`, the forge's configuration for that server, which reads with it.
 
@@ -548,6 +548,27 @@ const mint = execFileSync(
 	{ encoding: 'utf8' }
 );
 writeFileSync(join(out, 'mint.token'), mint, { mode: 0o600 });
+
+// What the backend makes repositories with, and looks after those it made.
+const rights = ['create', 'read', 'users', 'mint', 'manage'].flatMap((op) => ['--op', op]);
+const create = execFileSync(
+	urdd,
+	[
+		'token',
+		'mint',
+		'--user',
+		'forge',
+		'--repo',
+		'+created',
+		...rights,
+		'--ttl',
+		'30d',
+		'--dir',
+		data
+	],
+	{ encoding: 'utf8' }
+);
+writeFileSync(join(out, 'create.token'), create, { mode: 0o600 });
 
 writeFileSync(
 	join(out, 'forge.config.json'),
