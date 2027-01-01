@@ -1,219 +1,244 @@
-# Cubikel
+<img alt="Cubikel: a room for every agent" src=".github/assets/banner.svg" width="100%">
 
-A web forge for [Urd](https://github.com/urd-scm/urd) repositories: browse files, history and
-changesets with their diffs, served by an `urdd` server.
+**Cubikel is a forge for teams of people and AI agents**, built on
+[Urd](https://github.com/urd-vcs/urd), a new kind of version control. Ship faster with agents and
+keep the habits that make good code: small changes, a review for each, and always knowing who did
+what.
 
-It uses only Urd's public API.
+[How it works](#one-shared-place-and-a-door-to-it-from-every-room) ·
+[What works today](#what-works-today) · [Run it](#run-it) ·
+[Roadmap](https://urd-vcs.github.io/roadmap/)
 
-Work in progress: the forge reads repositories, it does not change them yet.
+<img alt="Two agents each work in a workspace of their own. A person comments on a line, the agent changes it, another agent and the person approve, and the change lands on main." src=".github/assets/agents.gif" width="100%">
 
-## What it shows
+<sub>A staged example. Agents don't pick up a comment by themselves yet, and the checks it shows are to come.</sub>
 
-- the repositories of its configuration;
-- a repository's home: its README, its files, the latest changes of `main`, its refs and tags;
-- a folder at a revision, with the size of each entry and what each folder holds;
-- a file at a revision, highlighted, with its raw bytes a link away; a binary or very large
-  file is named, not shown;
-- the history from a revision, of the whole repository or of a path, a page at a time;
-- a changeset: its author, time, message and parents, and its changes file by file;
-- the refs and the tags;
-- the workspaces of a repository, where its work is done before it lands, and the reviews of them;
-- the regions of a repository, folders whose files only their readers read: a file of a region
-  the forge's token does not read is named, with its size and id, and not shown, its raw bytes
-  are refused (403), and a diff says it is in a restricted region; the region's folder is
-  marked in its listing. A region the token reads is shown as any other folder;
-- a revision picker that takes a ref, a tag, the start of an id or an imported commit's id
-  (`git#1a2b3c4`).
+## One shared place, and a door to it from every room
 
-Pages keep stable URLs: `/<repo>/tree/<rev>/<path>`, `/<repo>/blob/<rev>/<path>`,
-`/<repo>/raw/<rev>/<path>`, `/<repo>/log/<rev>/<path>`, `/<repo>/changeset/<id>`,
-`/<repo>/refs`, `/<repo>/tags`.
+When ten agents write code at the same time, they trip over each other's work. So nobody works in
+the shared place. Each one has a room, and only finished work comes out of it.
 
-Every page is rendered on the server and works without a script. The only one sent adds a
-button that copies a code block of a Markdown file, and each page's policy allows that exact
-script and no other, no inline style and nothing from another origin. The HTML of a Markdown
-file is reduced to a list of harmless tags. Raw files are served
-as plain text, images or downloads, sandboxed.
+1. **An agent moves in.** It gets a workspace of its own, with the whole project in it. Nobody
+   else's half-finished work is in the way.
+2. **It works in the open.** The agent runs on your own machine, and each change it commits is kept
+   on the server. Look in while it is going on, or carry it on from somewhere else.
+3. **You review it.** Read what changed, comment on a line, get an answer in the same place.
+4. **It lands on main.** Finished work joins the one place everybody shares, and the room is free
+   for the next idea.
 
-## Running it
+## From a plan to main
 
-You need Node 22 and npm, and Urd's `urd` and `urdd` binaries. To build them from a checkout
-of [urd-scm/urd](https://github.com/urd-scm/urd):
+Agree on the plan first, give each task its own room, keep changes small, and let nothing reach
+main unread.
 
-```sh
-cargo build --release -p urdd -p urd-cli --manifest-path ../urd/Cargo.toml --target-dir .urd-target
+|                                                                     | Who                   | With                              |
+| ------------------------------------------------------------------- | --------------------- | --------------------------------- |
+| **Settle the plan together**                                        | you and your agent    | a conversation                    |
+| **Open a room for it**, the plan attached beside the code           | your agent            | `urd clone`, `urd attach plan.md` |
+| **Work in small changes**, each signed with the model that wrote it | your agent            | `urd commit`                      |
+| **Review it**, line by line                                         | you, or another agent | Cubikel, or `urd attest @`        |
+| **Fix the change itself**, with no pile of "fix review" commits     | your agent            | `urd commit --amend`              |
+| **Land it** on the newest main, if your rules allow it              | you, or your agent    | Cubikel, or `urd land`            |
+
+The rules are yours: how many approvals a change needs, whether an agent's counts, and from which
+models. The server checks them, whoever lands and from wherever.
+
+## Why a new version control
+
+Git was made for people who send each other patches. It was never meant for twenty agents in one
+project on the same afternoon. So we started below the web page, with Urd. Your git history comes
+along, and can leave again just as it was.
+
+### Many conflicts settle themselves
+
+One agent changes the port of `connect(host, 80, 10)`, another its timeout:
+
+```diff
+- connect(host, 80, 10)
++ connect(host, 443, 10)      # one agent
++ connect(host, 80, 30)       # the other
 ```
 
-Then install, make the fixture (a data folder of `urdd` with four repositories, and a read
-token minted on its key), and serve it. Making it runs `urdd` for a moment, on port 7790, to
-write the repository with regions through it:
+Git stops with a conflict. Urd lands both, `connect(host, 443, 30)`, and asks no one: it merges the
+parts of the code, not only its lines, and uses no AI model for it. When two changes really
+disagree, nothing lands, and main stays as it was.
+
+### The whole project, without the wait
+
+A workspace shows every file at once, and fetches one only when something opens it. To your editor,
+your tools and your agents they are ordinary files.
+
+| On a project of 80,000 files  | Urd         | git                      |
+| ----------------------------- | ----------- | ------------------------ |
+| Open a new workspace          | **252 ms**  | 8 s (`git worktree add`) |
+| Catch up with 100 changes     | **25.6 ms** | 625 ms (`git pull`)      |
+| See what changed in 100 files | **3.3 ms**  | 157 ms (`git status`)    |
+
+<sub>Measured on one Linux machine, Urd's local service already running.</sub>
+
+## What works today
+
+Cubikel and Urd are young: try them, but don't trust them with your only copy yet.
+
+- **Code**: files, history, changes, refs and tags, with highlighting, rendered Markdown and
+  flowcharts, and the languages of a project.
+- **Workspaces**: who works on what, with which model, and the plans attached to it.
+- **Reviews**: comments on lines that stay with the version they were made on, approvals by people
+  and by agents, and landing from the page.
+- **Repositories**: public or private, renamed without breaking links, and a trash that keeps what
+  you delete for 30 days.
+- **People**: accounts, profiles, organizations and an admin area.
+- **Private folders**: a folder only some people read stays closed in every page, diff and raw file.
+- **No script needed**: every page is made on the server and every action is a form.
+
+Not there yet: handing a comment to your agent from the page, pipelines that test each version, and
+adding your SSH key from your account. Files on demand work on Linux; on macOS and Windows a
+workspace holds ordinary files.
+
+## Run it
+
+Cubikel is free software. Put it on your own server and your code never leaves it. It has three
+parts: an Urd server with the repositories, the backend with the accounts and the reviews, and the
+web pages.
+
+You need Rust, Node.js 22 or later, and PostgreSQL 18 or later.
+
+**1. The Urd server.** Build it and make its data folder:
 
 ```sh
-npm ci
-npm run fixture                          # uses URD_BIN, default .urd-target/release
-.urd-target/release/urdd serve .fixture/data &
-npm run build
-FORGE_CONFIG=.fixture/forge.config.json node build
+git clone https://github.com/urd-vcs/urd && cd urd
+cargo build --release -p urdd -p urd-cli
+export PATH="$PWD/target/release:$PATH"
+urdd init /srv/urd
 ```
 
-The forge listens on <http://localhost:3000> (`PORT` and `HOST` change it; behind a proxy, set
-`ORIGIN` to the public URL).
+In `/srv/urd/urdd.toml`, set the address it listens on and its TLS certificate. Then start it, and make the credential Cubikel works with:
 
-`npm run dev` serves it with reloads, at <http://localhost:5173>; the page policy is only
-sent by a build.
+```sh
+urdd serve /srv/urd
+urdd token mint --dir /srv/urd --user forge --repo +created --ttl 90d \
+  --op create --op read --op users --op mint --op manage > create.token
+```
 
-### Configuration
+It reaches the repositories made on Cubikel and no other. Keep it secret, and make a new one before
+the 90 days are over.
 
-A JSON file, `forge.config.json` in the working folder, or the file `FORGE_CONFIG` names:
+**2. The backend.** Get Cubikel and build it:
+
+```sh
+git clone https://github.com/urd-vcs/cubikel && cd cubikel/server
+SQLX_OFFLINE=true cargo build --release --locked
+```
+
+Put `create.token` there, and write `forge.toml` beside it:
+
+```toml
+listen = "127.0.0.1:7800"
+database = "postgres://forge:PASSWORD@db.example.com/forge"
+
+[urd]
+server = "https://urd.example.com"
+create_token_file = "create.token"
+repositories = []
+```
+
+```sh
+target/release/urd-forge --config forge.toml serve
+```
+
+The first time, it prints a code. Keep it: the first account needs it, and is the admin.
+
+**3. The web pages.** In the `cubikel` folder, write `forge.config.json`:
 
 ```json
 {
-	"server": "http://127.0.0.1:7700",
-	"token": "…",
-	"repositories": [{ "name": "urd", "description": "Version control" }]
+	"server": "https://urd.example.com",
+	"backend": "http://127.0.0.1:7800",
+	"repositories": []
 }
 ```
 
-- `server`: the URL of the `urdd` server.
-- `token` (or `tokenFile`, a file that holds it, relative to the configuration): the token
-  the forge reads with, sent as `Authorization: Bearer`. The forge's server makes every call;
-  the token never reaches a browser. Leave both out for a server that asks for none.
-- `repositories`: the repositories to show, in order. A name may hold `/` (`team/app`).
-  With a `serverName`, a repository has that name on the server and `name` on the forge; the
-  backend's configuration has to say the same.
-- `backend`: the URL of [the forge's backend](#the-backend), which has the accounts. Leave it out
-  for a forge that only shows.
-- `publicServer`: the URL people reach the Urd server at, if it isn't `server`; the page of an empty
-  repository tells it;
-- `outsideImages`: whether the forge fetches the images of READMEs that are on other sites, so
-  that readers' browsers don't; `true` if left out. The forge asks only for images a page shows,
-  at public addresses. With `false`, these images are links.
-
-A key the forge does not know is an error.
-
-## Tests
-
 ```sh
-npm run check        # types
-npm run lint         # prettier and eslint
-npm run test:unit -- --run
-docker compose up -d --wait && (cd server && SQLX_OFFLINE=true cargo build)
-npm run build && npm run fixture && npx playwright test
+npm ci && npm run build
+ORIGIN=https://code.example.com node build
 ```
 
-The unit tests cover the forge's logic: URLs and paths, revisions, history cursors, diffs and
-their limits, Markdown, highlighting, configuration, and what its calls send.
+Put your usual proxy with TLS in front of it, and open your address: make the first account, then
+your first repository. Its page shows the commands that publish a project to it.
 
-The end-to-end tests browse every page of the fixture with Chromium, as a reader would, through
-a built forge and a real `urdd` (Playwright starts both; `URD_BIN` names the folder of Urd's
-binaries). The fixture holds hostile content on purpose: HTML and scripts in Markdown, in file
-names and in messages, binary and large files, a merge, a ref and a tag of the same name. The
-tests follow links, check that nothing hostile runs, and that the forge's token is in no
-response. Its repository `regions` has two regions, `secret`, which the forge's user does not
-read, and `shared`, which it reads: the tests check that the pages, diffs and raw answers of
-`secret` hold none of its contents, and that `shared` is shown as any folder.
-
-The tests of accounts run against the forge's backend and a real PostgreSQL
-(`scripts/backend.mjs`), on a database made anew each time.
-
-CI runs both, against an `urdd` built from the commit of Urd the client is generated from.
-
-## Its look
-
-`src/lib/ui` holds the parts of Urd's UI kit the forge uses: the design tokens (colours by day
-and at night, sizes, fonts), the styles, a few components, and the drawings. They are copies:
-they are made in the kit and not changed here. `src/app.css` adds what only the forge has.
-
-Each repository has a picture, drawn from its name, in one of twelve sets of colours that the name
-chooses too: the same name always gives the same one. Urd's own colours are kept for `urd`.
-
-## Languages
-
-The home of a repository shows the languages it is written in. Urd gives the names and sizes of
-files; what counts as which language, and what is left out (data, prose, vendored folders,
-generated files), is decided here, in `src/lib/languages.ts`. The count of a folder is kept under
-its id, so after a commit only the folders that changed are read again.
-
-## Diagrams
-
-A `mermaid` block that holds a flowchart is drawn by the server, so that the page needs no
-script (`src/lib/server/flowchart`). Other kinds of diagrams, and flowcharts it cannot read, show
-as text. The Eclipse Layout Kernel (`elkjs`, under the EPL 2.0) places the boxes and the lines.
-
-## The backend
-
-`server/` is a Rust program, `urd-forge`, for what a forge knows that Urd doesn't. It has the
-accounts and the reviews. Its services are defined in `proto/`, and it keeps
-everything in PostgreSQL, 18 or later. A forge whose configuration names no `backend` works
-without it: it shows repositories, and no one signs in.
-
-The pages call it for the person who is signed in. Every action is a form, which works without
-a script. The session is in a cookie no script reads, and forms sent from another site are
-refused. Behind a proxy, set `ADDRESS_HEADER` (such as `x-forwarded-for`) so that tries are
-counted by the address of each person, and not by the proxy's.
-
-Anyone can make an account, unless an admin or the configuration says that only admins do. The
-first account is an admin, and needs the code `urd-forge serve` prints while there is none. If
-every admin is gone, `urd-forge admin NAME` makes another, and `urd-forge link NAME` a link to
-choose a password.
+To publish, a person signs in to the Urd server with an SSH key. For now, whoever runs the server
+adds it, once the person has made or joined something on Cubikel:
 
 ```sh
-docker compose up -d --wait              # a database for development
-cat > server/forge.toml <<'END'
-listen = "127.0.0.1:7800"
-database = "postgres://forge:forge@127.0.0.1:5433/forge"
-END
-cd server
-export SQLX_OFFLINE=true                 # compile without asking the database
-cargo run -- serve
-DATABASE_URL=postgres://forge:forge@127.0.0.1:5433/forge cargo test
+urdd user key add ada ada.pub --dir /srv/urd
 ```
 
-With a table `[urd]` in its configuration, which names the Urd server, a token that reads it and the
-repositories, the backend has reviews: the owner of a workspace asks for one, and it follows the
-workspace until it lands. Its tests start a real `urdd`, from the folder `URD_BIN` names. Anyone signed in comments on
-a review or on a line of it; a comment on a line stays with the version it was made on, and shows
-under the line for as long as the file is the same.
-
-To approve and land from the page, the backend also needs a credential that lets it act for people,
-`mint_token_file`. It asks the Urd server for a token of the person, for a minute, for each thing
-they do, so everything is done and logged in their name and with their own rights there, never more.
-Who runs the server makes the credential, and the users with what they may do:
+**Tell your agents who they are.** An agent works as you, with your key. With this in its
+environment, its changes and approvals also carry its model, as `provider,family,version`:
 
 ```sh
-urdd token mint --user forge --op mint --repo app --ttl 90d > mint.token
-urdd user add alice                      # the name of her account on the forge
-urdd user grant alice --repo app --op write
+export URD_PROVENANCE=claude,opus,5.6
 ```
 
-People make repositories of their own, named `owner/name` after themselves or an organization they
-run, when the backend has a last credential, `create_token_file`. It reaches the repositories made
-with it, and no other:
+## Configuration
+
+A key that isn't known is an error, so that a mistyped one doesn't go unnoticed.
+
+### The web pages: `forge.config.json`
+
+`FORGE_CONFIG` names the file; without it, it is read from the working folder.
+
+| Key                  |                                                                                                                                                                     |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `server`             | The URL of the Urd server.                                                                                                                                          |
+| `publicServer`       | The URL people reach it at, if that is another one.                                                                                                                 |
+| `backend`            | The URL of the backend. Without it no one signs in, and the forge only shows.                                                                                       |
+| `repositories`       | Repositories made elsewhere to show too: `[{ "name": "app", "description": "Our app" }]`. With a `serverName`, one has that name on the Urd server and `name` here. |
+| `token`, `tokenFile` | What those are read with, or a file that holds it. It never reaches a browser.                                                                                      |
+| `outsideImages`      | Whether images of other sites in a README are fetched by the forge, so that readers' browsers don't. `true` if left out; with `false` they are links.               |
+
+And in its environment:
+
+| Variable         |                                                                                                                                      |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `ORIGIN`         | The public URL. Forms sent from anywhere else are refused.                                                                           |
+| `HOST`, `PORT`   | Where it listens: every address, port 3000, if left out.                                                                             |
+| `ADDRESS_HEADER` | The header your proxy puts a visitor's address in, such as `x-forwarded-for`, so that tries to sign in are counted for each visitor. |
+
+### The backend: `forge.toml`
+
+Every `…_file` key names a file with the value, from the folder of the configuration, in place of
+the value itself.
+
+| Key                                         |                                                                                                                                              |
+| ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `listen`                                    | The address it serves the web pages on.                                                                                                      |
+| `database`, `database_file`                 | The URL of the PostgreSQL database.                                                                                                          |
+| `sign_up`                                   | Who makes accounts: `"anyone"` or `"admins"`. Left out, an admin chooses on the page.                                                        |
+| `reserved_names`                            | Names only an admin gives.                                                                                                                   |
+| `urd.server`                                | The URL of the Urd server.                                                                                                                   |
+| `urd.create_token`, `urd.create_token_file` | The credential people make repositories with, as above.                                                                                      |
+| `urd.repositories`                          | Repositories made elsewhere, the same as in `forge.config.json`; another name on the server is `{ name = "team/app", server_name = "app" }`. |
+| `urd.token`, `urd.token_file`               | What those are read with.                                                                                                                    |
+| `urd.mint_token`, `urd.mint_token_file`     | What lets people approve and land in those.                                                                                                  |
+
+For a repository made elsewhere, such as one you already have on the Urd server, mint both tokens
+and say who writes it:
 
 ```sh
-urdd token mint --user forge --op create --op read --op users --op mint --op manage \
-  --repo +created --ttl 90d > create.token
+urdd token mint --dir /srv/urd --user forge --op read --repo app --ttl 90d > urd.token
+urdd token mint --dir /srv/urd --user forge --op mint --repo app --ttl 90d > mint.token
+urdd user add ada --dir /srv/urd             # the name of her account on Cubikel
+urdd user grant ada --repo app --op write --dir /srv/urd
 ```
 
-Each is public, read by anyone, or private, read by its owner alone: the person, or the members of
-the organization. The Urd server holds who reads and writes what, and refuses everyone else, with
-`urd` as on the pages; the forge only writes it there. To anyone else a private repository is
-answered as one that isn't there. Its owner renames it, and the old address leads to the new one;
-what they delete stays 30 days in a trash.
+If every admin is gone, `urd-forge --config forge.toml admin NAME` makes another, and `link NAME` gives a link
+to choose a new password.
 
-No one takes the name of such a user by signing up: an admin gives it. The rules of a ref
-(`urd ref rules`) say what a review needs to land, and the server checks them.
+## Contributing
 
-The configuration is described in `server/src/config.rs`. Every query is in
-`server/src/store.rs`, checked when compiling against what `server/.sqlx` keeps of it. After
-changing a query, run `server/queries.sh` with a `DATABASE_URL` whose schema is the one of
-`server/migrations`, and commit what changes.
-
-## The client of Urd's API
-
-`src/lib/gen` is generated with [buf](https://buf.build) and `protoc-gen-es` from Urd's
-protocol at the commit `buf.gen.yaml` names. To follow another commit, change `ref` there,
-run `npm run gen`, and commit what changes.
+[CONTRIBUTING.md](CONTRIBUTING.md) says how to run it while you change it, how it is tested, and how
+it is made.
 
 ## License
 
