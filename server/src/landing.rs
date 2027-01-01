@@ -471,14 +471,15 @@ async fn keep_plans(
 }
 
 /// An open review a caller acts on.
-struct Act<'a> {
+struct Act {
     caller: String,
-    urd: &'a Urd,
+    /// In the workspace of the review.
+    urd: Urd,
     review: Review,
     version: Version,
 }
 
-impl Act<'_> {
+impl Act {
     /// What acts for the caller.
     async fn acting(&self) -> Answer<Acting> {
         if !self.urd.acts() {
@@ -504,7 +505,7 @@ impl Act<'_> {
 
     /// Refuses a change the version doesn't have.
     async fn has(&self, changes: &[Vec<u8>]) -> Answer<()> {
-        let (found, _) = changesets(self.urd, &self.review.repository, &self.version).await?;
+        let (found, _) = changesets(&self.urd, &self.review.repository, &self.version).await?;
         let ids: BTreeSet<_> = found.iter().map(id_of).collect();
         if changes.is_empty() {
             return Err(refused(Reason::NoChange, "Choose a change to approve."));
@@ -524,7 +525,7 @@ impl Inner {
         repository: &str,
         number: u32,
         version: u32,
-    ) -> Answer<Act<'_>> {
+    ) -> Answer<Act> {
         let (caller, _) = self.caller(client).await?;
         let review = self.found(repository, number).await?;
         if review.state != "open" {
@@ -534,7 +535,7 @@ impl Inner {
         let latest = latest.filter(|latest| latest.number.unsigned_abs() == version);
         Ok(Act {
             caller: caller.name,
-            urd: self.urd_of(repository)?,
+            urd: self.urd_of(repository)?.within(&review.workspace),
             review,
             version: latest.ok_or_else(moved)?,
         })
@@ -561,7 +562,7 @@ impl Inner {
             Err(Failure::Refused(..)) => None,
             Err(broken) => return Err(broken),
         };
-        let urd = self.urd_of(&ask.repository)?;
+        let urd = &self.urd_of(&ask.repository)?.within(&review.workspace);
         let (found, (changes, more)) = tokio::try_join!(
             urd.reference(&review.repository, &review.onto),
             changesets(urd, &review.repository, &version)
@@ -730,7 +731,9 @@ impl Inner {
             Err(why) => return Err(not_landed(why, workspace, onto)),
         };
         let kept_plans = match landed.landed.first() {
-            Some(first) => keep_plans(act.urd, &acting, repository, workspace, &first.landed).await,
+            Some(first) => {
+                keep_plans(&act.urd, &acting, repository, workspace, &first.landed).await
+            }
             None => Ok(true),
         };
         // What follows the workspaces would say it too, a moment later.

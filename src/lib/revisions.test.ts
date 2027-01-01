@@ -5,6 +5,7 @@ describe('revisionLabel', () => {
 	it('shows an id short, a tag as one, and a name as it is', () => {
 		expect(revisionLabel('a'.repeat(64))).toBe('a'.repeat(12));
 		expect(revisionLabel('tag#v1.0')).toBe('tag v1.0');
+		expect(revisionLabel(`workspace#upload#${'a'.repeat(64)}`)).toBe(`${'a'.repeat(12)} in upload`);
 		expect(revisionLabel('main')).toBe('main');
 		expect(revisionLabel('ref#cafe')).toBe('ref cafe');
 		expect(revisionLabel('git#1a2b')).toBe('git#1a2b');

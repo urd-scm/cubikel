@@ -44,7 +44,7 @@
 			<div class="body">
 				<a
 					class="summary plain"
-					href={href({ repo, view: 'changeset', rev: c.id })}
+					href={href({ repo, view: 'changeset', rev: c.rev })}
 					title={compact ? c.summary : undefined}
 				>
 					{c.summary || '(no message)'}
@@ -66,7 +66,7 @@
 			</div>
 			<a
 				class="id mono plain"
-				href={href({ repo, view: 'changeset', rev: c.id })}
+				href={href({ repo, view: 'changeset', rev: c.rev })}
 				title="Changeset {c.id}"
 			>
 				{shortId(c.id)}

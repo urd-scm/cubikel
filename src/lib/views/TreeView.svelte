@@ -32,7 +32,7 @@
 	path={page.path}
 	at={page.at}
 	{now}
-	permalink={href({ ...location, rev: page.at.changeset.id })}
+	permalink={href({ ...location, rev: page.at.changeset.rev })}
 />
 <div class="where">
 	<PathTrail repo={page.repo} rev={page.at.rev} path={page.path} />

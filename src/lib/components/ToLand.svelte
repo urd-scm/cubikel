@@ -130,7 +130,7 @@
 							<span>{change.summary || '(no message)'}</span>
 						</label>
 					{:else}
-						<a class="plain name" href={href({ repo, view: 'changeset', rev: change.id })}>
+						<a class="plain name" href={href({ repo, view: 'changeset', rev: change.rev })}>
 							{change.summary || '(no message)'}
 						</a>
 					{/if}

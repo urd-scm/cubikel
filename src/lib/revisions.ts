@@ -1,6 +1,7 @@
 /** The names a revision can be chosen by: what the menu lists, marks and shows. */
 
 import { isFullId, shortId } from './format';
+import { readRevision } from './paths';
 
 /** A ref or a tag, and the revision that names it in a URL. */
 export interface NamedRevision {
@@ -16,6 +17,8 @@ export interface Names {
 
 /** A revision as a person reads it. */
 export function revisionLabel(rev: string): string {
+	const { workspace, rev: id } = readRevision(rev);
+	if (workspace !== null) return `${shortId(id)} in ${workspace}`;
 	if (isFullId(rev)) return shortId(rev);
 	return rev.replace(/^(ref|tag)#/, '$1 ');
 }

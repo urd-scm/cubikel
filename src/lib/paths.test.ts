@@ -8,7 +8,9 @@ import {
 	parseLocation,
 	splitPath,
 	validPath,
+	readRevision,
 	refRevision,
+	revisionIn,
 	tagRevision
 } from './paths';
 
@@ -284,5 +286,32 @@ describe('refRevision and tagRevision', () => {
 
 	it('always name a tag as one: a ref of the same name would come first', () => {
 		expect(tagRevision('v1.0')).toBe('tag#v1.0');
+	});
+});
+
+describe('revisionIn and readRevision', () => {
+	const id = '0a'.repeat(32);
+
+	it('name a changeset in its workspace, through a URL and back', () => {
+		for (const name of ['upload', 'alice/fix-1', 'é %2F']) {
+			const rev = revisionIn(name, id);
+			expect(readRevision(rev)).toEqual({ workspace: name, rev: id });
+			const location = { repo: 'urd', view: 'blob' as const, rev, path: 'src/lib.rs' };
+			expect(parseLocation(href(location), repos)).toEqual(location);
+		}
+		expect(revisionIn(null, id)).toBe(id);
+	});
+
+	it('leave every other revision as it is', () => {
+		for (const rev of [
+			id,
+			'main',
+			'git#1a2b',
+			'workspace#a',
+			'workspace#a#1a2b',
+			`workspace##${id}`
+		]) {
+			expect(readRevision(rev)).toEqual({ workspace: null, rev });
+		}
 	});
 });

@@ -20,9 +20,9 @@
 		talk = null
 	}: {
 		repo: string;
-		/** The changeset compared to, in hex. */
+		/** The revision compared to, as links name it. */
 		changeset: string;
-		/** The changeset compared from, in hex; null for none. */
+		/** The revision compared from; null for none. */
 		parent: string | null;
 		file: FileDiffView;
 		/** The URL of the page that shows this file's hunks, if this one leaves them out. */

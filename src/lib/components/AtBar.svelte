@@ -35,13 +35,13 @@
 
 <div class="at">
 	<Revisions {repo} rev={at.rev} {view} {path} {names} />
-	<a class="summary plain" href={href({ repo, view: 'changeset', rev: c.id })}>
+	<a class="summary plain" href={href({ repo, view: 'changeset', rev: c.rev })}>
 		{c.summary || '(no message)'}
 	</a>
 	<span class="meta">
 		<Author of={c} />
 		<Time person={c.author} {now} />
-		<a class="mono plain" href={href({ repo, view: 'changeset', rev: c.id })}>{shortId(c.id)}</a>
+		<a class="mono plain" href={href({ repo, view: 'changeset', rev: c.rev })}>{shortId(c.id)}</a>
 		{#if permalink && !isFullId(at.rev)}
 			<a href={permalink} title="This page at {c.id}, which never moves">Permalink</a>
 		{/if}

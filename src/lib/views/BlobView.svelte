@@ -39,7 +39,7 @@
 	path={page.path}
 	at={page.at}
 	{now}
-	permalink={href({ ...location, rev: page.at.changeset.id }) + (asCode ? '?view=code' : '')}
+	permalink={href({ ...location, rev: page.at.changeset.rev }) + (asCode ? '?view=code' : '')}
 />
 <PathTrail repo={page.repo} rev={page.at.rev} path={page.path} />
 

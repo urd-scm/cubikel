@@ -378,6 +378,7 @@ impl Reviews {
         };
         let base = match after {
             Some(head) => urd
+                .within(&review.workspace)
                 .base(&review.repository, head, &review.onto)
                 .await
                 .map_err(|why| why.to_string())?,
