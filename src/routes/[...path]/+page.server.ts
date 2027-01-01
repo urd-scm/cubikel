@@ -66,8 +66,9 @@ export const load: PageServerLoad = async (event) => {
 
 /** The page of a repository that is asked for, or that a form was sent from. */
 function here(event: RequestEvent): Location | null {
-	if (event.locals.unlocated) throw event.locals.unlocated;
-	return event.locals.location;
+	const { location, unlocated } = event.locals;
+	if (unlocated) error(unlocated.status, unlocated.body);
+	return location;
 }
 
 /** A form of the settings of a repository. */
