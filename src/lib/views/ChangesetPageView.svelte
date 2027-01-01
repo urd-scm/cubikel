@@ -6,14 +6,14 @@
 	import RepoHeader from '#lib/components/RepoHeader.svelte';
 	import Time from '#lib/components/Time.svelte';
 	import { formatTime, plural, shortId } from '#lib/format.ts';
-	import { href } from '#lib/paths.ts';
+	import { href, readRevision, revisionIn } from '#lib/paths.ts';
 	import type { ChangesetPage } from '#lib/server/pages.ts';
 
 	let { page, description, now }: { page: ChangesetPage; description: string; now: number } =
 		$props();
 	const c = $derived(page.changeset);
 	const diff = $derived(page.diff);
-	const self = $derived(href({ repo: page.repo, view: 'changeset', rev: c.id }));
+	const self = $derived(href({ repo: page.repo, view: 'changeset', rev: c.rev }));
 	const body = $derived(
 		c.message
 			.trim()
@@ -31,7 +31,7 @@
 	<title>{c.summary || shortId(c.id)} · {page.repo} · Cubikel</title>
 </svelte:head>
 
-<RepoHeader repo={page.repo} {description} tab="history" rev={c.id} />
+<RepoHeader repo={page.repo} {description} tab="history" rev={c.rev} />
 
 <article class="changeset">
 	<header>
@@ -81,7 +81,14 @@
 				<dt>{c.parents.length === 1 ? 'Parent' : 'Parents'}</dt>
 				<dd>
 					{#each c.parents as p, i (p)}
-						<a class="mono" href={href({ repo: page.repo, view: 'changeset', rev: p })}>
+						<a
+							class="mono"
+							href={href({
+								repo: page.repo,
+								view: 'changeset',
+								rev: revisionIn(readRevision(c.rev).workspace, p)
+							})}
+						>
 							{shortId(p)}
 						</a>{#if i === 0 && c.parents.length > 1}<span class="soft"> (first)</span>{/if}
 					{:else}
@@ -94,7 +101,7 @@
 				<dd>
 					{plural(c.files.added + c.files.modified + c.files.removed, 'file')} changed:
 					{c.files.added} added, {c.files.modified} modified, {c.files.removed} removed.
-					<a href={href({ repo: page.repo, view: 'tree', rev: c.id, path: '' })}>
+					<a href={href({ repo: page.repo, view: 'tree', rev: c.rev, path: '' })}>
 						Browse the files at this changeset
 					</a>
 				</dd>
@@ -103,10 +110,10 @@
 	</header>
 
 	<Attachments attachments={page.attachments} {now} />
-	<Diff repo={page.repo} changeset={c.id} {diff} {self}>
-		{#if diff.from}
+	<Diff repo={page.repo} changeset={c.rev} {diff} {self}>
+		{#if diff.from && diff.fromRev}
 			Changes against {c.parents.length > 1 ? 'its first parent' : 'its parent'}
-			<a class="mono" href={href({ repo: page.repo, view: 'changeset', rev: diff.from })}>
+			<a class="mono" href={href({ repo: page.repo, view: 'changeset', rev: diff.fromRev })}>
 				{shortId(diff.from)}
 			</a>
 		{:else}

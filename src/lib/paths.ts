@@ -13,7 +13,8 @@
  *
  * A repository's name may hold slashes (`team/app`), so it is found among the configured
  * names, the longest first. A revision is one segment, percent-encoded: a ref may hold a
- * slash (`feature/x`), `git#…` a hash. A path is encoded component by component, so a
+ * slash (`feature/x`), `git#…` a hash. A changeset that didn't land yet is known only in its
+ * workspace, which its revision names: `workspace#<name>#<id>`. A path is encoded component by component, so a
  * file named `tree` or `%2F` is never read as anything but itself.
  */
 
@@ -112,6 +113,20 @@ export function mayBeBare(name: string): boolean {
 /** The revision that names a tag in a URL: always `tag#name`, as a ref's name comes first. */
 export function tagRevision(name: string): string {
 	return `tag#${name}`;
+}
+
+/**
+ * The revision that names a changeset in a URL, as its workspace knows it: work that didn't
+ * land is known nowhere else. Its id alone for no workspace.
+ */
+export function revisionIn(workspace: string | null, id: string): string {
+	return workspace === null ? id : `workspace#${workspace}#${id}`;
+}
+
+/** The workspace a revision of a URL is read in, null for none, and the revision alone. */
+export function readRevision(rev: string): { workspace: string | null; rev: string } {
+	const found = /^workspace#([^#]+)#([0-9a-f]{64})$/.exec(rev);
+	return found ? { workspace: found[1], rev: found[2] } : { workspace: null, rev };
 }
 
 /** The URL of a location. */

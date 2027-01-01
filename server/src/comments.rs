@@ -210,6 +210,7 @@ impl Inner {
         }
         let line = self
             .urd_of(&review.repository)?
+            .within(&review.workspace)
             .line(&review.repository, at, &place.path, place.line)
             .await?
             .ok_or_else(no_line)?;

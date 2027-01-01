@@ -31,7 +31,9 @@ import {
 	refRevision,
 	tagRevision,
 	type Location,
-	type PathView
+	type PathView,
+	readRevision,
+	revisionIn
 } from '../paths';
 import { mainFirst, type Names } from '../revisions';
 import type {
@@ -109,9 +111,14 @@ function personView(person: Person | undefined): PersonView {
 }
 
 /** A changeset as the pages show it. */
-export function changesetView(changeset: Changeset): ChangesetView {
+export function changesetView(
+	changeset: Changeset,
+	workspace: string | null = null
+): ChangesetView {
+	const id = changeset.id?.hex ?? '';
 	return {
-		id: changeset.id?.hex ?? '',
+		id,
+		rev: revisionIn(workspace, id),
 		parents: changeset.parents.map((id) => id.hex),
 		change: changeset.change ? toHex(changeset.change.value) : null,
 		author: personView(changeset.author),
@@ -254,9 +261,12 @@ function unresolved(
 	}
 }
 
+/** The clients a revision is read with: in its workspace, if it names one. */
+const clientsAt = (repo: string, rev: string) => clients(repo, readRevision(rev).workspace);
+
 /** The id a revision names, or the page that says why it names none. */
 async function resolve(c: Clients, rev: string, relink: (rev: string) => string): Promise<string> {
-	const answer = await c.view.resolve({ revision: rev });
+	const answer = await c.view.resolve({ revision: readRevision(rev).rev });
 	if (answer.outcome.case === 'changeset') return answer.outcome.value.hex;
 	unresolved(rev, answer.outcome, relink);
 }
@@ -265,7 +275,7 @@ export async function readChangeset(c: Clients, id: string): Promise<ChangesetVi
 	const answer = await c.view.changesets({ ids: [bytes(id)] });
 	const changeset = answer.changesets[0]?.changeset;
 	if (!changeset) error(404, { message: `The repository does not know the changeset ${id}.` });
-	return changesetView(changeset);
+	return changesetView(changeset, c.workspace);
 }
 
 export function bytes(hex: string): Uint8Array {
@@ -437,7 +447,7 @@ export async function home(repo: string) {
 			more: listing.listing?.more ?? false,
 			readme: shown,
 			languages,
-			history: history.changesets.map(changesetView),
+			history: history.changesets.map((of) => changesetView(of, c.workspace)),
 			historyMore: history.rest !== undefined,
 			workspaces,
 			contributors:
@@ -496,7 +506,7 @@ const relinkOf =
 /** A directory at a revision. */
 export async function tree(location: PathLocation, after: string | null) {
 	const { repo, rev, path } = location;
-	const c = clients(repo);
+	const c = clientsAt(repo, rev);
 	return reading(repo, async () => {
 		const menu = menuNames(c);
 		const id = await resolve(c, rev, relinkOf(location));
@@ -548,7 +558,7 @@ export async function tree(location: PathLocation, after: string | null) {
 /** A file at a revision: Markdown is rendered, unless its code is asked for. */
 export async function blob(location: PathLocation, asCode = false) {
 	const { repo, rev, path } = location;
-	const c = clients(repo);
+	const c = clientsAt(repo, rev);
 	return reading(repo, async () => {
 		const menu = menuNames(c);
 		const id = await resolve(c, rev, relinkOf(location));
@@ -654,7 +664,7 @@ async function shownFile(
 /** The bytes of a file at a revision, for the raw view. */
 export async function raw(location: PathLocation) {
 	const { repo, rev, path } = location;
-	const c = clients(repo);
+	const c = clientsAt(repo, rev);
 	return reading(repo, async () => {
 		const id = await resolve(c, rev, relinkOf(location));
 		const [entry, regions] = await Promise.all([
@@ -680,7 +690,7 @@ export async function raw(location: PathLocation) {
 			content,
 			id: toHex(entry.entry.id),
 			kind: entryKind(entry.entry.kind),
-			immutable: isFullId(rev)
+			immutable: isFullId(readRevision(rev).rev)
 		};
 	});
 }
@@ -694,7 +704,7 @@ export const RAW_BYTES = 64 * 1024 * 1024;
 /** A page of history from a revision, optionally of a path. */
 export async function log(location: PathLocation, cursor: string | null) {
 	const { repo, rev, path } = location;
-	const c = clients(repo);
+	const c = clientsAt(repo, rev);
 	return reading(repo, async () => {
 		const menu = menuNames(c);
 		const id = await resolve(c, rev, relinkOf(location));
@@ -726,7 +736,7 @@ export async function log(location: PathLocation, cursor: string | null) {
 			at: { rev, changeset } satisfies At,
 			names,
 			path,
-			changesets: page.changesets.map(changesetView),
+			changesets: page.changesets.map((of) => changesetView(of, c.workspace)),
 			next: rest,
 			first: cursor === null
 		};
@@ -806,6 +816,7 @@ export async function diffOf(
 	const colours = await diffColours(c, page.files, numbered);
 	return {
 		from: page.from?.hex ?? null,
+		fromRev: page.from ? revisionIn(c.workspace, page.from.hex) : null,
 		after,
 		next: nextDiffAfter(page.files, page.more),
 		limits: limitsText(page.limits),
@@ -841,10 +852,10 @@ export async function changeset(
 	after: string | null
 ) {
 	const { repo, rev } = location;
-	const c = clients(repo);
+	const c = clientsAt(repo, rev);
 	return reading(repo, async () => {
 		const id = await resolve(c, rev, relinkOf(location));
-		if (rev !== id) {
+		if (readRevision(rev).rev !== id) {
 			// A changeset's page is named by its whole id, which never moves.
 			const query = after === null ? '' : `?after=${encodeURIComponent(after)}`;
 			redirect(308, href({ repo, view: 'changeset', rev: id }) + query);
@@ -931,7 +942,7 @@ export async function go(repo: string, query: URLSearchParams): Promise<never> {
 		return href({ repo, view: 'tree', rev: r, path: '' });
 	};
 	if (rev === '') redirect(303, href({ repo, view: 'home' }));
-	const c = clients(repo);
+	const c = clientsAt(repo, rev);
 	return reading(repo, async () => {
 		const id = await resolve(c, rev, target);
 		const named = !/^[0-9a-f]+$/i.test(rev) && !/^[a-z0-9_.-]+#[0-9a-f]+$/i.test(rev) ? rev : id;

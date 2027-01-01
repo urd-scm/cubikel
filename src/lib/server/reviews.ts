@@ -13,7 +13,7 @@ import {
 import type { WorkspaceInfo } from '../gen/urd/repo/v1/types_pb.js';
 import { toHex } from '../hex';
 import type { LandingView, VouchView } from '../landing';
-import { href } from '../paths';
+import { href, revisionIn } from '../paths';
 import type { ReviewState, ReviewView, VersionView } from '../reviews';
 import type { ChangesetView } from '../types';
 import {
@@ -138,7 +138,10 @@ export async function changesOf(c: Clients, base: string, head: string) {
 		exclude: [bytes(base)],
 		limit: BigInt(CHANGES)
 	});
-	return { changes: page.changesets.map(changesetView), more: page.rest !== undefined };
+	return {
+		changes: page.changesets.map((of) => changesetView(of, c.workspace)),
+		more: page.rest !== undefined
+	};
 }
 
 async function threadView(repo: string, onto: string, thread: Thread): Promise<ThreadView> {
@@ -172,13 +175,14 @@ const vouchView = (of: Vouch): VouchView => ({
 
 /** What the review needs, with what each change says of itself. */
 function landingView(answer: LandingResponse, changes: ChangesetView[]): LandingView {
-	const summaries = new Map(changes.map((change) => [change.id, change.summary]));
+	const read = new Map(changes.map((change) => [change.id, change]));
 	return {
 		version: answer.version,
 		changes: answer.changes
 			.map((change) => ({
 				id: toHex(change.id),
-				summary: summaries.get(toHex(change.id)) ?? '',
+				rev: read.get(toHex(change.id))?.rev ?? toHex(change.id),
+				summary: read.get(toHex(change.id))?.summary ?? '',
 				needed: change.needed,
 				counted: change.counted,
 				approvals: change.approvals.map(vouchView),
@@ -238,7 +242,7 @@ export async function reviewPage(event: RequestEvent, repo: string, number: numb
 	if (!version) error(404, { message: `This review has no version ${asked}.` });
 	const [base, head] = [toHex(version.base), toHex(version.head)];
 	const after = query.get('after');
-	const c = clients(repo);
+	const c = clients(repo, review.workspace);
 	return reading(repo, async () => {
 		const [{ changes, more }, diff, message, threads] = await Promise.all([
 			changesOf(c, base, head),
@@ -272,6 +276,8 @@ export async function reviewPage(event: RequestEvent, repo: string, number: numb
 				.reverse(),
 			shown: version.number,
 			head,
+			/** The revision the links to its files name. */
+			rev: revisionIn(c.workspace, head),
 			changes,
 			more,
 			diff,
@@ -303,7 +309,8 @@ export async function askPage(event: RequestEvent, repo: string) {
 			.map((w) => ({ name: w.name, moved: Number(w.workspace?.moved ?? 0n) / 1000 }))
 			.sort((a, b) => b.moved - a.moved);
 		const found = mine.workspaces.find((w) => w.name === name)?.workspace;
-		const chosen = name === null || !found ? null : { name, ...(await workOf(c, found)) };
+		const chosen =
+			name === null || !found ? null : { name, ...(await workOf(clients(repo, name), found)) };
 		return { kind: 'ask' as const, repo, workspaces, more: mine.more, chosen };
 	});
 }

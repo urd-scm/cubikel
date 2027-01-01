@@ -40,7 +40,7 @@
 		</p>
 	</div>
 	<div class="do">
-		<Button look="line" href={href({ repo, view: 'tree', rev: page.head, path: '' })}>Files</Button>
+		<Button look="line" href={href({ repo, view: 'tree', rev: page.rev, path: '' })}>Files</Button>
 		{#if workspace.review !== null}
 			<Button href={href({ repo, view: 'review', number: workspace.review })}>
 				Review #{workspace.review}
@@ -60,7 +60,7 @@
 	<Rail {repo} changesets={changes} {now} continues={page.more} />
 	<Diff
 		{repo}
-		changeset={page.head}
+		changeset={page.rev}
 		diff={page.diff}
 		self={href({ repo, view: 'workspace', name: workspace.name })}
 	>

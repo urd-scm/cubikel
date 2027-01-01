@@ -5,7 +5,7 @@ import { Reason } from '../gen/forge/accounts/v1/accounts_pb.js';
 import { State } from '../gen/forge/reviews/v1/reviews_pb.js';
 import type { WorkspaceInfo } from '../gen/urd/repo/v1/types_pb.js';
 import { toHex } from '../hex';
-import { href } from '../paths';
+import { href, revisionIn } from '../paths';
 import type { ChangesetView } from '../types';
 import { asCaller, field, refusal, refused, reviews, signedInOnly } from './accounts';
 import { attachmentsOf } from './attachments';
@@ -106,7 +106,7 @@ export async function startOf(
 
 /** A workspace: its changes, and what they change together. */
 export async function workspacePage(event: RequestEvent, repo: string, name: string) {
-	const c = clients(repo);
+	const c = clients(repo, name);
 	return reading(repo, async () => {
 		const [{ workspace }, open] = await Promise.all([
 			c.repo.workspaceInfo({ name }),
@@ -129,7 +129,8 @@ export async function workspacePage(event: RequestEvent, repo: string, name: str
 			kind: 'workspace' as const,
 			repo,
 			workspace: { ...view, onto },
-			head,
+			/** The revision the links to its files name. */
+			rev: revisionIn(name, head),
 			changes,
 			more,
 			diff,

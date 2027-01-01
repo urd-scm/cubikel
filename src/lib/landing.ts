@@ -19,6 +19,8 @@ export interface VouchView {
 export interface ChangeView {
 	/** The id of its changeset, in hex. */
 	id: string;
+	/** The revision its links name it by. */
+	rev: string;
 	summary: string;
 	/** How many approvals it needs: 0 if the rules ask none. */
 	needed: number;

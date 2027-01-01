@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { aName, openPage, signUp } from './people';
-import { Worker } from './work';
+import { letWrite, Worker } from './work';
 
 test('the workspaces of a repository are listed, read, and lead to a review', async ({
 	browser
@@ -65,4 +65,32 @@ test('the workspaces of a repository are listed, read, and lead to a review', as
 
 	const none = await visitor.goto('/work/workspaces/nothing-here');
 	expect(none?.status()).toBe(404);
+});
+
+test('work that did not land yet is read in its workspace, page after page', async ({
+	browser
+}) => {
+	const [alice, workspace] = [aName('alice'), aName('unlanded')];
+	const page = await openPage(browser);
+	await signUp(page, alice);
+	letWrite(alice);
+	const work = new Worker(alice);
+	await work.commit(workspace, `${workspace}/one.ts`, 'export const one = 1;\n', 'Say one');
+	await work.commit(workspace, `${workspace}/two.ts`, 'export const two = 2;\n', 'Say two');
+
+	await page.goto(`/work/workspaces/${workspace}`);
+	await page.getByRole('link', { name: 'Files', exact: true }).last().click();
+	await page.getByRole('link', { name: workspace, exact: true }).click();
+	await page.getByRole('link', { name: 'two.ts', exact: true }).click();
+	await expect(page.getByText('export const two = 2;')).toBeVisible();
+	const raw = await page.getByRole('link', { name: 'Raw' }).getAttribute('href');
+	expect(await (await page.request.get(raw ?? '')).text()).toBe('export const two = 2;\n');
+	await page.getByRole('link', { name: 'History', exact: true }).first().click();
+	await page.locator('.rail').getByRole('link', { name: 'Say one' }).click();
+	await expect(page.getByRole('heading', { name: 'Say one' })).toBeVisible();
+	await page
+		.getByRole('link', { name: `${workspace}/one.ts` })
+		.first()
+		.click();
+	await expect(page.getByText('export const one = 1;').first()).toBeVisible();
 });

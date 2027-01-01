@@ -16,7 +16,7 @@
 		children
 	}: {
 		repo: string;
-		/** The changeset compared to, in hex. */
+		/** The revision compared to, as links name it. */
 		changeset: string;
 		diff: DiffView;
 		/** The address of the page, for its other pages. It may have a query. */
@@ -69,7 +69,7 @@
 		</nav>
 	{/if}
 	{#each diff.files as file (file.anchor)}
-		<DiffFile {repo} {changeset} parent={diff.from} {file} {nextPage} {talk} />
+		<DiffFile {repo} {changeset} parent={diff.fromRev} {file} {nextPage} {talk} />
 	{:else}
 		<p class="soft">No file differs.</p>
 	{/each}

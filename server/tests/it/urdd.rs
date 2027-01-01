@@ -99,11 +99,13 @@ impl Urdd {
         format!("{}mint_token = '{}'\n", self.config(), token.trim())
     }
 
-    /// The attestations of the repository `mono`, as `user` who writes it.
+    /// The attestations of the repository `mono`, as `user` who writes it, in the workspace
+    /// `retry`.
     pub(crate) fn vouching(&self, user: &str) -> AttestationsClient<HttpClient> {
         let token = self.token(user, "write");
         let config = ClientConfig::new(format!("{}/mono", self.url).parse().unwrap())
-            .with_default_header("authorization", format!("Bearer {token}"));
+            .with_default_header("authorization", format!("Bearer {token}"))
+            .with_default_header("urd-workspace", "retry");
         AttestationsClient::new(HttpClient::plaintext(), config)
     }
 

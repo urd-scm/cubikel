@@ -17,6 +17,9 @@ use urd_proto::watch::v1::WatchClient;
 
 use crate::config::{Repository, UrdConfig};
 
+/// The header that names the workspace a call is made in.
+const WORKSPACE_HEADER: &str = "urd-workspace";
+
 /// The longest a call may take.
 const TIMEOUT: Duration = Duration::from_secs(15);
 
@@ -40,6 +43,8 @@ pub enum Right {
 pub struct Urd {
     http: HttpClient,
     config: UrdConfig,
+    /// The workspace the calls are made in.
+    workspace: Option<String>,
 }
 
 /// Why the server can't be read.
@@ -78,10 +83,24 @@ impl Urd {
         } else {
             HttpClient::plaintext()
         };
-        let urd = Self { http, config };
+        let urd = Self {
+            http,
+            config,
+            workspace: None,
+        };
         // A URL that can't be used is said when the backend starts, not at the first call.
         urd.client_config("a")?;
         Ok(urd)
+    }
+
+    /// The same server, each call made in a workspace: what it holds that didn't land yet is
+    /// known there, and nowhere else.
+    #[must_use]
+    pub fn within(&self, workspace: &str) -> Self {
+        Self {
+            workspace: Some(workspace.to_owned()),
+            ..self.clone()
+        }
     }
 
     /// The repositories the forge shows.
@@ -122,7 +141,10 @@ impl Urd {
         let uri = url
             .parse()
             .map_err(|_| UrdError::Client(format!("{url} is not a URL")))?;
-        let config = ClientConfig::new(uri);
+        let mut config = ClientConfig::new(uri);
+        if let Some(workspace) = &self.workspace {
+            config = config.with_default_header(WORKSPACE_HEADER, workspace);
+        }
         Ok(match token {
             Some(token) => config.with_default_header("authorization", format!("Bearer {token}")),
             None => config,
@@ -257,6 +279,7 @@ impl Urd {
         };
         let ends = match info.head {
             Some(head) => self
+                .within(workspace)
                 .base(repository, &head, &onto)
                 .await?
                 .map(|base| (head, base)),

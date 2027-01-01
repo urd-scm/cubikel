@@ -28,6 +28,8 @@ export interface AgentView {
 export interface ChangesetView {
 	/** Its id, in hex. */
 	id: string;
+	/** The revision its links name it by: with its workspace, for work that may not have landed. */
+	rev: string;
 	/** Its parents' ids, the first parent first. */
 	parents: string[];
 	/** The id of the change it is a version of, in hex; null if it records none. */
@@ -181,6 +183,8 @@ export interface FileDiffView {
 export interface DiffView {
 	/** The changeset compared from, in hex; null for the tree of no file. */
 	from: string | null;
+	/** The revision its links name it by. */
+	fromRev: string | null;
 	files: FileDiffView[];
 	/** The path the next page starts after; null when this page ends the diff. */
 	next: string | null;

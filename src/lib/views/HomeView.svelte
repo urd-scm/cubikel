@@ -37,7 +37,7 @@
 		view="tree"
 		at={page.at}
 		{now}
-		permalink={href({ repo: page.repo, view: 'tree', rev: page.at.changeset.id, path: '' })}
+		permalink={href({ repo: page.repo, view: 'tree', rev: page.at.changeset.rev, path: '' })}
 	/>
 	<div class="columns">
 		<div class="content">

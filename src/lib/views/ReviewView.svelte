@@ -238,7 +238,7 @@
 
 		<Diff
 			{repo}
-			changeset={page.head}
+			changeset={page.rev}
 			diff={page.diff}
 			self={at(page.shown)}
 			talk={{

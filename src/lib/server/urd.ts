@@ -35,6 +35,8 @@ export interface Clients {
 	attachments: Client<typeof Attachments>;
 	/** `urd.regions.v1.Regions`: the map of the regions. */
 	regions: Client<typeof Regions>;
+	/** The workspace the calls are made in; null for none. */
+	workspace: string | null;
 }
 
 /** The longest a call may take before the page gives up on it. */
@@ -55,13 +57,25 @@ const declareLength: Interceptor = (next) => (request) => {
 	return next(request);
 };
 
+/** The header that names the workspace a call is made in. */
+const WORKSPACE_HEADER = 'urd-workspace';
+
 let sessions: Http2SessionManager | null = null;
 const byRepo = new Map<string, Clients>();
 
-/** The clients of a configured repository. */
-export function clients(repo: string): Clients {
+/**
+ * The clients of a configured repository, each call made in `workspace` if one is given: what
+ * it holds that didn't land yet is known there, and nowhere else.
+ */
+export function clients(repo: string, workspace: string | null = null): Clients {
+	// Kept for the repositories alone: a visitor can name any workspace.
+	if (workspace !== null) return connect(repo, workspace);
 	let found = byRepo.get(repo);
-	if (found) return found;
+	if (!found) byRepo.set(repo, (found = connect(repo, null)));
+	return found;
+}
+
+function connect(repo: string, workspace: string | null): Clients {
 	const { server, token, repositories } = config();
 	const serverName = repositories.find(({ name }) => name === repo)?.serverName ?? repo;
 	sessions ??= new Http2SessionManager(server, {
@@ -75,6 +89,12 @@ export function clients(repo: string): Clients {
 			return next(request);
 		});
 	}
+	if (workspace !== null) {
+		interceptors.push((next) => (request) => {
+			request.header.set(WORKSPACE_HEADER, workspace);
+			return next(request);
+		});
+	}
 	const transport = createConnectTransport({
 		baseUrl: `${server}/${serverName}`,
 		httpVersion: '2',
@@ -83,14 +103,13 @@ export function clients(repo: string): Clients {
 		defaultTimeoutMs: CALL_TIMEOUT_MS,
 		interceptors
 	});
-	found = {
+	return {
 		repo: createClient(Repo, transport),
 		view: createClient(View, transport),
 		attachments: createClient(Attachments, transport),
-		regions: createClient(Regions, transport)
+		regions: createClient(Regions, transport),
+		workspace
 	};
-	byRepo.set(repo, found);
-	return found;
 }
 
 /** Whether a call failed because the server does not have its method. */
