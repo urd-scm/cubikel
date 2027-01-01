@@ -4,7 +4,7 @@
  */
 
 import { createHash } from 'node:crypto';
-import { isHttpError, isRedirect, type RequestEvent } from '@sveltejs/kit';
+import { isHttpError, type RequestEvent } from '@sveltejs/kit';
 import type { Handle } from '@sveltejs/kit/hooks';
 import { dev } from '$app/env';
 import { isBinary } from '#lib/content.ts';
@@ -126,7 +126,7 @@ async function located(event: RequestEvent): Promise<Location | null> {
 	try {
 		return await locate(event);
 	} catch (thrown) {
-		if (isRedirect(thrown)) throw thrown;
+		if (!isHttpError(thrown)) throw thrown;
 		event.locals.unlocated = thrown;
 		return null;
 	}
