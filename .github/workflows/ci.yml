@@ -54,7 +54,7 @@ jobs:
       - if: steps.binaries.outputs.cache-hit != 'true'
         uses: actions/checkout@v7
         with:
-          repository: urd-scm/urd
+          repository: urd-vcs/urd
           ref: ${{ steps.urd.outputs.commit }}
           path: .urd-src
       - if: steps.binaries.outputs.cache-hit != 'true'

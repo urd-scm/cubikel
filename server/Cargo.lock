@@ -2367,7 +2367,7 @@ dependencies = [
 [[package]]
 name = "urd-proto"
 version = "0.0.0"
-source = "git+https://github.com/urd-scm/urd.git?rev=52559805407613183dc5031ee40baa31041b6c9f#52559805407613183dc5031ee40baa31041b6c9f"
+source = "git+https://github.com/urd-vcs/urd.git?rev=52559805407613183dc5031ee40baa31041b6c9f#52559805407613183dc5031ee40baa31041b6c9f"
 dependencies = [
  "buffa",
  "connectrpc",

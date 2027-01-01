@@ -5,7 +5,7 @@ version = "0.0.0"
 edition = "2024"
 rust-version = "1.99"
 license = "MIT OR Apache-2.0"
-repository = "https://github.com/urd-scm/cubikel"
+repository = "https://github.com/urd-vcs/cubikel"
 publish = false
 autotests = false
 
@@ -39,7 +39,7 @@ toml = { version = "1.1.2", default-features = false, features = ["std", "parse"
 tracing = { version = "0.1.44", default-features = false, features = ["std"] }
 tracing-subscriber = { version = "0.3.24", default-features = false, features = ["fmt", "std"] }
 # The client of the Urd server, at the commit `buf.gen.yaml` names for the web part.
-urd-proto = { git = "https://github.com/urd-scm/urd.git", rev = "52559805407613183dc5031ee40baa31041b6c9f", features = ["client"] }
+urd-proto = { git = "https://github.com/urd-vcs/urd.git", rev = "52559805407613183dc5031ee40baa31041b6c9f", features = ["client"] }
 
 [dev-dependencies]
 connectrpc = { version = "0.10.0", default-features = false, features = ["client"] }

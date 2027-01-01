@@ -77,7 +77,7 @@
 <footer class="site">
 	<div class="inner">
 		<p class="about">
-			Cubikel, a forge for Urd repositories. <a href="https://github.com/urd-scm/cubikel">
+			Cubikel, a forge for Urd repositories. <a href="https://github.com/urd-vcs/cubikel">
 				Its source
 			</a>.
 		</p>
