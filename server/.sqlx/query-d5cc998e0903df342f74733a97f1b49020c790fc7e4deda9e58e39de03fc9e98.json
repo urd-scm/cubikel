@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH reviewed AS (UPDATE reviews SET repository = $3 WHERE repository = $2),\n                  numbered AS (UPDATE review_numbers SET repository = $3 WHERE repository = $2),\n                  old AS (INSERT INTO old_names (name, repository) VALUES ($2, $1))\n             UPDATE repositories SET name = $3 WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "d5cc998e0903df342f74733a97f1b49020c790fc7e4deda9e58e39de03fc9e98"
+}

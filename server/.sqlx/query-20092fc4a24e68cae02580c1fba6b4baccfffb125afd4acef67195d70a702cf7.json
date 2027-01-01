@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM given_rights WHERE repository = $1 AND account = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "20092fc4a24e68cae02580c1fba6b4baccfffb125afd4acef67195d70a702cf7"
+}

@@ -18,6 +18,7 @@ describe('the configuration', () => {
 			)
 		).toEqual({
 			server: 'http://127.0.0.1:7700',
+			publicServer: 'http://127.0.0.1:7700',
 			token: 'secret',
 			repositories: [
 				{ name: 'team/urd', serverName: 'urd', description: 'The core' },

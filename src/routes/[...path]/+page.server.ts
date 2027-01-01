@@ -1,5 +1,5 @@
 import { error, type RequestEvent } from '@sveltejs/kit';
-import { parseLocation, type Location } from '#lib/paths.ts';
+import type { Location } from '#lib/paths.ts';
 import { config } from '#lib/server/config.ts';
 import {
 	blob,
@@ -27,6 +27,8 @@ import {
 	reviewsPage,
 	withdraw
 } from '#lib/server/reviews.ts';
+import { openedNamed } from '#lib/server/opened.ts';
+import { change, remove, rename, settingsPage } from '#lib/server/repositories.ts';
 import { deleteWorkspace, workspacePage, workspacesPage } from '#lib/server/workspaces.ts';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -36,32 +38,46 @@ import type { Actions, PageServerLoad } from './$types';
  */
 export const load: PageServerLoad = async (event) => {
 	const { url } = event;
-	const repositories = config().repositories;
-	const location = parseLocation(
-		url.pathname,
-		repositories.map((r) => r.name)
-	);
+	const location = here(event);
 	if (!location) {
 		// Not a repository: a person or an organization, or nothing.
 		const profile = await profileOf(event, url.pathname);
-		return { description: '', owner: null, reviews: null, now: Date.now() / 1000, page: profile };
+		return {
+			description: '',
+			owner: null,
+			made: null,
+			reviews: null,
+			now: Date.now() / 1000,
+			page: profile
+		};
 	}
-	const description = repositories.find((r) => r.name === location.repo)?.description ?? '';
+	const made = openedNamed(location.repo)?.repository ?? null;
+	const configured = config().repositories.find((r) => r.name === location.repo);
+	const description = (made ?? configured)?.description ?? '';
 	const now = Date.now() / 1000;
 	const [page, owners, reviews] = await Promise.all([
 		show(event, location),
-		ownersOfRepositories(),
-		openReviews(location.repo)
+		made ? null : ownersOfRepositories(),
+		openReviews(event, location.repo)
 	]);
-	return { description, owner: owners.get(location.repo) ?? null, reviews, now, page };
+	const owner = made?.owner ?? owners?.get(location.repo) ?? null;
+	return { description, owner, made, reviews, now, page };
 };
 
-/** The page of a repository a form was sent from. */
-const here = (event: RequestEvent) =>
-	parseLocation(
-		event.url.pathname,
-		config().repositories.map((r) => r.name)
-	);
+/** The page of a repository that is asked for, or that a form was sent from. */
+function here(event: RequestEvent): Location | null {
+	if (event.locals.unlocated) throw event.locals.unlocated;
+	return event.locals.location;
+}
+
+/** A form of the settings of a repository. */
+function ofSettings<T>(act: (event: RequestEvent, repo: string) => Promise<T>) {
+	return (event: RequestEvent) => {
+		const location = here(event);
+		if (location?.view !== 'settings') error(404, { message: 'There is no page here.' });
+		return act(event, location.repo);
+	};
+}
 
 /** A form of the page of a review. */
 function ofReview<T>(act: (event: RequestEvent, repo: string, number: number) => Promise<T>) {
@@ -85,6 +101,9 @@ export const actions: Actions = {
 	approve: ofReview(approve),
 	withdraw: ofReview(withdraw),
 	land: ofReview(land),
+	change: ofSettings(change),
+	rename: ofSettings(rename),
+	remove: ofSettings(remove),
 	delete: async (event) => {
 		const location = here(event);
 		if (location?.view !== 'workspace') error(404, { message: 'There is no page here.' });
@@ -108,15 +127,17 @@ async function show(event: RequestEvent, location: Location) {
 		case 'changeset':
 			return changeset(location, after);
 		case 'reviews':
-			return reviewsPage(location.repo, url.searchParams);
+			return reviewsPage(event, location.repo);
 		case 'review':
 			return reviewPage(event, location.repo, location.number);
 		case 'ask':
 			return askPage(event, location.repo);
 		case 'workspaces':
-			return workspacesPage(location.repo, after);
+			return workspacesPage(event, location.repo);
 		case 'contributors':
 			return contributors(location.repo);
+		case 'settings':
+			return settingsPage(event, location.repo);
 		case 'workspace':
 			return workspacePage(event, location.repo, location.name);
 		case 'refs':

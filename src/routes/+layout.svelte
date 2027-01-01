@@ -51,7 +51,11 @@
 					{#if account.displayName}<p class="group">{account.displayName}</p>{/if}
 					<a href="/{account.name}"><span>Profile</span></a>
 					<a href="/~account"><span>Account</span></a>
+					{#if data.makesRepositories}
+						<a href="/~new-repository"><span>New repository</span></a>
+					{/if}
 					<a href="/~new-organization"><span>New organization</span></a>
+					{#if data.makesRepositories}<a href="/~trash"><span>Trash</span></a>{/if}
 					{#if account.admin}<a href="/~admin"><span>Admin settings</span></a>{/if}
 					<hr />
 					<button type="submit" form="sign-out">Sign out</button>

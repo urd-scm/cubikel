@@ -49,7 +49,7 @@ beforeAll(async () => {
 		JSON.stringify({
 			server: `http://127.0.0.1:${address.port}`,
 			tokenFile: 'token',
-			repositories: [{ name: 'team/app' }]
+			repositories: [{ name: 'team/app' }, { name: 'old' }]
 		})
 	);
 	vi.stubEnv('FORGE_CONFIG', join(folder, 'forge.config.json'));

@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT name, owner FROM repositories ORDER BY name",
+  "query": "SELECT name, owner, public FROM repositories WHERE id = $1",
   "describe": {
     "columns": [
       {
@@ -24,15 +24,29 @@
             "name": "owner"
           }
         }
+      },
+      {
+        "ordinal": 2,
+        "name": "public",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "repositories",
+            "name": "public"
+          }
+        }
       }
     ],
     "parameters": {
-      "Left": []
+      "Left": [
+        "Text"
+      ]
     },
     "nullable": [
+      false,
       false,
       false
     ]
   },
-  "hash": "d491cdbc990979c826de49eee8bb163c370bd49557beb2161033b2a231e51db5"
+  "hash": "2db42d475a595612db8b66d6d9eeb52d1b2e9a56f4ede28903119e57a1506f1a"
 }

@@ -17,6 +17,9 @@ use urd_proto::watch::v1::WatchClient;
 
 use crate::config::{Repository, UrdConfig};
 
+mod repositories;
+pub(crate) use repositories::{FORGE, Found, Making, READS_FOR_S};
+
 /// The header that names the workspace a call is made in.
 const WORKSPACE_HEADER: &str = "urd-workspace";
 
@@ -125,14 +128,29 @@ impl Urd {
             .any(|r| r.name == repository)
     }
 
-    /// Whether the forge can act for people.
-    pub fn acts(&self) -> bool {
-        self.config.mint_token.is_some()
+    /// Whether the forge can act for people in a repository.
+    pub fn acts(&self, repository: &str) -> bool {
+        self.credential(repository).is_some()
+    }
+
+    /// The token that asks for tokens of people in a repository: a repository the configuration
+    /// doesn't name was made here.
+    fn credential(&self, repository: &str) -> Option<&str> {
+        if self.shows(repository) {
+            self.config.mint_token.as_deref()
+        } else {
+            self.config.create_token.as_deref()
+        }
     }
 
     fn client_config(&self, repository: &str) -> Result<ClientConfig, UrdError> {
         let path = format!("/{}", self.on_server(repository));
-        self.config_with(&path, self.config.token.as_deref())
+        let token = if self.shows(repository) {
+            &self.config.token
+        } else {
+            &self.config.create_token
+        };
+        self.config_with(&path, token.as_deref())
     }
 
     /// The configuration of a client at a path of the server, with a token.
@@ -172,7 +190,10 @@ impl Urd {
         right: Right,
     ) -> Result<Option<Acting>, UrdError> {
         let one = std::slice::from_ref(&repository);
-        let Some(token) = self.mint(user, one, right).await? else {
+        // As short as an action.
+        let credential = self.credential(repository);
+        let token = self.mint_with(credential, user, one, right, 60).await?;
+        let Some(token) = token else {
             return Ok(None);
         };
         let config = self
@@ -186,13 +207,15 @@ impl Urd {
     }
 
     /// A token of `user` on some repositories. `None` if they have no right on any.
-    async fn mint(
+    async fn mint_with(
         &self,
+        credential: Option<&str>,
         user: &str,
         repositories: &[&str],
         right: Right,
+        ttl_seconds: u32,
     ) -> Result<Option<String>, UrdError> {
-        let Some(credential) = &self.config.mint_token else {
+        let Some(credential) = credential else {
             return Ok(None);
         };
         let config = self
@@ -208,8 +231,7 @@ impl Urd {
                 Right::Read => "read".into(),
                 Right::Write => "write".into(),
             },
-            // As short as an action.
-            ttl_seconds: 60,
+            ttl_seconds,
             ..Default::default()
         };
         match TokensClient::new(self.http.clone(), config)
@@ -397,11 +419,13 @@ impl Urd {
             .map(|repository| &*repository.name)
             .collect();
         for some in all.chunks(MINTED_AT_ONCE) {
-            if self.mint(name, some, Right::Read).await?.is_some() {
+            let credential = self.config.mint_token.as_deref();
+            let minted = self.mint_with(credential, name, some, Right::Read, 60);
+            if minted.await?.is_some() {
                 return Ok(true);
             }
         }
-        Ok(false)
+        Ok(self.makes() && self.has_user(name).await?)
     }
 }
 

@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT name FROM repositories WHERE owner = $1 ORDER BY name",
+  "query": "SELECT r.name FROM old_names o JOIN repositories r ON r.id = o.repository\n             WHERE o.name = $1",
   "describe": {
     "columns": [
       {
@@ -24,5 +24,5 @@
       false
     ]
   },
-  "hash": "a44c5a56c4acf48a24ae6430b527922eed5d721c934c00221b90b1147bb5b922"
+  "hash": "dbbfdec8aebf76e27a00245a9ab1412dc159abe51407719b91afe74246a2476a"
 }

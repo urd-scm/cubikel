@@ -12,5 +12,6 @@ mod forge;
 mod landing;
 mod owners;
 mod races;
+mod repositories;
 mod reviews;
 mod urdd;

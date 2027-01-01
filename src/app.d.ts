@@ -13,6 +13,10 @@ declare global {
 			theme: 'light' | 'dark' | null;
 			/** The account of who is signed in, or none. */
 			account: import('#lib/people.ts').Person | null;
+			/** The page of a repository the URL names, if the reader may open it; or none. */
+			location: import('#lib/paths.ts').Location | null;
+			/** Why that can't be known. */
+			unlocated?: unknown;
 		}
 	}
 }

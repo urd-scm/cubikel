@@ -7,6 +7,8 @@
 //! - [`secret`]: passwords, and the tokens of sessions and links.
 //! - [`accounts`]: the service `forge.accounts.v1.Accounts`.
 //! - [`owners`]: the service `forge.accounts.v1.Owners`.
+//! - [`repositories`]: the service `forge.repositories.v1.Repositories`, and who is let into
+//!   the repositories made on the forge.
 //! - [`reviews`]: the service `forge.reviews.v1.Reviews`, and what follows the workspaces.
 //! - [`urd`]: the Urd server, as the backend reads it.
 //! - [`serve`]: the server.
@@ -21,6 +23,7 @@ mod comments;
 pub mod config;
 mod landing;
 pub mod owners;
+pub mod repositories;
 pub mod reviews;
 pub mod rules;
 pub mod secret;
@@ -39,5 +42,6 @@ pub mod urd;
 pub mod pb {
     connectrpc::include_generated!("_forge.rs");
     pub use forge::accounts::v1::*;
+    pub use forge::repositories::v1 as repositories;
     pub use forge::reviews::v1 as reviews;
 }

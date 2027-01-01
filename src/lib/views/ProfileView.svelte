@@ -4,11 +4,20 @@
 	import { formatDay } from '#lib/format.ts';
 	import type { Profile } from '#lib/people.ts';
 	import { besideOwner, href } from '#lib/paths.ts';
-	import type { Repository } from '#lib/server/config.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import Who from '#lib/ui/Who.svelte';
 
-	let { page }: { page: { profile: Profile; repositories: Repository[] } } = $props();
+	let {
+		page
+	}: {
+		page: {
+			profile: Profile;
+			repositories: { name: string; description: string; private: boolean }[];
+			/** The name the next page of them starts after; null for none. */
+			next: string | null;
+			makes: boolean;
+		};
+	} = $props();
 	const { profile, repositories } = $derived(page);
 	const title = $derived(profile.displayName || profile.name);
 </script>
@@ -42,7 +51,12 @@
 
 <div class="columns">
 	<section>
-		<h2>Repositories</h2>
+		<div class="top">
+			<h2>Repositories</h2>
+			{#if page.makes}
+				<Button size="small" href="/~new-repository?owner={profile.name}">New repository</Button>
+			{/if}
+		</div>
 		{#if repositories.length === 0}
 			<p class="soft">{title} owns no repository of this forge yet.</p>
 		{:else}
@@ -55,12 +69,20 @@
 								<a class="plain" href={href({ repo: repo.name, view: 'home' })}>
 									{besideOwner(repo.name, profile.name)}
 								</a>
+								{#if repo.private}<span class="tag">Private</span>{/if}
 							</h3>
 							{#if repo.description}<p class="soft">{repo.description}</p>{/if}
 						</div>
 					</li>
 				{/each}
 			</ul>
+		{/if}
+		{#if page.next !== null}
+			<p class="more">
+				<Button look="line" href="/{profile.name}?after={encodeURIComponent(page.next)}" rel="next">
+					More repositories
+				</Button>
+			</p>
 		{/if}
 	</section>
 	<section>
@@ -113,6 +135,16 @@
 	}
 	h2 {
 		margin-bottom: var(--space-3);
+	}
+	.top {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		align-items: start;
+		gap: 0 var(--space-4);
+	}
+	.more {
+		margin-top: var(--space-4);
 	}
 	ul {
 		list-style: none;

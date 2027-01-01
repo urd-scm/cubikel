@@ -1,0 +1,114 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT r.id AS \"id!\", r.name, r.owner, r.description, r.public,\n                 (extract(epoch FROM r.made) * 1000)::bigint AS \"made!\",\n                 NULL::bigint AS deleted, NULL::bigint AS purged,\n                 (a.id IS NOT NULL OR coalesce(m.owner, false)) AS \"runs!\",\n                 (a.id IS NOT NULL OR m.account IS NOT NULL) AS \"belongs!\"\n               FROM repositories r\n               LEFT JOIN accounts a ON a.name = r.owner AND a.id = $1\n               LEFT JOIN members m ON m.organization = r.owner AND m.account = $1\n               WHERE r.id IS NOT NULL AND r.deleted IS NULL\n                 AND (r.public OR a.id IS NOT NULL OR m.account IS NOT NULL)\n                 AND ($2 = '' OR r.owner = $2) AND r.name > $3\n               ORDER BY r.name LIMIT $4",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "repositories",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "repositories",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "owner",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "repositories",
+            "name": "owner"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "description",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "repositories",
+            "name": "description"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "public",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "repositories",
+            "name": "public"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "made!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 6,
+        "name": "deleted",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 7,
+        "name": "purged",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 8,
+        "name": "runs!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 9,
+        "name": "belongs!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Text",
+        "Text",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      true,
+      false,
+      false,
+      false,
+      false,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "c35c80a7cf8f522b3d4a4a53dd5966b81456985bb4279e0519bf66de748fdb3e"
+}

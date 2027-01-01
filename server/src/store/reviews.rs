@@ -256,8 +256,10 @@ impl Store {
     pub async fn followed(&self) -> Result<Vec<Followed>> {
         sqlx::query_as!(
             Followed,
-            "SELECT id, repository, workspace, onto, seen FROM reviews
-             WHERE state = 'open' ORDER BY repository, workspace, id"
+            "SELECT id, repository, workspace, onto, seen FROM reviews v
+             WHERE state = 'open' AND NOT EXISTS (SELECT FROM repositories r
+               WHERE r.name = v.repository AND r.deleted IS NOT NULL)
+             ORDER BY repository, workspace, id"
         )
         .fetch_all(&self.pool)
         .await

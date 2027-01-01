@@ -17,6 +17,7 @@ Work in progress: the forge reads repositories, it does not change them yet.
 - the history from a revision, of the whole repository or of a path, a page at a time;
 - a changeset: its author, time, message and parents, and its changes file by file;
 - the refs and the tags;
+- the workspaces of a repository, where its work is done before it lands, and the reviews of them;
 - the regions of a repository, folders whose files only their readers read: a file of a region
   the forge's token does not read is named, with its size and id, and not shown, its raw bytes
   are refused (403), and a diff says it is in a restricted region; the region's folder is
@@ -82,6 +83,8 @@ A JSON file, `forge.config.json` in the working folder, or the file `FORGE_CONFI
   backend's configuration has to say the same.
 - `backend`: the URL of [the forge's backend](#the-backend), which has the accounts. Leave it out
   for a forge that only shows.
+- `publicServer`: the URL people reach the Urd server at, if it isn't `server`; the page of an empty
+  repository tells it;
 - `outsideImages`: whether the forge fetches the images of READMEs that are on other sites, so
   that readers' browsers don't; `true` if left out. The forge asks only for images a page shows,
   at public addresses. With `false`, these images are links.
@@ -182,6 +185,21 @@ urdd token mint --user forge --op mint --repo app --ttl 90d > mint.token
 urdd user add alice                      # the name of her account on the forge
 urdd user grant alice --repo app --op write
 ```
+
+People make repositories of their own, named `owner/name` after themselves or an organization they
+run, when the backend has a last credential, `create_token_file`. It reaches the repositories made
+with it, and no other:
+
+```sh
+urdd token mint --user forge --op create --op read --op users --op mint --op manage \
+  --repo +created --ttl 90d > create.token
+```
+
+Each is public, read by anyone, or private, read by its owner alone: the person, or the members of
+the organization. The Urd server holds who reads and writes what, and refuses everyone else, with
+`urd` as on the pages; the forge only writes it there. To anyone else a private repository is
+answered as one that isn't there. Its owner renames it, and the old address leads to the new one;
+what they delete stays 30 days in a trash.
 
 No one takes the name of such a user by signing up: an admin gives it. The rules of a ref
 (`urd ref rules`) say what a review needs to land, and the server checks them.

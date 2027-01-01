@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM repositories WHERE name = $1 AND id IS NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "f23a056b84ca3bb4c9a857754b0e714fa517a694ae38366799eba68a284afe47"
+}

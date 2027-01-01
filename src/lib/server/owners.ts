@@ -6,6 +6,7 @@ import type { Membership as MembershipMessage } from '../gen/forge/accounts/v1/o
 import type { Membership, Profile } from '../people';
 import { asCaller, broken, owners, refusal } from './accounts';
 import { config } from './config';
+import { madeRepositories, makersOf } from './repositories';
 
 /** How long the pages of repositories wait to know an owner. */
 const OWNERS_TIMEOUT_MS = 1000;
@@ -56,8 +57,25 @@ export async function profileOf(event: RequestEvent, pathname: string) {
 		name === undefined || config().backend === null ? null : await profileNamed(event, name);
 	if (!profile) error(404, { message: 'There is no page here.' });
 	// Those the forge shows only.
-	const shown = config().repositories.filter((r) => profile.repositories.includes(r.name));
-	return { kind: 'profile' as const, profile, repositories: shown };
+	const configured = config().repositories.filter((r) => profile.repositories.includes(r.name));
+	const [{ made, next }, makers] = await Promise.all([
+		madeRepositories(event, profile.name),
+		makersOf(event)
+	]);
+	return {
+		kind: 'profile' as const,
+		profile,
+		repositories: [...(event.url.searchParams.has('after') ? [] : configured), ...made].map(
+			({ name, description }) => ({
+				name,
+				description,
+				private: made.some((m) => m.name === name && !m.public)
+			})
+		),
+		next,
+		/** Whether the reader may make a repository for them. */
+		makes: makers.includes(profile.name)
+	};
 }
 
 /**

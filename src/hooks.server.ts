@@ -4,18 +4,20 @@
  */
 
 import { createHash } from 'node:crypto';
-import { isHttpError } from '@sveltejs/kit';
+import { isHttpError, isRedirect, type RequestEvent } from '@sveltejs/kit';
 import type { Handle } from '@sveltejs/kit/hooks';
 import { dev } from '$app/env';
 import { isBinary } from '#lib/content.ts';
 import copy from '#lib/copy.js?raw';
 import { imageType } from '#lib/language.ts';
-import { parseLocation } from '#lib/paths.ts';
+import type { Location } from '#lib/paths.ts';
 import { signedIn } from '#lib/server/accounts.ts';
 import { config } from '#lib/server/config.ts';
 import { compressed } from '#lib/server/compress.ts';
 import { imageAt, imageOf, isImagePath, KEPT_S } from '#lib/server/images.ts';
+import { opening, openedNamed } from '#lib/server/opened.ts';
 import { raw } from '#lib/server/pages.ts';
+import { locate } from '#lib/server/repositories.ts';
 
 /**
  * The policy of every page. Pages are rendered on the server and work without a script. The
@@ -79,7 +81,12 @@ async function serveRaw(location: Parameters<typeof raw>[0], request: Request): 
 	const etag = `"${file.id}"`;
 	const headers: Record<string, string> = {
 		etag,
-		'cache-control': file.immutable ? 'public, max-age=31536000, immutable' : 'no-cache'
+		// What is read for some may be read for them no more: it is asked again each time.
+		'cache-control': openedNamed(location.repo)
+			? 'private, no-cache'
+			: file.immutable
+				? 'public, max-age=31536000, immutable'
+				: 'no-cache'
 	};
 	const image = file.kind === 'link' ? null : imageType(location.path);
 	if (image) {
@@ -114,7 +121,20 @@ async function serveImage(path: string): Promise<Response> {
 	});
 }
 
-export const handle: Handle = async ({ event, resolve }) => {
+/** The page of a repository a URL names. Why it can't be known is said by the page itself. */
+async function located(event: RequestEvent): Promise<Location | null> {
+	try {
+		return await locate(event);
+	} catch (thrown) {
+		if (isRedirect(thrown)) throw thrown;
+		event.locals.unlocated = thrown;
+		return null;
+	}
+}
+
+export const handle: Handle = (given) => opening(async () => answer(given));
+
+const answer: Handle = async ({ event, resolve }) => {
 	const theme = event.cookies.get('theme');
 	event.locals.theme = theme === 'light' || theme === 'dark' ? theme : null;
 
@@ -124,14 +144,13 @@ export const handle: Handle = async ({ event, resolve }) => {
 			const response = setHeaders(await serveImage(event.url.pathname), RAW_POLICY);
 			return compressed(response, event.request.method, accepted);
 		}
-		const location = parseLocation(
-			event.url.pathname,
-			config().repositories.map((r) => r.name)
-		);
-		if (location?.view === 'raw') {
-			const response = setHeaders(await serveRaw(location, event.request), RAW_POLICY);
-			return compressed(response, event.request.method, accepted);
-		}
+	}
+
+	// The page of an account, `/~…`, is of no repository.
+	event.locals.location = event.url.pathname.startsWith('/~') ? null : await located(event);
+	if (event.locals.location?.view === 'raw') {
+		const response = setHeaders(await serveRaw(event.locals.location, event.request), RAW_POLICY);
+		return compressed(response, event.request.method, accepted);
 	}
 
 	event.locals.account = await signedIn(event);

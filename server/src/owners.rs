@@ -62,16 +62,15 @@ impl Inner {
                 format!("There is no one named {}.", ask.name),
             ));
         };
-        let changeable = match self.caller(client).await {
-            Ok((caller, _)) => {
-                if profile.organization {
-                    caller.admin || self.store.runs(caller.id, &profile.name).await?
-                } else {
-                    caller.name == profile.name
-                }
+        let viewer = self.viewer(client).await?;
+        let changeable = match &viewer {
+            Some(viewer) if profile.organization => {
+                viewer.admin || self.store.runs(viewer.id, &profile.name).await?
             }
-            Err(_) => false,
+            Some(viewer) => viewer.name == profile.name,
+            None => false,
         };
+        let viewer = viewer.map(|viewer| viewer.id);
         let memberships = if profile.organization {
             self.store.members(&profile.name).await?
         } else {
@@ -79,7 +78,7 @@ impl Inner {
         };
         let profile = pb::Profile {
             memberships: memberships.into_iter().map(membership).collect(),
-            repositories: self.store.repositories_of(&profile.name).await?,
+            repositories: self.store.repositories_of(&profile.name, viewer).await?,
             changeable,
             name: profile.name,
             organization: profile.organization,
@@ -188,6 +187,7 @@ impl Inner {
             .set_member(by.id, &ask.organization, &ask.name, ask.owner)
             .await?;
         membered(done, &ask.organization, &ask.name)?;
+        self.rights_changed(&ask.name).await?;
         Ok(pb::SetMemberResponse::default())
     }
 
@@ -205,6 +205,7 @@ impl Inner {
             .remove_member(caller.id, &ask.organization, &ask.name)
             .await?;
         membered(done, &ask.organization, &ask.name)?;
+        self.rights_changed(&ask.name).await?;
         Ok(pb::RemoveMemberResponse::default())
     }
 
@@ -250,6 +251,17 @@ impl Inner {
             return Err(refused(
                 Reason::BadName,
                 "This can't be the name of a repository.",
+            ));
+        }
+        if self
+            .store
+            .repository(&ask.repository, None)
+            .await?
+            .is_some()
+        {
+            return Err(refused(
+                Reason::NoRight,
+                "This repository was made here: its name says who owns it.",
             ));
         }
         let owner = ask.owner.as_deref();

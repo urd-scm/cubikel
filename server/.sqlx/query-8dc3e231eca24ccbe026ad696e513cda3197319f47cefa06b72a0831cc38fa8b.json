@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE repositories SET deleted = now(),\n               purged = to_timestamp($2::bigint / 1000.0) WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "8dc3e231eca24ccbe026ad696e513cda3197319f47cefa06b72a0831cc38fa8b"
+}

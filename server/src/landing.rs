@@ -482,7 +482,7 @@ struct Act {
 impl Act {
     /// What acts for the caller.
     async fn acting(&self) -> Answer<Acting> {
-        if !self.urd.acts() {
+        if !self.urd.acts(&self.review.repository) {
             return Err(cannot_act());
         }
         self.urd
@@ -527,7 +527,7 @@ impl Inner {
         version: u32,
     ) -> Answer<Act> {
         let (caller, _) = self.caller(client).await?;
-        let review = self.found(repository, number).await?;
+        let review = self.found(client, repository, number).await?;
         if review.state != "open" {
             return Err(refused(Reason::NotOpen, "This review isn't open anymore."));
         }
@@ -535,7 +535,10 @@ impl Inner {
         let latest = latest.filter(|latest| latest.number.unsigned_abs() == version);
         Ok(Act {
             caller: caller.name,
-            urd: self.urd_of(repository)?.within(&review.workspace),
+            urd: self
+                .urd_of(client, repository)
+                .await?
+                .within(&review.workspace),
             review,
             version: latest.ok_or_else(moved)?,
         })
@@ -546,7 +549,7 @@ impl Inner {
         client: &Client,
         ask: &pb::LandingRequest,
     ) -> Answer<pb::LandingResponse> {
-        let review = self.found(&ask.repository, ask.number).await?;
+        let review = self.found(client, &ask.repository, ask.number).await?;
         let Some(version) = self.store.versions(review.id).await?.pop() else {
             return Err(Failure::Broken("a review has no version".into()));
         };
@@ -562,7 +565,10 @@ impl Inner {
             Err(Failure::Refused(..)) => None,
             Err(broken) => return Err(broken),
         };
-        let urd = &self.urd_of(&ask.repository)?.within(&review.workspace);
+        let urd = &self
+            .urd_of(client, &ask.repository)
+            .await?
+            .within(&review.workspace);
         let (found, (changes, more)) = tokio::try_join!(
             urd.reference(&review.repository, &review.onto),
             changesets(urd, &review.repository, &version)
@@ -625,10 +631,10 @@ impl Inner {
             checks: checks.unwrap_or_default(),
             squash: rules.squash,
             // Their own approval would never count.
-            approvable: urd.acts()
+            approvable: urd.acts(&ask.repository)
                 && who.is_some()
                 && !(own && rule.is_some_and(|rule| rule.refuse_self)),
-            landable: urd.acts() && own,
+            landable: urd.acts(&ask.repository) && own,
             ..answer
         })
     }
@@ -770,7 +776,7 @@ impl Inner {
                 ))
             }
         };
-        let landed = self.found(repository, ask.number).await?;
+        let landed = self.found(client, repository, ask.number).await?;
         Ok(pb::LandResponse {
             review: Some(review(landed)).into(),
             undone,
@@ -784,8 +790,8 @@ impl Inner {
         ask: &pb::DeleteWorkspaceRequest,
     ) -> Answer<pb::DeleteWorkspaceResponse> {
         let (caller, _) = self.caller(client).await?;
-        let urd = self.urd_of(&ask.repository)?;
-        if !urd.acts() {
+        let urd = self.urd_of(client, &ask.repository).await?;
+        if !urd.acts(&ask.repository) {
             return Err(cannot_act());
         }
         let request = repo::WorkspaceInfoRequest {

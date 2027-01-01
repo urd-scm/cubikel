@@ -22,6 +22,9 @@
  * `"backend": "http://127.0.0.1:7800"` is the URL of the forge's backend, which has the
  * accounts. Without it no one signs in, and the forge only shows.
  *
+ * `"publicServer"` is the URL people reach the Urd server at, if the forge reaches it at another:
+ * the page of an empty repository tells it.
+ *
  * A key the forge does not know is an error, not a warning: a mistyped key must not leave
  * the forge running without what it says.
  */
@@ -43,6 +46,8 @@ export interface Repository {
 export interface Config {
 	/** The URL of the Urd server, without a trailing slash. */
 	server: string;
+	/** The URL people reach that server at, for the commands a page tells; most often the same. */
+	publicServer: string;
 	/** The token the forge reads with; null for a server that asks for none. */
 	token: string | null;
 	/** The repositories, in the order they are listed. */
@@ -103,12 +108,20 @@ export function parseConfig(
 		fail(`the configuration is not JSON: ${(error as Error).message}`);
 	}
 	if (!isObject(value)) fail('the configuration must be an object');
-	onlyKeys(value, ['server', 'token', 'tokenFile', 'repositories', 'outsideImages', 'backend'], '');
+	onlyKeys(
+		value,
+		['server', 'publicServer', 'token', 'tokenFile', 'repositories', 'outsideImages', 'backend'],
+		''
+	);
 
 	const outsideImages = value.outsideImages ?? true;
 	if (typeof outsideImages !== 'boolean') fail('`outsideImages` must be true or false');
 
 	const server = serverUrl(value.server, 'server', 'the Urd server');
+	const publicServer =
+		value.publicServer === undefined
+			? server
+			: serverUrl(value.publicServer, 'publicServer', 'the Urd server');
 	const backend =
 		value.backend === undefined ? null : serverUrl(value.backend, 'backend', "the forge's backend");
 
@@ -127,8 +140,8 @@ export function parseConfig(
 	}
 
 	const list = value.repositories;
-	if (!Array.isArray(list) || list.length === 0) {
-		fail('`repositories` must list one repository or more');
+	if (!Array.isArray(list) || (list.length === 0 && backend === null)) {
+		fail('`repositories` must list one repository or more, or none with a `backend`');
 	}
 	const seen = new Set<string>();
 	const repositories = list.map((item: unknown, i): Repository => {
@@ -152,7 +165,7 @@ export function parseConfig(
 		return { name, serverName, description };
 	});
 
-	return { server, token, repositories, outsideImages, backend };
+	return { server, publicServer, token, repositories, outsideImages, backend };
 }
 
 /** A component of a name that is `.`, `..`, or ends with a dot, which Urd refuses. */

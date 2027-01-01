@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO repositories (name, owner, id, description, public, made)\n             VALUES ($1, $2, $3, $4, $5, now()) ON CONFLICT DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Bool"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "fac375269f6266e9623f4a5c56d3de8a120dd61542162a3c6f9aa5ad312e9417"
+}

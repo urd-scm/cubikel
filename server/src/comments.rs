@@ -69,7 +69,7 @@ impl Inner {
         client: &Client,
         ask: &pb::ThreadsRequest,
     ) -> Answer<pb::ThreadsResponse> {
-        let review = self.found(&ask.repository, ask.number).await?;
+        let review = self.found(client, &ask.repository, ask.number).await?;
         let caller = match self.caller(client).await {
             Ok((caller, _)) => Some(caller),
             Err(Failure::Refused(..)) => None,
@@ -103,7 +103,7 @@ impl Inner {
         ask: &pb::CommentRequest,
     ) -> Answer<pb::CommentResponse> {
         let (caller, _) = self.caller(client).await?;
-        let review = self.found(&ask.repository, ask.number).await?;
+        let review = self.found(client, &ask.repository, ask.number).await?;
         let text = said(&ask.text)?;
         self.count_comment(caller.id).await?;
         let quote;
@@ -134,7 +134,7 @@ impl Inner {
         ask: &pb::AnswerRequest,
     ) -> Answer<pb::AnswerResponse> {
         let (caller, _) = self.caller(client).await?;
-        let review = self.found(&ask.repository, ask.number).await?;
+        let review = self.found(client, &ask.repository, ask.number).await?;
         let text = said(&ask.text)?;
         let thread = i32::try_from(ask.thread).map_err(|_| no_thread())?;
         self.count_comment(caller.id).await?;
@@ -151,7 +151,7 @@ impl Inner {
         ask: &pb::ResolveRequest,
     ) -> Answer<pb::ResolveResponse> {
         let (caller, _) = self.caller(client).await?;
-        let review = self.found(&ask.repository, ask.number).await?;
+        let review = self.found(client, &ask.repository, ask.number).await?;
         let thread = i32::try_from(ask.thread).map_err(|_| no_thread())?;
         let starter = self.store.starter(review.id, thread).await?;
         let starter = starter.ok_or_else(no_thread)?;
@@ -209,7 +209,9 @@ impl Inner {
             return Err(no_line());
         }
         let line = self
-            .urd_of(&review.repository)?
+            .urd
+            .as_ref()
+            .ok_or_else(no_line)?
             .within(&review.workspace)
             .line(&review.repository, at, &place.path, place.line)
             .await?

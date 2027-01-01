@@ -1,0 +1,144 @@
+// The repositories made on a forge: made, shown, renamed and deleted by their owners.
+//
+// Each is named `owner/name`, its owner a person or an organization, on the forge as on the
+// Urd server. It is public, read by anyone, or private, read by its owner alone: the person,
+// or the members of the organization. Who is let in is kept by the Urd server, which refuses
+// everyone else; the forge writes there what each person may do.
+//
+// A private repository is answered as one that isn't there, in the same words, to who can't
+// read it. Callers, refusals and times are those of `accounts.proto`.
+
+syntax = "proto3";
+
+package forge.repositories.v1;
+
+// The repositories made on the forge.
+service Repositories {
+  // A repository the caller may read, and the token it is read with. Anyone may ask.
+  rpc Open(OpenRequest) returns (OpenResponse);
+  // A page of the repositories the caller may read, by name. Anyone may ask.
+  rpc List(ListRequest) returns (ListResponse);
+
+  // Who the caller may make a repository for: themselves, and the organizations they run.
+  rpc Makers(MakersRequest) returns (MakersResponse);
+  // Makes an empty repository. Its owner writes in it from then on.
+  rpc Make(MakeRequest) returns (MakeResponse);
+
+  // The calls below are for the owner: the person, or who runs the organization.
+
+  // Changes what a repository is said to be, and whether it is public.
+  rpc Change(ChangeRequest) returns (ChangeResponse);
+  // Gives a repository another name, under the same owner. The one it had leads to it until
+  // another repository takes it.
+  rpc Rename(RenameRequest) returns (RenameResponse);
+  // Puts a repository in the trash: no one reads it from then on.
+  rpc Delete(DeleteRequest) returns (DeleteResponse);
+  // The repositories in the trash that the caller may take back, by name.
+  rpc Trash(TrashRequest) returns (TrashResponse);
+  // Takes a repository back from the trash, as it was.
+  rpc Restore(RestoreRequest) returns (RestoreResponse);
+  // Deletes a repository of the trash for good, with its reviews.
+  rpc Purge(PurgeRequest) returns (PurgeResponse);
+}
+
+message Repository {
+  // `owner/name`.
+  string name = 1;
+  string owner = 2;
+  // A line about it; may be empty.
+  string description = 3;
+  bool public = 4;
+  int64 made = 5;
+  // Whether the caller is its owner.
+  bool changeable = 6;
+  // When it was put in the trash, and when it is deleted for good; absent out of it.
+  optional int64 deleted = 7;
+  optional int64 purged = 8;
+}
+
+message OpenRequest {
+  string name = 1;
+}
+message OpenResponse {
+  // Absent if the name is one it had.
+  Repository repository = 1;
+  // The name it has now, if the one asked is one it had.
+  string moved_to = 2;
+  // A token of the Urd server that reads it, for some minutes: as the caller if it is
+  // private, as anyone if it is public.
+  string token = 3;
+}
+
+message ListRequest {
+  // The names after this one; from the first if absent.
+  optional string after = 1;
+  // The most to give: 50 if 0, cut to 64.
+  uint32 limit = 2;
+  // Only those of this owner, if not empty.
+  string owner = 3;
+}
+message ListResponse {
+  // Each with the token that reads it.
+  repeated OpenResponse repositories = 1;
+  // Whether more follow.
+  bool more = 2;
+}
+
+message MakersRequest {}
+message MakersResponse {
+  // The caller first; none if this forge makes no repositories.
+  repeated string owners = 1;
+}
+
+message MakeRequest {
+  string owner = 1;
+  // Without the owner.
+  string name = 2;
+  string description = 3;
+  bool public = 4;
+}
+message MakeResponse {
+  Repository repository = 1;
+}
+
+message ChangeRequest {
+  string repository = 1;
+  string description = 2;
+  bool public = 3;
+}
+message ChangeResponse {}
+
+message RenameRequest {
+  string repository = 1;
+  // Without the owner.
+  string name = 2;
+}
+message RenameResponse {
+  // Its name now, with the owner.
+  string name = 1;
+}
+
+message DeleteRequest {
+  string repository = 1;
+}
+message DeleteResponse {
+  // When it is deleted for good.
+  int64 purged = 1;
+}
+
+message TrashRequest {}
+message TrashResponse {
+  repeated Repository repositories = 1;
+}
+
+message RestoreRequest {
+  string repository = 1;
+}
+message RestoreResponse {}
+
+message PurgeRequest {
+  string repository = 1;
+  // Its name again, so that it is never done by mistake.
+  string confirm = 2;
+}
+message PurgeResponse {}

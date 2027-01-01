@@ -24,6 +24,7 @@ import { View } from '../gen/urd/view/v1/view_pb.js';
 import { toHex } from '../hex';
 import type { RegionView } from '../regions';
 import { config } from './config';
+import { openedNamed } from './opened';
 
 /** The clients of one repository's services. */
 export interface Clients {
@@ -64,26 +65,32 @@ let sessions: Http2SessionManager | null = null;
 const byRepo = new Map<string, Clients>();
 
 /**
- * The clients of a configured repository, each call made in `workspace` if one is given: what
+ * The clients of a repository of the configuration, or of one this request opened, each call made in `workspace` if one is given: what
  * it holds that didn't land yet is known there, and nowhere else.
  */
 export function clients(repo: string, workspace: string | null = null): Clients {
+	const { token, repositories } = config();
+	const configured = repositories.find(({ name }) => name === repo);
+	if (!configured) {
+		const opened = openedNamed(repo);
+		if (!opened) throw new Error(`the repository ${repo} is not open for this request`);
+		return connect(repo, opened.token, workspace);
+	}
 	// Kept for the repositories alone: a visitor can name any workspace.
-	if (workspace !== null) return connect(repo, workspace);
+	if (workspace !== null) return connect(configured.serverName, token, workspace);
 	let found = byRepo.get(repo);
-	if (!found) byRepo.set(repo, (found = connect(repo, null)));
+	if (!found) byRepo.set(repo, (found = connect(configured.serverName, token, null)));
 	return found;
 }
 
-function connect(repo: string, workspace: string | null): Clients {
-	const { server, token, repositories } = config();
-	const serverName = repositories.find(({ name }) => name === repo)?.serverName ?? repo;
+function connect(serverName: string, token: string | null, workspace: string | null): Clients {
+	const { server } = config();
 	sessions ??= new Http2SessionManager(server, {
 		pingIntervalMs: 30_000,
 		idleConnectionTimeoutMs: 60_000
 	});
 	const interceptors: Interceptor[] = [declareLength];
-	if (token !== null) {
+	if (token) {
 		interceptors.push((next) => (request) => {
 			request.header.set('authorization', `Bearer ${token}`);
 			return next(request);

@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "DELETE FROM repositories WHERE name = $1",
+  "query": "DELETE FROM review_numbers WHERE repository = $1",
   "describe": {
     "columns": [],
     "parameters": {
@@ -10,5 +10,5 @@
     },
     "nullable": []
   },
-  "hash": "9dcd2970ef05b2911cacf72783c1af3acefdc3c5629682f2abeadf99e1632757"
+  "hash": "654bb1f2b3739a34440fff90d57e99faf3d7ffbb6cfaace17c7ca1cb9786ac03"
 }

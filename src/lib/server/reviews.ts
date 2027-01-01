@@ -89,12 +89,12 @@ function missing(thrown: unknown): never {
  * How many reviews of a repository are open, for its tab. Null if it has none to show: the
  * forge has no reviews, or it can't be known now.
  */
-export async function openReviews(repository: string): Promise<number | null> {
+export async function openReviews(event: RequestEvent, repository: string): Promise<number | null> {
 	if (config().backend === null) return null;
 	try {
 		const answer = await reviews().list(
 			{ repository, state: State.OPEN, limit: 1 },
-			{ timeoutMs: COUNT_TIMEOUT_MS }
+			{ ...asCaller(event), timeoutMs: COUNT_TIMEOUT_MS }
 		);
 		return answer.open;
 	} catch (thrown) {
@@ -106,17 +106,16 @@ export async function openReviews(repository: string): Promise<number | null> {
 }
 
 /** The list of the reviews in a state. */
-export async function reviewsPage(repo: string, query: URLSearchParams) {
+export async function reviewsPage(event: RequestEvent, repo: string) {
+	const query = event.url.searchParams;
 	const asked = query.get('state');
 	const state: ReviewState = asked === 'landed' || asked === 'closed' ? asked : 'open';
 	const below = /^[1-9]\d{0,8}$/.test(query.get('below') ?? '') ? Number(query.get('below')) : 0;
 	try {
-		const answer = await reviews().list({
-			repository: repo,
-			state: STATES[state],
-			below,
-			limit: LISTED
-		});
+		const answer = await reviews().list(
+			{ repository: repo, state: STATES[state], below, limit: LISTED },
+			asCaller(event)
+		);
 		return {
 			kind: 'reviews' as const,
 			repo,

@@ -13,6 +13,7 @@ use tokio::net::TcpListener;
 use crate::accounts::Accounts;
 use crate::owners::Owners;
 use crate::pb;
+use crate::repositories::Repositories;
 use crate::reviews::Reviews;
 use crate::store::Store;
 
@@ -23,11 +24,16 @@ const CLEAN_EVERY: Duration = Duration::from_hours(1);
 pub fn router(store: Store, accounts: Accounts) -> Router {
     let owners = pb::OwnersServer::new(Owners::new(&accounts));
     let reviews = pb::reviews::ReviewsServer::new(Reviews::new(&accounts));
+    let repositories = pb::repositories::RepositoriesServer::new(Repositories::new(&accounts));
     Router::new()
         .route("/healthz", get(health))
         .route_service(
             "/forge.accounts.v1.Owners/{method}",
             ConnectRpcService::new(owners),
+        )
+        .route_service(
+            "/forge.repositories.v1.Repositories/{method}",
+            ConnectRpcService::new(repositories),
         )
         .route_service(
             "/forge.reviews.v1.Reviews/{method}",
@@ -70,10 +76,12 @@ pub async fn serve(
         }
     });
     let following = tokio::spawn(Reviews::new(&accounts).follow());
+    let rights = tokio::spawn(Repositories::new(&accounts).keep_rights());
     let served = axum::serve(listener, router(store, accounts))
         .with_graceful_shutdown(stop)
         .await;
     cleaning.abort();
     following.abort();
+    rights.abort();
     served
 }

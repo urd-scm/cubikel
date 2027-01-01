@@ -106,6 +106,13 @@ impl Forge {
         )
     }
 
+    pub(crate) fn repositories(&self) -> pb::repositories::RepositoriesClient<HttpClient> {
+        pb::repositories::RepositoriesClient::new(
+            HttpClient::plaintext(),
+            ClientConfig::new(self.url.parse().unwrap()),
+        )
+    }
+
     /// Signs up, with the code, and answers a caller signed in.
     pub(crate) async fn sign_up(&self, name: &str) -> As {
         let request = pb::SignUpRequest {

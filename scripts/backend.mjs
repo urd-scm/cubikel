@@ -28,6 +28,7 @@ writeFileSync(
 server = "http://127.0.0.1:7790"
 token_file = "forge.token"
 mint_token_file = "mint.token"
+create_token_file = "create.token"
 repositories = ["work"]
 `
 );

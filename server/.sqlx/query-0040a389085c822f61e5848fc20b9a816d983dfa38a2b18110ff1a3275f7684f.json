@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO given_rights (repository, account, writes) VALUES ($1, $2, $3)\n                 ON CONFLICT (repository, account) DO UPDATE SET writes = $3",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Int8",
+        "Bool"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "0040a389085c822f61e5848fc20b9a816d983dfa38a2b18110ff1a3275f7684f"
+}
