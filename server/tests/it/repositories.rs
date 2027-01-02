@@ -84,6 +84,18 @@ async fn listed(forge: &Forge, who: &As) -> Vec<String> {
         .collect()
 }
 
+/// What a search for `query` gives `who`.
+async fn searched(forge: &Forge, who: &As, query: &str) -> Vec<String> {
+    let request = pb::ListRequest {
+        query: query.into(),
+        ..Default::default()
+    };
+    let answer = call!(forge, list_with_options, who, request).unwrap();
+    let all = answer.repositories.iter();
+    all.map(|of| of.repository.as_option().unwrap().name.clone())
+        .collect()
+}
+
 /// A repository of the Urd server, with a token or none.
 fn at(urdd: &Urdd, name: &str, token: &str) -> RepoClient<HttpClient> {
     let config = ClientConfig::new(format!("{}/{name}", urdd.url()).parse().unwrap());
@@ -582,4 +594,43 @@ async fn a_forge_without_the_token_makes_none(pool: PgPool) {
     );
     assert_eq!(makers.unwrap().owners, [] as [String; 0]);
     assert_eq!(listed(&forge, &ada).await, [] as [String; 0]);
+}
+
+#[sqlx::test]
+async fn a_search_finds_what_its_caller_may_read(pool: PgPool) {
+    let (_urdd, forge, [_, bob, cy, visitor]) = begin(pool).await;
+    let parser = pb::MakeRequest {
+        description: "Reads 100% of É and under_scores".into(),
+        ..make("bob", "parser", true)
+    };
+    call!(forge, make_with_options, bob, parser).unwrap();
+    call!(
+        forge,
+        make_with_options,
+        bob,
+        make("bob", "parser-notes", false)
+    )
+    .unwrap();
+
+    for who in [&cy, &visitor] {
+        // Its name, its owner and what it is said to be, whatever the order and the letters.
+        for query in ["PARS", "  reads   bob ", "100%", "é", "under_"] {
+            assert_eq!(
+                searched(&forge, who, query).await,
+                ["bob/parser"],
+                "{query}"
+            );
+        }
+        // No private one, and no character that stands for others.
+        for query in ["notes", "parser compiler", "par%er", "p_rser"] {
+            assert_eq!(
+                searched(&forge, who, query).await,
+                [] as [String; 0],
+                "{query}"
+            );
+        }
+    }
+    let all = ["bob/parser", "bob/parser-notes"];
+    assert_eq!(searched(&forge, &bob, "parser").await, all);
+    assert_eq!(searched(&forge, &bob, " ").await, all);
 }

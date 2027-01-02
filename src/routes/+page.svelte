@@ -5,11 +5,16 @@
 	import Picture from '#lib/components/Picture.svelte';
 	import Time from '#lib/components/Time.svelte';
 	import Button from '#lib/ui/Button.svelte';
+	import Icon from '#lib/ui/Icon.svelte';
 	import Sign from '#lib/ui/Sign.svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
 	const now = Date.now() / 1000;
+	const more = $derived(
+		(data.query && `q=${encodeURIComponent(data.query)}&`) +
+			`after=${encodeURIComponent(data.next ?? '')}`
+	);
 </script>
 
 <svelte:head>
@@ -17,7 +22,32 @@
 	<meta name="description" content="Repositories served by Urd: files, history and changesets." />
 </svelte:head>
 
+<div class="top">
+	<!-- Our own drawing, with nothing in it of what was searched for. -->
+	<!-- eslint-disable-next-line svelte/no-at-html-tags -->
+	<div class="town" aria-hidden="true">{@html data.town}</div>
+	<form class="search" role="search" action="/">
+		<label class="field">
+			<Icon name="find" />
+			<span class="hidden">Find a repository</span>
+			<input
+				type="search"
+				name="q"
+				value={data.query}
+				placeholder="Find a repository"
+				maxlength={100}
+				autocapitalize="none"
+				spellcheck="false"
+			/>
+		</label>
+		<Button type="submit">Search</Button>
+	</form>
+</div>
+
 <h1>Repositories</h1>
+{#if data.query}
+	<p class="found">With “{data.query}”. <a href="/">Show them all</a></p>
+{/if}
 
 <!-- Each repository is an item that can, later, hold the products found inside it. -->
 <ul class="repos">
@@ -61,20 +91,65 @@
 			</div>
 		</li>
 	{:else}
-		<li class="none soft">There is no repository here yet.</li>
+		<li class="none soft">
+			{data.query
+				? 'No repository has these words in its name or its description.'
+				: 'There is no repository here yet.'}
+		</li>
 	{/each}
 </ul>
 {#if data.next !== null}
 	<p class="more">
-		<Button look="line" href="/?after={encodeURIComponent(data.next)}" rel="next">
-			More repositories
-		</Button>
+		<Button look="line" href="/?{more}" rel="next">More repositories</Button>
 	</p>
 {/if}
 
 <style>
 	h1 {
-		margin: var(--space-4) 0 var(--space-5);
+		margin: var(--space-6) 0 var(--space-5);
+	}
+	.found {
+		margin: calc(var(--space-3) * -1) 0 var(--space-5);
+		overflow-wrap: anywhere;
+	}
+	/* The town goes from one side of the window to the other, and the bar stands on its edge. */
+	.top {
+		--town: 15rem;
+		--bar: 3.25rem;
+		--road: 0.6rem;
+		margin-top: calc(var(--space-5) * -1);
+		padding-top: calc(var(--town) - var(--bar) / 2);
+	}
+	.town {
+		position: absolute;
+		left: 0;
+		right: 0;
+		height: var(--town);
+		margin-top: calc(var(--bar) / 2 - var(--town));
+		background: var(--main);
+		overflow: hidden;
+	}
+	.town :global(svg) {
+		display: block;
+		width: 100%;
+		height: 100%;
+	}
+	.search {
+		position: relative;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		gap: var(--road);
+		max-width: 44rem;
+		margin: 0 auto;
+		background: var(--main);
+		box-shadow: 0 0 0 var(--road) var(--main);
+	}
+	.search .field,
+	.search > :global(.btn) {
+		min-height: var(--bar);
+	}
+	.search .field {
+		--b: 3px;
 	}
 	.owner {
 		display: flex;
@@ -152,6 +227,10 @@
 		}
 	}
 	@media (max-width: 40rem) {
+		.top {
+			--town: 10rem;
+			--road: 0.4rem;
+		}
 		li {
 			grid-template-columns: minmax(0, 1fr);
 		}

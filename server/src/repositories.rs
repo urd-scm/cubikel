@@ -20,6 +20,8 @@ use crate::rules;
 use crate::store::{Account, Limit, Made, Repository};
 use crate::urd::{FORGE, Found, Making, READS_FOR_S, Urd, UrdError};
 
+/// How much of what is searched for counts, in characters.
+const MAX_QUERY: usize = 100;
 /// How many repositories a page holds unless asked otherwise, and at most: as many as one token
 /// reads.
 const PAGE: (u32, u32) = (50, 64);
@@ -194,9 +196,17 @@ impl Inner {
         };
         let after = ask.after.as_deref().unwrap_or_default();
         let id = viewer.as_ref().map(|viewer| viewer.id);
+        let words: Vec<String> = ask
+            .query
+            .chars()
+            .take(MAX_QUERY)
+            .collect::<String>()
+            .split_whitespace()
+            .map(Into::into)
+            .collect();
         let mut found = self
             .store
-            .repositories(id, &ask.owner, after, i64::from(limit) + 1)
+            .repositories(id, &ask.owner, &words, after, i64::from(limit) + 1)
             .await?;
         let more = found.len() > limit as usize;
         found.truncate(limit as usize);
