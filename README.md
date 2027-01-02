@@ -199,11 +199,12 @@ A key that isn't known is an error, so that a mistyped one doesn't go unnoticed.
 
 And in its environment:
 
-| Variable         |                                                                                                                                      |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `ORIGIN`         | The public URL. Forms sent from anywhere else are refused.                                                                           |
-| `HOST`, `PORT`   | Where it listens: every address, port 3000, if left out.                                                                             |
-| `ADDRESS_HEADER` | The header your proxy puts a visitor's address in, such as `x-forwarded-for`, so that tries to sign in are counted for each visitor. |
+| Variable          |                                                                                                                                                 |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ORIGIN`          | The public URL. Forms sent from anywhere else are refused.                                                                                      |
+| `HOST`, `PORT`    | Where it listens: every address, port 3000, if left out.                                                                                        |
+| `ADDRESS_HEADER`  | The header your proxy puts a visitor's address in, such as `x-forwarded-for`, so that tries to sign in are counted for each visitor.            |
+| `BODY_SIZE_LIMIT` | The most a form may send, pictures included: `10M` if left out. Your proxy has to let as much through: with nginx, `client_max_body_size 10m;`. |
 
 ### The backend: `forge.toml`
 

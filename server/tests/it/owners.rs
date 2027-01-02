@@ -434,3 +434,166 @@ async fn an_admin_says_who_owns_a_repository(pool: PgPool) {
         (Some("b"), "left without an owner")
     );
 }
+
+/// A red square, as a PNG file.
+const RED: &str = "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAEElEQVR4nGP4z8AARAwQCgAf7gP9i18U1AAAAABJRU5ErkJggg==";
+
+fn picture(name: &str, banner: bool, content: &[u8]) -> pb::SetPictureRequest {
+    pb::SetPictureRequest {
+        name: name.into(),
+        banner,
+        content: content.to_vec(),
+        ..Default::default()
+    }
+}
+
+async fn pictured(forge: &Forge) -> Vec<(String, String)> {
+    let answer = call!(
+        forge,
+        pictured_with_options,
+        As::default(),
+        pb::PicturedRequest::default()
+    );
+    let owners = answer.unwrap().owners;
+    owners.into_iter().map(|of| (of.name, of.picture)).collect()
+}
+
+#[sqlx::test]
+async fn people_and_organizations_choose_their_pictures(pool: PgPool) {
+    use base64::Engine as _;
+    let red = base64::engine::general_purpose::STANDARD
+        .decode(RED)
+        .unwrap();
+    let forge = Forge::start(pool, "").await;
+    let _admin = forge.sign_up("admin").await;
+    let alice = forge.sign_up("alice").await;
+    let bob = forge.sign_up("bob").await;
+    let acme = organization("acme");
+    call!(forge, make_organization_with_options, alice, acme).unwrap();
+
+    for (name, banner) in [("alice", false), ("alice", true), ("acme", false)] {
+        let set = picture(name, banner, &red);
+        let id = call!(forge, set_picture_with_options, alice, set)
+            .unwrap()
+            .id;
+        let shown = profile(&forge, &As::default(), name).await;
+        assert_eq!(if banner { shown.banner } else { shown.picture }, id);
+        let ask = pb::PictureRequest {
+            id,
+            ..Default::default()
+        };
+        let found = call!(forge, picture_with_options, As::default(), ask).unwrap();
+        assert_eq!(found.media_type, "image/png");
+        assert!(found.content.starts_with(b"\x89PNG"));
+    }
+    let names: Vec<_> = pictured(&forge).await.into_iter().map(|of| of.0).collect();
+    assert_eq!(names, ["acme", "alice"]);
+
+    // Of oneself, and of what one runs.
+    let others = call!(
+        forge,
+        set_picture_with_options,
+        bob,
+        picture("alice", false, &red)
+    );
+    assert_eq!(reason(others), Reason::NoOwner);
+    let others = call!(
+        forge,
+        set_picture_with_options,
+        bob,
+        picture("acme", false, &[])
+    );
+    assert_eq!(reason(others), Reason::NotOwner);
+    let visitor = As::default();
+    let others = call!(
+        forge,
+        set_picture_with_options,
+        visitor,
+        picture("bob", false, &red)
+    );
+    assert_eq!(reason(others), Reason::NotSignedIn);
+    let text = call!(
+        forge,
+        set_picture_with_options,
+        bob,
+        picture("bob", false, b"<svg/>")
+    );
+    assert_eq!(reason(text), Reason::BadPicture);
+
+    // A file as large as one may be is read: it is the forge that says it is none.
+    let large = call!(
+        forge,
+        set_picture_with_options,
+        bob,
+        picture("bob", false, &vec![7; 8 * 1024 * 1024])
+    );
+    assert_eq!(reason(large), Reason::BadPicture);
+
+    let none = picture("alice", false, &[]);
+    call!(forge, set_picture_with_options, alice, none).unwrap();
+    let shown = profile(&forge, &alice, "alice").await;
+    assert_eq!(shown.picture, "");
+    assert_ne!(shown.banner, "");
+}
+
+#[sqlx::test]
+async fn an_organization_is_deleted_and_its_name_stays_taken(pool: PgPool) {
+    use base64::Engine as _;
+    let red = base64::engine::general_purpose::STANDARD
+        .decode(RED)
+        .unwrap();
+    let forge = Forge::start(pool, "").await;
+    let admin = forge.sign_up("admin").await;
+    let alice = forge.sign_up("alice").await;
+    let bob = forge.sign_up("bob").await;
+    let acme = organization("acme");
+    call!(forge, make_organization_with_options, alice, acme.clone()).unwrap();
+    let join = member("acme", "bob", false);
+    call!(forge, set_member_with_options, alice, join).unwrap();
+    let face = picture("acme", false, &red);
+    call!(forge, set_picture_with_options, alice, face).unwrap();
+    call!(
+        forge,
+        set_owner_with_options,
+        admin,
+        give("tools", Some("acme"))
+    )
+    .unwrap();
+
+    let delete = |confirm: &str| pb::DeleteOrganizationRequest {
+        name: "acme".into(),
+        confirm: confirm.into(),
+        ..Default::default()
+    };
+    let refused = call!(forge, delete_organization_with_options, bob, delete("acme"));
+    assert_eq!(reason(refused), Reason::NotOwner);
+    let refused = call!(
+        forge,
+        delete_organization_with_options,
+        alice,
+        delete("acm")
+    );
+    assert_eq!(reason(refused), Reason::NotConfirmed);
+    call!(
+        forge,
+        delete_organization_with_options,
+        alice,
+        delete("acme")
+    )
+    .unwrap();
+
+    let ask = pb::ProfileRequest {
+        name: "acme".into(),
+        ..Default::default()
+    };
+    let gone = call!(forge, profile_with_options, alice, ask);
+    assert_eq!(reason(gone), Reason::NoOwner);
+    assert_eq!(pictured(&forge).await, []);
+    let alone = profile(&forge, &bob, "bob").await;
+    assert_eq!(memberships(&alone), [""; 0]);
+    let owned = pb::OwnedRepositoriesRequest::default();
+    let owned = call!(forge, owned_repositories_with_options, alice, owned).unwrap();
+    assert_eq!(owned.repositories.len(), 0);
+    let again = call!(forge, make_organization_with_options, alice, acme);
+    assert_eq!(reason(again), Reason::NameTaken);
+}

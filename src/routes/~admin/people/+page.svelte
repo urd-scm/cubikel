@@ -3,7 +3,7 @@
 	import { relativeTime } from '#lib/format.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import Menu from '#lib/ui/Menu.svelte';
-	import Who from '#lib/ui/Who.svelte';
+	import Face from '#lib/components/Face.svelte';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -38,7 +38,7 @@
 			{#each data.people as person (person.name)}
 				{const self = $derived(person.name === data.account?.name)}
 				<li class={{ off: person.disabled !== null }}>
-					<Who name={person.name} />
+					<Face name={person.name} />
 					<div class="names">
 						<a class="plain" href="/{person.name}"><b>{person.name}</b></a>
 						{#if person.displayName}<span class="soft">{person.displayName}</span>{/if}

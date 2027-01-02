@@ -68,11 +68,9 @@ test('an organization is made, and its members changed', async ({ browser }) => 
 	expect(await answer.text()).toContain('Only an owner');
 
 	const row = (who: string) => page.locator('main li', { hasText: who });
-	await row(name)
-		.getByRole('button', { name: /^Change/ })
-		.click();
-	await row(name).getByRole('button', { name: 'Leave the organization' }).click();
-	await expect(page.getByRole('alert')).toContainText('is the only owner');
+	// The only owner can't stop being one.
+	await expect(row(name)).toContainText('Owner');
+	await expect(row(name).getByRole('button', { name: /^Change/ })).toHaveCount(0);
 	await row(friend)
 		.getByRole('button', { name: /^Change/ })
 		.click();

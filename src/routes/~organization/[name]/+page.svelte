@@ -1,14 +1,17 @@
 <script lang="ts">
+	import PictureForms from '#lib/components/PictureForms.svelte';
 	import TextField from '#lib/components/TextField.svelte';
 	import Button from '#lib/ui/Button.svelte';
 	import Menu from '#lib/ui/Menu.svelte';
-	import Who from '#lib/ui/Who.svelte';
+	import Face from '#lib/components/Face.svelte';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
 	const { profile } = $derived(data);
 	const problem = $derived(form && 'problem' in form ? form.problem : null);
 	const done = $derived(form && 'done' in form ? form : null);
+	/** The one who runs it, if no one else does: they can't stop. */
+	const owners = $derived(profile.memberships.filter((m) => m.owner));
 	const about = (of: string, field: string) =>
 		problem?.form === of && problem.field === field ? problem.message : null;
 </script>
@@ -50,6 +53,17 @@
 	</section>
 
 	<section>
+		<h2>Pictures</h2>
+		<PictureForms
+			name={profile.name}
+			picture={profile.picture}
+			banner={profile.banner}
+			{problem}
+			{done}
+		/>
+	</section>
+
+	<section>
 		<div>
 			<h2>Members</h2>
 			<p class="soft">Owners change the organization and its members.</p>
@@ -63,35 +77,43 @@
 				{#each profile.memberships as { name, displayName, owner } (name)}
 					{const self = $derived(name === data.account?.name)}
 					<li>
-						<Who {name} />
+						<Face {name} />
 						<div>
 							<a class="plain" href="/{name}"><b>{name}</b></a>
 							{#if displayName}<p class="soft">{displayName}</p>{/if}
 						</div>
 						{#if owner}<span class="tag">Owner</span>{:else}<span></span>{/if}
-						<div>
-							<form id="of-{name}" method="POST">
-								<input type="hidden" name="name" value={name} />
-							</form>
-							<Menu id="do-{name}" short end name="Change {name}:" label="Change">
-								<button
-									type="submit"
-									form="of-{name}"
-									formaction="?/member"
-									name="to"
-									value={owner ? 'member' : 'owner'}
-								>
-									{owner ? 'Remove from the owners' : 'Make an owner'}
-								</button>
-								<hr />
-								<button type="submit" class="stop" form="of-{name}" formaction="?/remove">
-									{self ? 'Leave the organization' : 'Remove from the organization'}
-								</button>
-							</Menu>
-						</div>
+						{#if !owner || owners.length > 1}
+							<div>
+								<form id="of-{name}" method="POST">
+									<input type="hidden" name="name" value={name} />
+								</form>
+								<Menu id="do-{name}" short end name="Change {name}:" label="Change">
+									<button
+										type="submit"
+										form="of-{name}"
+										formaction="?/member"
+										name="to"
+										value={owner ? 'member' : 'owner'}
+									>
+										{owner ? 'Remove from the owners' : 'Make an owner'}
+									</button>
+									<hr />
+									<button type="submit" class="stop" form="of-{name}" formaction="?/remove">
+										{self ? 'Leave the organization' : 'Remove from the organization'}
+									</button>
+								</Menu>
+							</div>
+						{/if}
 					</li>
 				{/each}
 			</ul>
+			{#if owners.length === 1}
+				<p class="soft">
+					{owners[0].name === data.account?.name ? 'You are' : `${owners[0].name} is`} the only owner.
+					To leave, make someone else an owner first, or delete the organization.
+				</p>
+			{/if}
 			<form class="add" method="POST" action="?/member">
 				<input type="hidden" name="new" value="yes" />
 				<TextField
@@ -111,6 +133,33 @@
 				</div>
 			</form>
 		</div>
+	</section>
+
+	<section>
+		<div>
+			<h2>Delete</h2>
+			<p class="soft">There is no way back.</p>
+		</div>
+		<form method="POST" action="?/delete">
+			{#if problem?.form === 'delete' && problem.field === null}
+				<p class="problem" role="alert">{problem.message}</p>
+			{/if}
+			<p>
+				Its members lose it, and no one can ever use the name {profile.name} again. Delete its repositories
+				first. Those already in the trash are deleted for good with it.
+			</p>
+			<TextField
+				label="Type {profile.name} to delete it for good"
+				name="confirm"
+				value={problem?.form === 'delete' ? problem.typed.confirm : ''}
+				problem={about('delete', 'confirm')}
+				autocomplete="off"
+				autocapitalize="none"
+				spellcheck="false"
+				required
+			/>
+			<div><Button type="submit" look="stop">Delete the organization</Button></div>
+		</form>
 	</section>
 </div>
 

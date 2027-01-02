@@ -19,7 +19,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file forge/accounts/v1/owners.proto.
  */
 export const file_forge_accounts_v1_owners: GenFile = /*@__PURE__*/
-  fileDesc("Ch5mb3JnZS9hY2NvdW50cy92MS9vd25lcnMucHJvdG8SEWZvcmdlLmFjY291bnRzLnYxIj8KCk1lbWJlcnNoaXASDAoEbmFtZRgBIAEoCRIUCgxkaXNwbGF5X25hbWUYAiABKAkSDQoFb3duZXIYAyABKAgivgEKB1Byb2ZpbGUSDAoEbmFtZRgBIAEoCRIUCgxvcmdhbml6YXRpb24YAiABKAgSFAoMZGlzcGxheV9uYW1lGAMgASgJEg0KBWFib3V0GAQgASgJEgwKBG1hZGUYBSABKAMSMgoLbWVtYmVyc2hpcHMYBiADKAsyHS5mb3JnZS5hY2NvdW50cy52MS5NZW1iZXJzaGlwEhQKDHJlcG9zaXRvcmllcxgHIAMoCRISCgpjaGFuZ2VhYmxlGAggASgIIh4KDlByb2ZpbGVSZXF1ZXN0EgwKBG5hbWUYASABKAkiPgoPUHJvZmlsZVJlc3BvbnNlEisKB3Byb2ZpbGUYASABKAsyGi5mb3JnZS5hY2NvdW50cy52MS5Qcm9maWxlIi4KD093bmVkUmVwb3NpdG9yeRIMCgRuYW1lGAEgASgJEg0KBW93bmVyGAIgASgJIhoKGE93bmVkUmVwb3NpdG9yaWVzUmVxdWVzdCJVChlPd25lZFJlcG9zaXRvcmllc1Jlc3BvbnNlEjgKDHJlcG9zaXRvcmllcxgBIAMoCzIiLmZvcmdlLmFjY291bnRzLnYxLk93bmVkUmVwb3NpdG9yeSJGChFTZXRQcm9maWxlUmVxdWVzdBIMCgRuYW1lGAEgASgJEhQKDGRpc3BsYXlfbmFtZRgCIAEoCRINCgVhYm91dBgDIAEoCSIUChJTZXRQcm9maWxlUmVzcG9uc2UiPQoXTWFrZU9yZ2FuaXphdGlvblJlcXVlc3QSDAoEbmFtZRgBIAEoCRIUCgxkaXNwbGF5X25hbWUYAiABKAkiGgoYTWFrZU9yZ2FuaXphdGlvblJlc3BvbnNlIkUKEFNldE1lbWJlclJlcXVlc3QSFAoMb3JnYW5pemF0aW9uGAEgASgJEgwKBG5hbWUYAiABKAkSDQoFb3duZXIYAyABKAgiEwoRU2V0TWVtYmVyUmVzcG9uc2UiOQoTUmVtb3ZlTWVtYmVyUmVxdWVzdBIUCgxvcmdhbml6YXRpb24YASABKAkSDAoEbmFtZRgCIAEoCSIWChRSZW1vdmVNZW1iZXJSZXNwb25zZSJnCgxPcmdhbml6YXRpb24SDAoEbmFtZRgBIAEoCRIUCgxkaXNwbGF5X25hbWUYAiABKAkSDAoEbWFkZRgDIAEoAxIPCgdtZW1iZXJzGAQgASgDEhQKDHJlcG9zaXRvcmllcxgFIAEoAyJDChRPcmdhbml6YXRpb25zUmVxdWVzdBISCgVhZnRlchgBIAEoCUgAiAEBEg0KBWxpbWl0GAIgASgNQggKBl9hZnRlciJdChVPcmdhbml6YXRpb25zUmVzcG9uc2USNgoNb3JnYW5pemF0aW9ucxgBIAMoCzIfLmZvcmdlLmFjY291bnRzLnYxLk9yZ2FuaXphdGlvbhIMCgRtb3JlGAIgASgIIkMKD1NldE93bmVyUmVxdWVzdBISCgpyZXBvc2l0b3J5GAEgASgJEhIKBW93bmVyGAIgASgJSACIAQFCCAoGX293bmVyIhIKEFNldE93bmVyUmVzcG9uc2UyhAYKBk93bmVycxJQCgdQcm9maWxlEiEuZm9yZ2UuYWNjb3VudHMudjEuUHJvZmlsZVJlcXVlc3QaIi5mb3JnZS5hY2NvdW50cy52MS5Qcm9maWxlUmVzcG9uc2USbgoRT3duZWRSZXBvc2l0b3JpZXMSKy5mb3JnZS5hY2NvdW50cy52MS5Pd25lZFJlcG9zaXRvcmllc1JlcXVlc3QaLC5mb3JnZS5hY2NvdW50cy52MS5Pd25lZFJlcG9zaXRvcmllc1Jlc3BvbnNlElkKClNldFByb2ZpbGUSJC5mb3JnZS5hY2NvdW50cy52MS5TZXRQcm9maWxlUmVxdWVzdBolLmZvcmdlLmFjY291bnRzLnYxLlNldFByb2ZpbGVSZXNwb25zZRJrChBNYWtlT3JnYW5pemF0aW9uEiouZm9yZ2UuYWNjb3VudHMudjEuTWFrZU9yZ2FuaXphdGlvblJlcXVlc3QaKy5mb3JnZS5hY2NvdW50cy52MS5NYWtlT3JnYW5pemF0aW9uUmVzcG9uc2USVgoJU2V0TWVtYmVyEiMuZm9yZ2UuYWNjb3VudHMudjEuU2V0TWVtYmVyUmVxdWVzdBokLmZvcmdlLmFjY291bnRzLnYxLlNldE1lbWJlclJlc3BvbnNlEl8KDFJlbW92ZU1lbWJlchImLmZvcmdlLmFjY291bnRzLnYxLlJlbW92ZU1lbWJlclJlcXVlc3QaJy5mb3JnZS5hY2NvdW50cy52MS5SZW1vdmVNZW1iZXJSZXNwb25zZRJiCg1Pcmdhbml6YXRpb25zEicuZm9yZ2UuYWNjb3VudHMudjEuT3JnYW5pemF0aW9uc1JlcXVlc3QaKC5mb3JnZS5hY2NvdW50cy52MS5Pcmdhbml6YXRpb25zUmVzcG9uc2USUwoIU2V0T3duZXISIi5mb3JnZS5hY2NvdW50cy52MS5TZXRPd25lclJlcXVlc3QaIy5mb3JnZS5hY2NvdW50cy52MS5TZXRPd25lclJlc3BvbnNlYgZwcm90bzM", [file_forge_accounts_v1_accounts]);
+  fileDesc("Ch5mb3JnZS9hY2NvdW50cy92MS9vd25lcnMucHJvdG8SEWZvcmdlLmFjY291bnRzLnYxIj8KCk1lbWJlcnNoaXASDAoEbmFtZRgBIAEoCRIUCgxkaXNwbGF5X25hbWUYAiABKAkSDQoFb3duZXIYAyABKAgi3wEKB1Byb2ZpbGUSDAoEbmFtZRgBIAEoCRIUCgxvcmdhbml6YXRpb24YAiABKAgSFAoMZGlzcGxheV9uYW1lGAMgASgJEg0KBWFib3V0GAQgASgJEgwKBG1hZGUYBSABKAMSMgoLbWVtYmVyc2hpcHMYBiADKAsyHS5mb3JnZS5hY2NvdW50cy52MS5NZW1iZXJzaGlwEhQKDHJlcG9zaXRvcmllcxgHIAMoCRISCgpjaGFuZ2VhYmxlGAggASgIEg8KB3BpY3R1cmUYCSABKAkSDgoGYmFubmVyGAogASgJIh4KDlByb2ZpbGVSZXF1ZXN0EgwKBG5hbWUYASABKAkiPgoPUHJvZmlsZVJlc3BvbnNlEisKB3Byb2ZpbGUYASABKAsyGi5mb3JnZS5hY2NvdW50cy52MS5Qcm9maWxlIi4KD093bmVkUmVwb3NpdG9yeRIMCgRuYW1lGAEgASgJEg0KBW93bmVyGAIgASgJIhoKGE93bmVkUmVwb3NpdG9yaWVzUmVxdWVzdCJVChlPd25lZFJlcG9zaXRvcmllc1Jlc3BvbnNlEjgKDHJlcG9zaXRvcmllcxgBIAMoCzIiLmZvcmdlLmFjY291bnRzLnYxLk93bmVkUmVwb3NpdG9yeSJGChFTZXRQcm9maWxlUmVxdWVzdBIMCgRuYW1lGAEgASgJEhQKDGRpc3BsYXlfbmFtZRgCIAEoCRINCgVhYm91dBgDIAEoCSIUChJTZXRQcm9maWxlUmVzcG9uc2UiQgoRU2V0UGljdHVyZVJlcXVlc3QSDAoEbmFtZRgBIAEoCRIOCgZiYW5uZXIYAiABKAgSDwoHY29udGVudBgDIAEoDCIgChJTZXRQaWN0dXJlUmVzcG9uc2USCgoCaWQYASABKAkiHAoOUGljdHVyZVJlcXVlc3QSCgoCaWQYASABKAkiNgoPUGljdHVyZVJlc3BvbnNlEhIKCm1lZGlhX3R5cGUYASABKAkSDwoHY29udGVudBgCIAEoDCIuCg1QaWN0dXJlZE93bmVyEgwKBG5hbWUYASABKAkSDwoHcGljdHVyZRgCIAEoCSIRCg9QaWN0dXJlZFJlcXVlc3QiRAoQUGljdHVyZWRSZXNwb25zZRIwCgZvd25lcnMYASADKAsyIC5mb3JnZS5hY2NvdW50cy52MS5QaWN0dXJlZE93bmVyIjoKGURlbGV0ZU9yZ2FuaXphdGlvblJlcXVlc3QSDAoEbmFtZRgBIAEoCRIPCgdjb25maXJtGAIgASgJIhwKGkRlbGV0ZU9yZ2FuaXphdGlvblJlc3BvbnNlIj0KF01ha2VPcmdhbml6YXRpb25SZXF1ZXN0EgwKBG5hbWUYASABKAkSFAoMZGlzcGxheV9uYW1lGAIgASgJIhoKGE1ha2VPcmdhbml6YXRpb25SZXNwb25zZSJFChBTZXRNZW1iZXJSZXF1ZXN0EhQKDG9yZ2FuaXphdGlvbhgBIAEoCRIMCgRuYW1lGAIgASgJEg0KBW93bmVyGAMgASgIIhMKEVNldE1lbWJlclJlc3BvbnNlIjkKE1JlbW92ZU1lbWJlclJlcXVlc3QSFAoMb3JnYW5pemF0aW9uGAEgASgJEgwKBG5hbWUYAiABKAkiFgoUUmVtb3ZlTWVtYmVyUmVzcG9uc2UiZwoMT3JnYW5pemF0aW9uEgwKBG5hbWUYASABKAkSFAoMZGlzcGxheV9uYW1lGAIgASgJEgwKBG1hZGUYAyABKAMSDwoHbWVtYmVycxgEIAEoAxIUCgxyZXBvc2l0b3JpZXMYBSABKAMiQwoUT3JnYW5pemF0aW9uc1JlcXVlc3QSEgoFYWZ0ZXIYASABKAlIAIgBARINCgVsaW1pdBgCIAEoDUIICgZfYWZ0ZXIiXQoVT3JnYW5pemF0aW9uc1Jlc3BvbnNlEjYKDW9yZ2FuaXphdGlvbnMYASADKAsyHy5mb3JnZS5hY2NvdW50cy52MS5Pcmdhbml6YXRpb24SDAoEbW9yZRgCIAEoCCJDCg9TZXRPd25lclJlcXVlc3QSEgoKcmVwb3NpdG9yeRgBIAEoCRISCgVvd25lchgCIAEoCUgAiAEBQggKBl9vd25lciISChBTZXRPd25lclJlc3BvbnNlMvkICgZPd25lcnMSUAoHUHJvZmlsZRIhLmZvcmdlLmFjY291bnRzLnYxLlByb2ZpbGVSZXF1ZXN0GiIuZm9yZ2UuYWNjb3VudHMudjEuUHJvZmlsZVJlc3BvbnNlEm4KEU93bmVkUmVwb3NpdG9yaWVzEisuZm9yZ2UuYWNjb3VudHMudjEuT3duZWRSZXBvc2l0b3JpZXNSZXF1ZXN0GiwuZm9yZ2UuYWNjb3VudHMudjEuT3duZWRSZXBvc2l0b3JpZXNSZXNwb25zZRJZCgpTZXRQcm9maWxlEiQuZm9yZ2UuYWNjb3VudHMudjEuU2V0UHJvZmlsZVJlcXVlc3QaJS5mb3JnZS5hY2NvdW50cy52MS5TZXRQcm9maWxlUmVzcG9uc2USWQoKU2V0UGljdHVyZRIkLmZvcmdlLmFjY291bnRzLnYxLlNldFBpY3R1cmVSZXF1ZXN0GiUuZm9yZ2UuYWNjb3VudHMudjEuU2V0UGljdHVyZVJlc3BvbnNlElAKB1BpY3R1cmUSIS5mb3JnZS5hY2NvdW50cy52MS5QaWN0dXJlUmVxdWVzdBoiLmZvcmdlLmFjY291bnRzLnYxLlBpY3R1cmVSZXNwb25zZRJTCghQaWN0dXJlZBIiLmZvcmdlLmFjY291bnRzLnYxLlBpY3R1cmVkUmVxdWVzdBojLmZvcmdlLmFjY291bnRzLnYxLlBpY3R1cmVkUmVzcG9uc2USawoQTWFrZU9yZ2FuaXphdGlvbhIqLmZvcmdlLmFjY291bnRzLnYxLk1ha2VPcmdhbml6YXRpb25SZXF1ZXN0GisuZm9yZ2UuYWNjb3VudHMudjEuTWFrZU9yZ2FuaXphdGlvblJlc3BvbnNlEnEKEkRlbGV0ZU9yZ2FuaXphdGlvbhIsLmZvcmdlLmFjY291bnRzLnYxLkRlbGV0ZU9yZ2FuaXphdGlvblJlcXVlc3QaLS5mb3JnZS5hY2NvdW50cy52MS5EZWxldGVPcmdhbml6YXRpb25SZXNwb25zZRJWCglTZXRNZW1iZXISIy5mb3JnZS5hY2NvdW50cy52MS5TZXRNZW1iZXJSZXF1ZXN0GiQuZm9yZ2UuYWNjb3VudHMudjEuU2V0TWVtYmVyUmVzcG9uc2USXwoMUmVtb3ZlTWVtYmVyEiYuZm9yZ2UuYWNjb3VudHMudjEuUmVtb3ZlTWVtYmVyUmVxdWVzdBonLmZvcmdlLmFjY291bnRzLnYxLlJlbW92ZU1lbWJlclJlc3BvbnNlEmIKDU9yZ2FuaXphdGlvbnMSJy5mb3JnZS5hY2NvdW50cy52MS5Pcmdhbml6YXRpb25zUmVxdWVzdBooLmZvcmdlLmFjY291bnRzLnYxLk9yZ2FuaXphdGlvbnNSZXNwb25zZRJTCghTZXRPd25lchIiLmZvcmdlLmFjY291bnRzLnYxLlNldE93bmVyUmVxdWVzdBojLmZvcmdlLmFjY291bnRzLnYxLlNldE93bmVyUmVzcG9uc2ViBnByb3RvMw", [file_forge_accounts_v1_accounts]);
 
 /**
  * A member of an organization, or an organization of a person.
@@ -110,6 +110,18 @@ export type Profile = Message<"forge.accounts.v1.Profile"> & {
    * @generated from field: bool changeable = 8;
    */
   changeable: boolean;
+
+  /**
+   * The ids of its pictures, beside its name and at the top of its page; empty for none.
+   *
+   * @generated from field: string picture = 9;
+   */
+  picture: string;
+
+  /**
+   * @generated from field: string banner = 10;
+   */
+  banner: string;
 };
 
 /**
@@ -246,6 +258,185 @@ export const SetProfileResponseSchema: GenMessage<SetProfileResponse> = /*@__PUR
   messageDesc(file_forge_accounts_v1_owners, 8);
 
 /**
+ * @generated from message forge.accounts.v1.SetPictureRequest
+ */
+export type SetPictureRequest = Message<"forge.accounts.v1.SetPictureRequest"> & {
+  /**
+   * @generated from field: string name = 1;
+   */
+  name: string;
+
+  /**
+   * Whether it is the one at the top of its page, or the one beside its name.
+   *
+   * @generated from field: bool banner = 2;
+   */
+  banner: boolean;
+
+  /**
+   * A PNG, JPEG, WebP or GIF file of 8 MiB at most; empty to have none. It is drawn again,
+   * smaller: nothing else the file says is kept.
+   *
+   * @generated from field: bytes content = 3;
+   */
+  content: Uint8Array;
+};
+
+/**
+ * Describes the message forge.accounts.v1.SetPictureRequest.
+ * Use `create(SetPictureRequestSchema)` to create a new message.
+ */
+export const SetPictureRequestSchema: GenMessage<SetPictureRequest> = /*@__PURE__*/
+  messageDesc(file_forge_accounts_v1_owners, 9);
+
+/**
+ * @generated from message forge.accounts.v1.SetPictureResponse
+ */
+export type SetPictureResponse = Message<"forge.accounts.v1.SetPictureResponse"> & {
+  /**
+   * Its id; empty for none.
+   *
+   * @generated from field: string id = 1;
+   */
+  id: string;
+};
+
+/**
+ * Describes the message forge.accounts.v1.SetPictureResponse.
+ * Use `create(SetPictureResponseSchema)` to create a new message.
+ */
+export const SetPictureResponseSchema: GenMessage<SetPictureResponse> = /*@__PURE__*/
+  messageDesc(file_forge_accounts_v1_owners, 10);
+
+/**
+ * @generated from message forge.accounts.v1.PictureRequest
+ */
+export type PictureRequest = Message<"forge.accounts.v1.PictureRequest"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+};
+
+/**
+ * Describes the message forge.accounts.v1.PictureRequest.
+ * Use `create(PictureRequestSchema)` to create a new message.
+ */
+export const PictureRequestSchema: GenMessage<PictureRequest> = /*@__PURE__*/
+  messageDesc(file_forge_accounts_v1_owners, 11);
+
+/**
+ * @generated from message forge.accounts.v1.PictureResponse
+ */
+export type PictureResponse = Message<"forge.accounts.v1.PictureResponse"> & {
+  /**
+   * @generated from field: string media_type = 1;
+   */
+  mediaType: string;
+
+  /**
+   * @generated from field: bytes content = 2;
+   */
+  content: Uint8Array;
+};
+
+/**
+ * Describes the message forge.accounts.v1.PictureResponse.
+ * Use `create(PictureResponseSchema)` to create a new message.
+ */
+export const PictureResponseSchema: GenMessage<PictureResponse> = /*@__PURE__*/
+  messageDesc(file_forge_accounts_v1_owners, 12);
+
+/**
+ * @generated from message forge.accounts.v1.PicturedOwner
+ */
+export type PicturedOwner = Message<"forge.accounts.v1.PicturedOwner"> & {
+  /**
+   * @generated from field: string name = 1;
+   */
+  name: string;
+
+  /**
+   * @generated from field: string picture = 2;
+   */
+  picture: string;
+};
+
+/**
+ * Describes the message forge.accounts.v1.PicturedOwner.
+ * Use `create(PicturedOwnerSchema)` to create a new message.
+ */
+export const PicturedOwnerSchema: GenMessage<PicturedOwner> = /*@__PURE__*/
+  messageDesc(file_forge_accounts_v1_owners, 13);
+
+/**
+ * @generated from message forge.accounts.v1.PicturedRequest
+ */
+export type PicturedRequest = Message<"forge.accounts.v1.PicturedRequest"> & {
+};
+
+/**
+ * Describes the message forge.accounts.v1.PicturedRequest.
+ * Use `create(PicturedRequestSchema)` to create a new message.
+ */
+export const PicturedRequestSchema: GenMessage<PicturedRequest> = /*@__PURE__*/
+  messageDesc(file_forge_accounts_v1_owners, 14);
+
+/**
+ * @generated from message forge.accounts.v1.PicturedResponse
+ */
+export type PicturedResponse = Message<"forge.accounts.v1.PicturedResponse"> & {
+  /**
+   * @generated from field: repeated forge.accounts.v1.PicturedOwner owners = 1;
+   */
+  owners: PicturedOwner[];
+};
+
+/**
+ * Describes the message forge.accounts.v1.PicturedResponse.
+ * Use `create(PicturedResponseSchema)` to create a new message.
+ */
+export const PicturedResponseSchema: GenMessage<PicturedResponse> = /*@__PURE__*/
+  messageDesc(file_forge_accounts_v1_owners, 15);
+
+/**
+ * @generated from message forge.accounts.v1.DeleteOrganizationRequest
+ */
+export type DeleteOrganizationRequest = Message<"forge.accounts.v1.DeleteOrganizationRequest"> & {
+  /**
+   * @generated from field: string name = 1;
+   */
+  name: string;
+
+  /**
+   * Its name again, as typed by who deletes it.
+   *
+   * @generated from field: string confirm = 2;
+   */
+  confirm: string;
+};
+
+/**
+ * Describes the message forge.accounts.v1.DeleteOrganizationRequest.
+ * Use `create(DeleteOrganizationRequestSchema)` to create a new message.
+ */
+export const DeleteOrganizationRequestSchema: GenMessage<DeleteOrganizationRequest> = /*@__PURE__*/
+  messageDesc(file_forge_accounts_v1_owners, 16);
+
+/**
+ * @generated from message forge.accounts.v1.DeleteOrganizationResponse
+ */
+export type DeleteOrganizationResponse = Message<"forge.accounts.v1.DeleteOrganizationResponse"> & {
+};
+
+/**
+ * Describes the message forge.accounts.v1.DeleteOrganizationResponse.
+ * Use `create(DeleteOrganizationResponseSchema)` to create a new message.
+ */
+export const DeleteOrganizationResponseSchema: GenMessage<DeleteOrganizationResponse> = /*@__PURE__*/
+  messageDesc(file_forge_accounts_v1_owners, 17);
+
+/**
  * @generated from message forge.accounts.v1.MakeOrganizationRequest
  */
 export type MakeOrganizationRequest = Message<"forge.accounts.v1.MakeOrganizationRequest"> & {
@@ -265,7 +456,7 @@ export type MakeOrganizationRequest = Message<"forge.accounts.v1.MakeOrganizatio
  * Use `create(MakeOrganizationRequestSchema)` to create a new message.
  */
 export const MakeOrganizationRequestSchema: GenMessage<MakeOrganizationRequest> = /*@__PURE__*/
-  messageDesc(file_forge_accounts_v1_owners, 9);
+  messageDesc(file_forge_accounts_v1_owners, 18);
 
 /**
  * @generated from message forge.accounts.v1.MakeOrganizationResponse
@@ -278,7 +469,7 @@ export type MakeOrganizationResponse = Message<"forge.accounts.v1.MakeOrganizati
  * Use `create(MakeOrganizationResponseSchema)` to create a new message.
  */
 export const MakeOrganizationResponseSchema: GenMessage<MakeOrganizationResponse> = /*@__PURE__*/
-  messageDesc(file_forge_accounts_v1_owners, 10);
+  messageDesc(file_forge_accounts_v1_owners, 19);
 
 /**
  * @generated from message forge.accounts.v1.SetMemberRequest
@@ -305,7 +496,7 @@ export type SetMemberRequest = Message<"forge.accounts.v1.SetMemberRequest"> & {
  * Use `create(SetMemberRequestSchema)` to create a new message.
  */
 export const SetMemberRequestSchema: GenMessage<SetMemberRequest> = /*@__PURE__*/
-  messageDesc(file_forge_accounts_v1_owners, 11);
+  messageDesc(file_forge_accounts_v1_owners, 20);
 
 /**
  * @generated from message forge.accounts.v1.SetMemberResponse
@@ -318,7 +509,7 @@ export type SetMemberResponse = Message<"forge.accounts.v1.SetMemberResponse"> &
  * Use `create(SetMemberResponseSchema)` to create a new message.
  */
 export const SetMemberResponseSchema: GenMessage<SetMemberResponse> = /*@__PURE__*/
-  messageDesc(file_forge_accounts_v1_owners, 12);
+  messageDesc(file_forge_accounts_v1_owners, 21);
 
 /**
  * @generated from message forge.accounts.v1.RemoveMemberRequest
@@ -340,7 +531,7 @@ export type RemoveMemberRequest = Message<"forge.accounts.v1.RemoveMemberRequest
  * Use `create(RemoveMemberRequestSchema)` to create a new message.
  */
 export const RemoveMemberRequestSchema: GenMessage<RemoveMemberRequest> = /*@__PURE__*/
-  messageDesc(file_forge_accounts_v1_owners, 13);
+  messageDesc(file_forge_accounts_v1_owners, 22);
 
 /**
  * @generated from message forge.accounts.v1.RemoveMemberResponse
@@ -353,7 +544,7 @@ export type RemoveMemberResponse = Message<"forge.accounts.v1.RemoveMemberRespon
  * Use `create(RemoveMemberResponseSchema)` to create a new message.
  */
 export const RemoveMemberResponseSchema: GenMessage<RemoveMemberResponse> = /*@__PURE__*/
-  messageDesc(file_forge_accounts_v1_owners, 14);
+  messageDesc(file_forge_accounts_v1_owners, 23);
 
 /**
  * @generated from message forge.accounts.v1.Organization
@@ -390,7 +581,7 @@ export type Organization = Message<"forge.accounts.v1.Organization"> & {
  * Use `create(OrganizationSchema)` to create a new message.
  */
 export const OrganizationSchema: GenMessage<Organization> = /*@__PURE__*/
-  messageDesc(file_forge_accounts_v1_owners, 15);
+  messageDesc(file_forge_accounts_v1_owners, 24);
 
 /**
  * @generated from message forge.accounts.v1.OrganizationsRequest
@@ -416,7 +607,7 @@ export type OrganizationsRequest = Message<"forge.accounts.v1.OrganizationsReque
  * Use `create(OrganizationsRequestSchema)` to create a new message.
  */
 export const OrganizationsRequestSchema: GenMessage<OrganizationsRequest> = /*@__PURE__*/
-  messageDesc(file_forge_accounts_v1_owners, 16);
+  messageDesc(file_forge_accounts_v1_owners, 25);
 
 /**
  * @generated from message forge.accounts.v1.OrganizationsResponse
@@ -440,7 +631,7 @@ export type OrganizationsResponse = Message<"forge.accounts.v1.OrganizationsResp
  * Use `create(OrganizationsResponseSchema)` to create a new message.
  */
 export const OrganizationsResponseSchema: GenMessage<OrganizationsResponse> = /*@__PURE__*/
-  messageDesc(file_forge_accounts_v1_owners, 17);
+  messageDesc(file_forge_accounts_v1_owners, 26);
 
 /**
  * @generated from message forge.accounts.v1.SetOwnerRequest
@@ -466,7 +657,7 @@ export type SetOwnerRequest = Message<"forge.accounts.v1.SetOwnerRequest"> & {
  * Use `create(SetOwnerRequestSchema)` to create a new message.
  */
 export const SetOwnerRequestSchema: GenMessage<SetOwnerRequest> = /*@__PURE__*/
-  messageDesc(file_forge_accounts_v1_owners, 18);
+  messageDesc(file_forge_accounts_v1_owners, 27);
 
 /**
  * @generated from message forge.accounts.v1.SetOwnerResponse
@@ -479,7 +670,7 @@ export type SetOwnerResponse = Message<"forge.accounts.v1.SetOwnerResponse"> & {
  * Use `create(SetOwnerResponseSchema)` to create a new message.
  */
 export const SetOwnerResponseSchema: GenMessage<SetOwnerResponse> = /*@__PURE__*/
-  messageDesc(file_forge_accounts_v1_owners, 19);
+  messageDesc(file_forge_accounts_v1_owners, 28);
 
 /**
  * The owners of repositories.
@@ -518,6 +709,36 @@ export const Owners: GenService<{
     output: typeof SetProfileResponseSchema;
   },
   /**
+   * Changes or removes a picture of the caller, or of an organization they run.
+   *
+   * @generated from rpc forge.accounts.v1.Owners.SetPicture
+   */
+  setPicture: {
+    methodKind: "unary";
+    input: typeof SetPictureRequestSchema;
+    output: typeof SetPictureResponseSchema;
+  },
+  /**
+   * A picture, by its id. Anyone may ask.
+   *
+   * @generated from rpc forge.accounts.v1.Owners.Picture
+   */
+  picture: {
+    methodKind: "unary";
+    input: typeof PictureRequestSchema;
+    output: typeof PictureResponseSchema;
+  },
+  /**
+   * Everyone who has a picture beside their name, and its id. Anyone may ask.
+   *
+   * @generated from rpc forge.accounts.v1.Owners.Pictured
+   */
+  pictured: {
+    methodKind: "unary";
+    input: typeof PicturedRequestSchema;
+    output: typeof PicturedResponseSchema;
+  },
+  /**
    * Makes an organization, which the caller runs.
    *
    * @generated from rpc forge.accounts.v1.Owners.MakeOrganization
@@ -526,6 +747,17 @@ export const Owners: GenService<{
     methodKind: "unary";
     input: typeof MakeOrganizationRequestSchema;
     output: typeof MakeOrganizationResponseSchema;
+  },
+  /**
+   * Deletes an organization the caller runs, for good. One with repositories made on the forge
+   * is refused; those in the trash are deleted for good. No one ever has its name again.
+   *
+   * @generated from rpc forge.accounts.v1.Owners.DeleteOrganization
+   */
+  deleteOrganization: {
+    methodKind: "unary";
+    input: typeof DeleteOrganizationRequestSchema;
+    output: typeof DeleteOrganizationResponseSchema;
   },
   /**
    * Adds someone to an organization the caller runs, or changes whether they run it too.

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import PictureForms from '#lib/components/PictureForms.svelte';
 	import TextField from '#lib/components/TextField.svelte';
 	import { relativeTime } from '#lib/format.ts';
 	import Button from '#lib/ui/Button.svelte';
@@ -47,6 +48,17 @@
 				{#if done === 'name'}<p role="status">Saved.</p>{/if}
 			</div>
 		</form>
+	</section>
+
+	<section>
+		<h2>Pictures</h2>
+		<PictureForms
+			name={data.me.name}
+			picture={data.picture}
+			banner={data.banner}
+			{problem}
+			done={form && 'message' in form ? form : null}
+		/>
 	</section>
 
 	<section>

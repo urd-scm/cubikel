@@ -242,3 +242,27 @@ input[type='range']::-moz-range-thumb {
 	outline: 3px solid var(--work);
 	outline-offset: 3px;
 }
+/* A file to choose, as the browser shows it, with our button. */
+input[type='file'].file {
+	max-width: 100%;
+	font: inherit;
+	color: var(--soft);
+}
+.file::file-selector-button {
+	font: inherit;
+	font-weight: 600;
+	margin-right: 0.8rem;
+	padding: 0.4rem 0.9rem;
+	color: var(--text);
+	background: var(--page);
+	border: var(--b) solid var(--edge);
+	border-radius: 0;
+	cursor: pointer;
+}
+.file:hover::file-selector-button {
+	background: var(--tint);
+}
+.file:focus-visible {
+	outline: 3px solid var(--work);
+	outline-offset: 3px;
+}

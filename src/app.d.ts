@@ -8,6 +8,10 @@ declare global {
 			/** Pages the reader may have meant, for a revision that names several. */
 			choices?: { label: string; href: string }[];
 		}
+		interface PageData {
+			/** The id of the picture beside each name that has one. */
+			pictures?: ReadonlyMap<string, string>;
+		}
 		interface Locals {
 			/** The colour scheme a person chose, or none to follow their system. */
 			theme: 'light' | 'dark' | null;

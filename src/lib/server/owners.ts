@@ -42,7 +42,9 @@ export async function profileNamed(event: RequestEvent, name: string): Promise<P
 			made: Number(profile.made) / 1000,
 			memberships: profile.memberships.map(membership),
 			repositories: profile.repositories,
-			changeable: profile.changeable
+			changeable: profile.changeable,
+			picture: profile.picture,
+			banner: profile.banner
 		};
 	} catch (thrown) {
 		if (refusal(thrown) === Reason.NO_OWNER) return null;

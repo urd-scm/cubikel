@@ -2,10 +2,10 @@
 <script lang="ts">
 	import Picture from '#lib/components/Picture.svelte';
 	import { formatDay } from '#lib/format.ts';
-	import type { Profile } from '#lib/people.ts';
+	import { pictureAt, type Profile } from '#lib/people.ts';
 	import { besideOwner, href } from '#lib/paths.ts';
 	import Button from '#lib/ui/Button.svelte';
-	import Who from '#lib/ui/Who.svelte';
+	import Face from '#lib/components/Face.svelte';
 
 	let {
 		page
@@ -28,28 +28,35 @@
 
 <div class="head">
 	<div class="naming">
-		<h1>{title}</h1>
-		<p class="soft facts">
-			{#if profile.displayName}<span>{profile.name}</span>{/if}
-			<span>
-				{profile.organization ? 'Organization, created' : 'Joined'}
-				{formatDay(profile.made)}
-			</span>
-		</p>
-		{#if profile.about}<p>{profile.about}</p>{/if}
-		{#if profile.changeable}
-			<p class="act">
-				{#if profile.organization}
-					<Button look="line" size="small" href="/~organization/{profile.name}">
-						Organization settings
-					</Button>
-				{:else}
-					<Button look="line" size="small" href="/~account">Edit your profile</Button>
-				{/if}
+		<Face name={profile.name} size="large" />
+		<div class="words">
+			<h1>{title}</h1>
+			<p class="soft facts">
+				{#if profile.displayName}<span>{profile.name}</span>{/if}
+				<span>
+					{profile.organization ? 'Organization, created' : 'Joined'}
+					{formatDay(profile.made)}
+				</span>
 			</p>
-		{/if}
+			{#if profile.about}<p>{profile.about}</p>{/if}
+			{#if profile.changeable}
+				<p class="act">
+					{#if profile.organization}
+						<Button look="line" size="small" href="/~organization/{profile.name}">
+							Organization settings
+						</Button>
+					{:else}
+						<Button look="line" size="small" href="/~account">Edit your profile</Button>
+					{/if}
+				</p>
+			{/if}
+		</div>
 	</div>
-	<Picture repo={profile.name} />
+	{#if profile.banner}
+		<img class="banner" src={pictureAt(profile.banner)} alt="" />
+	{:else}
+		<Picture repo={profile.name} />
+	{/if}
 </div>
 
 <div class="columns">
@@ -57,10 +64,7 @@
 		<div class="top">
 			<h2>Repositories</h2>
 			{#if page.makes}
-				<p class="owned">
-					<a href="/~trash">Trash</a>
-					<Button size="small" href="/~new-repository?owner={profile.name}">New repository</Button>
-				</p>
+				<Button size="small" href="/~new-repository?owner={profile.name}">New repository</Button>
 			{/if}
 		</div>
 		{#if repositories.length === 0}
@@ -99,7 +103,7 @@
 			<ul>
 				{#each profile.memberships as { name, displayName, owner } (name)}
 					<li class="one">
-						<Who {name} />
+						<Face {name} />
 						<div>
 							<a class="plain" href="/{name}"><b>{name}</b></a>
 							{#if displayName}<p class="soft">{displayName}</p>{/if}
@@ -120,12 +124,26 @@
 		min-height: 10rem;
 		margin-bottom: var(--space-6);
 	}
+	.banner {
+		width: 100%;
+		height: 100%;
+		/* Its own height counts for nothing: the box is as tall as the words beside it. */
+		min-height: 0;
+		contain: size;
+		object-fit: cover;
+	}
 	.naming {
 		align-self: center;
 		display: grid;
-		gap: var(--space-2);
+		grid-template-columns: auto minmax(0, 1fr);
+		align-items: center;
+		gap: var(--space-5);
 		padding: var(--space-3) 0;
 		overflow-wrap: anywhere;
+	}
+	.words {
+		display: grid;
+		gap: var(--space-2);
 	}
 	h1 {
 		font-size: 2.5rem;
@@ -153,11 +171,6 @@
 		display: flex;
 		flex-wrap: wrap;
 		gap: 0 var(--space-4);
-	}
-	.owned {
-		display: flex;
-		align-items: center;
-		gap: var(--space-4);
 	}
 	.more {
 		margin-top: var(--space-4);
@@ -196,7 +209,12 @@
 			grid-template-rows: 5rem auto;
 			gap: 0;
 		}
-		.head > :global(.picture) {
+		.naming {
+			grid-template-columns: minmax(0, 1fr);
+			gap: var(--space-3);
+		}
+		.head > :global(.picture),
+		.banner {
 			order: -1;
 		}
 		.repo {

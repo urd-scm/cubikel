@@ -3,6 +3,7 @@
 use sqlx::{Postgres, Transaction};
 
 use super::{Result, Store, log_of};
+use crate::pictures::Drawn;
 
 /// What everyone sees of a person or an organization.
 #[derive(Clone, Debug)]
@@ -17,6 +18,10 @@ pub struct Profile {
     pub about: String,
     /// When it was made.
     pub made: i64,
+    /// The id of the picture beside its name.
+    pub picture: Option<String>,
+    /// The id of the one at the top of its page.
+    pub banner: Option<String>,
 }
 
 /// A member of an organization, or an organization of a person.
@@ -54,6 +59,15 @@ pub struct Owned {
     pub owner: String,
 }
 
+/// A picture, as it is served.
+#[derive(Clone, Debug)]
+pub struct Picture {
+    /// What it is: `image/png` or `image/jpeg`.
+    pub media_type: String,
+    /// The file.
+    pub content: Vec<u8>,
+}
+
 /// What a change of the members of an organization answers.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Membered {
@@ -70,12 +84,15 @@ impl Store {
     pub async fn profile(&self, name: &str) -> Result<Option<Profile>> {
         sqlx::query_as!(
             Profile,
-            r#"SELECT name AS "name!", false AS "organization!", display_name AS "display_name!",
-                 about AS "about!", (extract(epoch FROM made) * 1000)::bigint AS "made!"
-               FROM accounts WHERE name = $1
-               UNION ALL
-               SELECT name, true, display_name, about, (extract(epoch FROM made) * 1000)::bigint
-               FROM organizations WHERE name = $1"#,
+            r#"SELECT o.name AS "name!", organization AS "organization!",
+                 display_name AS "display_name!", about AS "about!",
+                 (extract(epoch FROM made) * 1000)::bigint AS "made!",
+                 (SELECT id FROM pictures WHERE owner = $1 AND NOT banner) AS picture,
+                 (SELECT id FROM pictures WHERE owner = $1 AND banner) AS banner
+               FROM (SELECT name, false AS organization, display_name, about, made FROM accounts
+                     UNION ALL
+                     SELECT name, true, display_name, about, made FROM organizations) o
+               WHERE o.name = $1"#,
             name
         )
         .fetch_optional(&self.pool)
@@ -157,6 +174,97 @@ impl Store {
         .execute(&self.pool)
         .await?;
         Ok(())
+    }
+
+    /// Keeps a picture of a person or an organization, in place of the one before. False if it
+    /// is there no more.
+    pub async fn set_picture(
+        &self,
+        owner: &str,
+        banner: bool,
+        id: &str,
+        drawn: &Drawn,
+    ) -> Result<bool> {
+        let kept = sqlx::query!(
+            "INSERT INTO pictures (owner, banner, id, media_type, content)
+             SELECT name, $2, $3, $4, $5 FROM (
+               SELECT name FROM accounts WHERE name = $1
+               UNION ALL (SELECT name FROM organizations WHERE name = $1)) o
+             ON CONFLICT (owner, banner)
+               DO UPDATE SET id = excluded.id, media_type = excluded.media_type,
+                 content = excluded.content",
+            owner,
+            banner,
+            id,
+            drawn.media_type,
+            drawn.content
+        )
+        .execute(&self.pool)
+        .await?;
+        Ok(kept.rows_affected() == 1)
+    }
+
+    /// Removes a picture, if there is one.
+    pub async fn remove_picture(&self, owner: &str, banner: bool) -> Result<()> {
+        sqlx::query!(
+            "DELETE FROM pictures WHERE owner = $1 AND banner = $2",
+            owner,
+            banner
+        )
+        .execute(&self.pool)
+        .await?;
+        Ok(())
+    }
+
+    /// The picture of this id.
+    pub async fn picture(&self, id: &str) -> Result<Option<Picture>> {
+        sqlx::query_as!(
+            Picture,
+            "SELECT media_type, content FROM pictures WHERE id = $1 LIMIT 1",
+            id
+        )
+        .fetch_optional(&self.pool)
+        .await
+    }
+
+    /// Who has a picture beside their name, with its id.
+    pub async fn pictured(&self) -> Result<Vec<(String, String)>> {
+        let found = sqlx::query!("SELECT owner, id FROM pictures WHERE NOT banner ORDER BY owner")
+            .fetch_all(&self.pool)
+            .await?;
+        Ok(found.into_iter().map(|of| (of.owner, of.id)).collect())
+    }
+
+    /// Deletes an organization; its name stays taken. False if it has repositories made here.
+    /// Those made elsewhere are left without an owner.
+    pub async fn delete_organization(&self, by: i64, name: &str) -> Result<bool> {
+        let mut tx = self.pool.begin().await?;
+        lock(&mut tx, name).await?;
+        let owns = sqlx::query_scalar!(
+            r#"SELECT EXISTS (SELECT FROM repositories
+                 WHERE owner = $1 AND id IS NOT NULL) AS "owns!""#,
+            name
+        )
+        .fetch_one(&mut *tx)
+        .await?;
+        if owns {
+            return Ok(false);
+        }
+        sqlx::query!("DELETE FROM repositories WHERE owner = $1", name)
+            .execute(&mut *tx)
+            .await?;
+        sqlx::query!("DELETE FROM pictures WHERE owner = $1", name)
+            .execute(&mut *tx)
+            .await?;
+        sqlx::query!("DELETE FROM members WHERE organization = $1", name)
+            .execute(&mut *tx)
+            .await?;
+        sqlx::query!("DELETE FROM organizations WHERE name = $1", name)
+            .execute(&mut *tx)
+            .await?;
+        log_of(&mut tx, Some(by), None, Some(name), "organization deleted").await?;
+        tx.commit().await?;
+        Ok(true)
     }
 
     /// Makes an organization, which `by` runs. False if the name is taken.

@@ -1,11 +1,11 @@
 <!-- Who owns a repository, which leads to their profile. -->
 <script lang="ts">
-	import Who from '#lib/ui/Who.svelte';
+	import Face from '#lib/components/Face.svelte';
 
 	let { name }: { name: string } = $props();
 </script>
 
-<a class="plain" href="/{name}"><Who {name} size="small" />{name}</a>
+<a class="plain" href="/{name}"><Face {name} size="small" />{name}</a>
 
 <style>
 	a {

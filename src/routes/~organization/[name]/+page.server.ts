@@ -1,5 +1,6 @@
 import { error, redirect } from '@sveltejs/kit';
 import { asCaller, field, owners, refused, signedInOnly } from '#lib/server/accounts.ts';
+import { changePicture } from '#lib/server/pictures.ts';
 import { profileNamed } from '#lib/server/owners.ts';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -25,6 +26,17 @@ export const actions: Actions = {
 			return refused(event, 'profile', thrown, { 'display-name': displayName, about });
 		}
 		return { done: 'profile', message: 'Saved.' };
+	},
+	picture: (event) => changePicture(event, event.params.name),
+	delete: async (event) => {
+		const me = signedInOnly(event);
+		const confirm = field(await event.request.formData(), 'confirm').trim();
+		try {
+			await owners().deleteOrganization({ name: event.params.name, confirm }, asCaller(event));
+		} catch (thrown) {
+			return refused(event, 'delete', thrown, { confirm });
+		}
+		redirect(303, `/${me.name}`);
 	},
 	member: async (event) => {
 		const form = await event.request.formData();
