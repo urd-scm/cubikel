@@ -76,6 +76,10 @@ message ListRequest {
   uint32 limit = 2;
   // Only those of this owner, if not empty.
   string owner = 3;
+  // Only those with each of these words in their name, their owner's or what they are said to
+  // be, if not empty. Its letters may be written either way, and only its start counts if it
+  // is very long.
+  string query = 4;
 }
 message ListResponse {
   // Each with the token that reads it.

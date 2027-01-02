@@ -898,6 +898,23 @@ function picture(name) {
 	return drawn.replace(/var\(--(\w+)\)/g, (token, key) => own[key] ?? token);
 }
 
+// A town as wide as a page, in the kit's own colours. Its middle stays in view when it is cut.
+const BANNER = { width: 1920, height: 240 };
+function banner(seed) {
+	const u = 48,
+		{ width, height } = BANNER;
+	return (
+		`<svg viewBox="0 0 ${width} ${height}" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><path fill="${C.main}" d="M0 0h${width}v${height}H0z"/>` +
+		building({
+			u,
+			cell: u / 2,
+			joined: true,
+			made: town({ seed, cols: (width / u) * 2, rows: (height / u) * 2 })
+		}) +
+		'</svg>'
+	);
+}
+
 // At rest nothing in the name moves or is hidden: only the walls.
 function wordmark() {
 	const t = 18,
@@ -941,4 +958,4 @@ function wordmark() {
 	);
 }
 
-export { sign, picture, wordmark, PICTURE, TOWNS, townColours };
+export { sign, picture, banner, wordmark, PICTURE, TOWNS, townColours };

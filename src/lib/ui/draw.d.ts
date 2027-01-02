@@ -14,6 +14,12 @@ export const PICTURE: { width: number; height: number };
  */
 export function picture(name: string): string;
 
+/**
+ * A town as wide as a page, in the kit's own colours: the same seed always gives the same one.
+ * Takes some tens of milliseconds: keep the result.
+ */
+export function banner(seed: string): string;
+
 /** The sets of colours of the pictures: streets, what is done, walls, rooms. */
 export const TOWNS: Record<string, [main: string, done: string, ink: string, paper: string]>;
 

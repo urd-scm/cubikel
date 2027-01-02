@@ -124,6 +124,7 @@ impl Store {
         &self,
         viewer: Option<i64>,
         owner: &str,
+        words: &[String],
         after: &str,
         limit: i64,
     ) -> Result<Vec<Repository>> {
@@ -140,11 +141,16 @@ impl Store {
                WHERE r.id IS NOT NULL AND r.deleted IS NULL
                  AND (r.public OR a.id IS NOT NULL OR m.account IS NOT NULL)
                  AND ($2 = '' OR r.owner = $2) AND r.name > $3
+                 AND NOT EXISTS (
+                   SELECT FROM unnest($5::text[]) AS word
+                   WHERE strpos(lower((r.name || ' ' || r.description) COLLATE "und-x-icu"),
+                                lower(word COLLATE "und-x-icu")) = 0)
                ORDER BY r.name LIMIT $4"#,
             viewer,
             owner,
             after,
-            limit
+            limit,
+            words
         )
         .fetch_all(&self.pool)
         .await

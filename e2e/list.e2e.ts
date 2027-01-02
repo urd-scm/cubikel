@@ -52,3 +52,25 @@ test('a theme form cannot send the reader to another site', async ({ request }) 
 	expect(response.status()).toBe(303);
 	expect(response.headers()['location']).toBe('/');
 });
+
+test('the list is searched, and the words stay in the bar', async ({ page }) => {
+	const seen = watch(page);
+	await page.goto('/');
+	const bar = page.getByRole('searchbox', { name: 'Find a repository' });
+	await bar.fill('SLASH history');
+	await bar.press('Enter');
+	await expect(page).toHaveURL('/?q=SLASH+history');
+	await expect(bar).toHaveValue('SLASH history');
+	const items = page.locator('ul.repos > li');
+	await expect(items).toHaveCount(1);
+	await expect(items).toContainText('team/app');
+
+	await bar.fill('<b>nothing</b>');
+	await page.getByRole('button', { name: 'Search' }).click();
+	await expect(items).toHaveText('No repository has these words in its name or its description.');
+	await expect(page.getByText('With “<b>nothing</b>”.')).toBeVisible();
+	await page.getByRole('link', { name: 'Show them all' }).click();
+	await expect(page).toHaveURL('/');
+	await expect(items).toHaveCount(6);
+	await expectInert(page, seen);
+});

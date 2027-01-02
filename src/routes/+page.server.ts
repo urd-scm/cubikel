@@ -1,5 +1,6 @@
 import { fail, redirect } from '@sveltejs/kit';
 import { config } from '#lib/server/config.ts';
+import { banner } from '#lib/ui/draw.js';
 import { changesetView, defaultRevision } from '#lib/server/pages.ts';
 import { clients, failure } from '#lib/server/urd.ts';
 import { ownersOfRepositories } from '#lib/server/owners.ts';
@@ -29,20 +30,38 @@ async function latest(repo: string): Promise<Latest> {
 	}
 }
 
+/** The most of a search that counts, as the backend says too. */
+const MAX_QUERY = 100;
+
+/** Towns already drawn. Each visit sees one of them. */
+const towns: string[] = [];
+const TOWNS = 12;
+function aTown(): string {
+	const n = Math.floor(Math.random() * TOWNS);
+	return (towns[n] ??= banner(`home ${n} ${Math.random()}`));
+}
+
 export const load: PageServerLoad = async (event) => {
+	const query = (event.url.searchParams.get('q') ?? '').trim().slice(0, MAX_QUERY);
+	const words = query.toLowerCase().split(/\s+/);
 	const [owners, { made, next }] = await Promise.all([
 		ownersOfRepositories(),
-		madeRepositories(event)
+		madeRepositories(event, '', query)
 	]);
 	// Those of the configuration, then those made here, page after page.
 	const configured = event.url.searchParams.has('after') ? [] : config().repositories;
 	const repositories = [
-		...configured.map(({ name, description }) => ({
-			name,
-			description,
-			private: false,
-			owner: owners.get(name) ?? null
-		})),
+		...configured
+			.map(({ name, description }) => ({
+				name,
+				description,
+				private: false,
+				owner: owners.get(name) ?? null
+			}))
+			.filter((r) => {
+				const said = `${r.name} ${r.owner ?? ''} ${r.description ?? ''}`.toLowerCase();
+				return words.every((word) => said.includes(word));
+			}),
 		...made.map((r) => ({
 			name: r.name,
 			description: r.description,
@@ -52,6 +71,8 @@ export const load: PageServerLoad = async (event) => {
 	];
 	const found = await Promise.all(repositories.map((r) => latest(r.name)));
 	return {
+		town: aTown(),
+		query,
 		repositories: repositories.map((r, i) => ({ ...r, ...found[i] })),
 		next
 	};

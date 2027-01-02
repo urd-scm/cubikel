@@ -50,12 +50,15 @@ export async function locate(event: RequestEvent): Promise<Location | null> {
 }
 
 /** A page of the repositories made here that the reader may open, by name. */
-export async function madeRepositories(event: RequestEvent, owner = '') {
+export async function madeRepositories(event: RequestEvent, owner = '', query = '') {
 	const none = { made: [] as MadeRepository[], next: null as string | null };
 	if (config().backend === null) return none;
 	const after = event.url.searchParams.get('after') ?? undefined;
 	try {
-		const answer = await repositories().list({ owner, after, limit: LISTED }, asCaller(event));
+		const answer = await repositories().list(
+			{ owner, query, after, limit: LISTED },
+			asCaller(event)
+		);
 		const made = answer.repositories.flatMap((of) => keepOpened(of) ?? []);
 		return { made, next: answer.more ? (made.at(-1)?.name ?? null) : null };
 	} catch (thrown) {
