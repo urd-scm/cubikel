@@ -3,9 +3,10 @@
 use std::path::PathBuf;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    const FILES: [&str; 4] = [
+    const FILES: [&str; 5] = [
         "forge/accounts/v1/accounts.proto",
         "forge/accounts/v1/owners.proto",
+        "forge/live/v1/live.proto",
         "forge/repositories/v1/repositories.proto",
         "forge/reviews/v1/reviews.proto",
     ];

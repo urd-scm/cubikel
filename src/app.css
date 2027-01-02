@@ -109,3 +109,16 @@ body {
 .fs-u {
 	text-decoration: underline;
 }
+
+/* What came while the page was being read. */
+.arrived {
+	animation: arrived 2.4s ease-out;
+}
+@keyframes arrived {
+	from {
+		background: var(--tint);
+		box-shadow:
+			-0.75rem 0 0 var(--tint),
+			-1rem 0 0 var(--main);
+	}
+}

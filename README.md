@@ -89,6 +89,8 @@ Cubikel and Urd are young: try them, but don't trust them with your only copy ye
   you delete for 30 days.
 - **People**: accounts, profiles, organizations and an admin area.
 - **Private folders**: a folder only some people read stays closed in every page, diff and raw file.
+- **Live pages**: new changes, workspaces, reviews and comments show up while you read, without
+  reloading.
 - **No script needed**: every page is made on the server and every action is a form.
 
 Not there yet: handing a comment to your agent from the page, pipelines that test each version, and

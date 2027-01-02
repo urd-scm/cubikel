@@ -11,6 +11,7 @@ use connectrpc::{ConnectRpcService, Limits};
 use tokio::net::TcpListener;
 
 use crate::accounts::Accounts;
+use crate::live::Live;
 use crate::owners::Owners;
 use crate::pb;
 use crate::pictures;
@@ -29,6 +30,7 @@ pub fn router(store: Store, accounts: Accounts) -> Router {
     let owners = pb::OwnersServer::new(Owners::new(&accounts));
     let reviews = pb::reviews::ReviewsServer::new(Reviews::new(&accounts));
     let repositories = pb::repositories::RepositoriesServer::new(Repositories::new(&accounts));
+    let live = pb::live::LiveServer::new(Live::new(&accounts));
     Router::new()
         .route("/healthz", get(health))
         .route_service(
@@ -47,6 +49,7 @@ pub fn router(store: Store, accounts: Accounts) -> Router {
             "/forge.reviews.v1.Reviews/{method}",
             ConnectRpcService::new(reviews),
         )
+        .route_service("/forge.live.v1.Live/{method}", ConnectRpcService::new(live))
         .with_state(store)
         .fallback_service(ConnectRpcService::new(pb::AccountsServer::new(accounts)))
 }
@@ -85,11 +88,19 @@ pub async fn serve(
     });
     let following = tokio::spawn(Reviews::new(&accounts).follow());
     let rights = tokio::spawn(Repositories::new(&accounts).keep_rights());
+    let listening = tokio::spawn(Live::new(&accounts).listen());
+    let inner = accounts.inner();
+    let stop = async move {
+        stop.await;
+        // Those that wait for a change would keep it from stopping.
+        inner.changes.stop();
+    };
     let served = axum::serve(listener, router(store, accounts))
         .with_graceful_shutdown(stop)
         .await;
     cleaning.abort();
     following.abort();
     rights.abort();
+    listening.abort();
     served
 }

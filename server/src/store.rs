@@ -14,7 +14,7 @@
 
 use std::sync::Arc;
 
-use sqlx::postgres::PgPoolOptions;
+use sqlx::postgres::{PgListener, PgPoolOptions};
 use sqlx::{PgPool, Postgres, Transaction};
 
 use crate::config::SignUp;
@@ -23,6 +23,8 @@ use crate::config::SignUp;
 pub const SESSION_S: f64 = 30.0 * 86400.0;
 /// How long a link to choose a password works, in seconds.
 pub const LINK_S: f64 = 86400.0;
+/// The channel changes are announced on, which the schema names too.
+const CHANGED: &str = "forge_changed";
 /// A session is marked as used at most this often, in seconds.
 const TOUCH_S: f64 = 300.0;
 
@@ -178,7 +180,8 @@ impl Store {
         url: &str,
     ) -> std::result::Result<Self, Box<dyn std::error::Error + Send + Sync>> {
         let pool = PgPoolOptions::new()
-            .max_connections(10)
+            // One of them listens to the announcements.
+            .max_connections(11)
             .connect(url)
             .await?;
         sqlx::migrate!().run(&pool).await?;
@@ -191,6 +194,23 @@ impl Store {
             pool,
             turn: Arc::default(),
         }
+    }
+
+    /// The changes of repositories as they are announced, each by the name of its repository.
+    pub async fn changes(&self) -> Result<PgListener> {
+        let mut listener = PgListener::connect_with(&self.pool).await?;
+        listener.listen(CHANGED).await?;
+        Ok(listener)
+    }
+
+    /// Announces a change of a repository that is not in the database.
+    pub async fn announce(&self, repository: &str) -> Result<()> {
+        sqlx::query("SELECT pg_notify($1, $2)")
+            .bind(CHANGED)
+            .bind(repository)
+            .execute(&self.pool)
+            .await?;
+        Ok(())
     }
 
     /// Whether the database answers.

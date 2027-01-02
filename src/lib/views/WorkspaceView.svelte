@@ -1,7 +1,6 @@
 <!-- A workspace: whose it is, its changes, and what they change together. -->
 <script lang="ts">
 	import Attachments from '#lib/components/Attachments.svelte';
-	import CopyScript from '#lib/components/CopyScript.svelte';
 	import Diff from '#lib/components/Diff.svelte';
 	import Rail from '#lib/components/Rail.svelte';
 	import RepoHeader from '#lib/components/RepoHeader.svelte';
@@ -94,7 +93,6 @@
 		</form>
 	</details>
 {/if}
-{#if page.attachments.length > 0}<CopyScript />{/if}
 
 <style>
 	header {

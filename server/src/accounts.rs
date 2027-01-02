@@ -13,6 +13,7 @@ use subtle::ConstantTimeEq as _;
 use tokio::sync::Notify;
 
 use crate::config::{Config, SignUp};
+use crate::live::Changes;
 use crate::pb::{self, Reason};
 use crate::repositories::Readers;
 use crate::rules;
@@ -51,6 +52,8 @@ pub(crate) struct Inner {
     pub(crate) asked: Notify,
     /// The tokens repositories are read with.
     pub(crate) readers: Readers,
+    /// What changes in the repositories.
+    pub(crate) changes: Changes,
 }
 
 /// Why a call fails: refused, with words for a person, or broken.
@@ -269,6 +272,7 @@ impl Accounts {
             urd: config.urd.clone().map(Urd::new).transpose()?,
             asked: Notify::new(),
             readers: Readers::default(),
+            changes: Changes::default(),
         })))
     }
 

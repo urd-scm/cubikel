@@ -20,6 +20,7 @@ import { RepoErrorSchema } from '../gen/urd/repo/v1/error_pb.js';
 import { Attachments } from '../gen/urd/attach/v1/attach_pb.js';
 import { Regions } from '../gen/urd/regions/v1/regions_pb.js';
 import { Repo } from '../gen/urd/repo/v1/repo_pb.js';
+import { Watch } from '../gen/urd/watch/v1/watch_pb.js';
 import { View } from '../gen/urd/view/v1/view_pb.js';
 import { toHex } from '../hex';
 import type { RegionView } from '../regions';
@@ -36,6 +37,8 @@ export interface Clients {
 	attachments: Client<typeof Attachments>;
 	/** `urd.regions.v1.Regions`: the map of the regions. */
 	regions: Client<typeof Regions>;
+	/** `urd.watch.v1.Watch`: the refs as they move. */
+	watch: Client<typeof Watch>;
 	/** The workspace the calls are made in; null for none. */
 	workspace: string | null;
 }
@@ -115,6 +118,7 @@ function connect(serverName: string, token: string | null, workspace: string | n
 		view: createClient(View, transport),
 		attachments: createClient(Attachments, transport),
 		regions: createClient(Regions, transport),
+		watch: createClient(Watch, transport),
 		workspace
 	};
 }

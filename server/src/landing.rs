@@ -659,6 +659,7 @@ impl Inner {
             let made = acting.attestations.attest(request).await;
             made.map_err(not_attested)?;
         }
+        self.store.announce(&ask.repository).await?;
         Ok(pb::ApproveResponse::default())
     }
 
@@ -680,7 +681,10 @@ impl Inner {
             ..Default::default()
         };
         match acting.attestations.revoke(request).await {
-            Ok(_) => Ok(pb::WithdrawResponse::default()),
+            Ok(_) => {
+                self.store.announce(&ask.repository).await?;
+                Ok(pb::WithdrawResponse::default())
+            }
             Err(why) if why.code == ErrorCode::NotFound => Err(refused(
                 Reason::NoChange,
                 "You have no approval of this change to take back.",

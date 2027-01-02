@@ -1,7 +1,6 @@
 <!-- A review: what its author says of it, its changes, and their diff, at one version. -->
 <script lang="ts">
 	import Attachments from '#lib/components/Attachments.svelte';
-	import CopyScript from '#lib/components/CopyScript.svelte';
 	import Diff from '#lib/components/Diff.svelte';
 	import Prose from '#lib/components/Prose.svelte';
 	import Rail from '#lib/components/Rail.svelte';
@@ -189,8 +188,7 @@
 			</p>
 		{/if}
 
-		{#if page.message}<div class="message"><Prose html={page.message} script={false} /></div>{/if}
-		<CopyScript />
+		{#if page.message}<div class="message"><Prose html={page.message} /></div>{/if}
 		<Attachments attachments={page.attachments} {now} />
 
 		<section aria-labelledby="changes">

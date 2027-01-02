@@ -1,17 +1,7 @@
 <!-- Markdown rendered by the server, without raw HTML and sanitised (see markdown.ts). -->
 <script lang="ts">
-	import CopyScript from './CopyScript.svelte';
-
-	let {
-		html,
-		script = true
-	}: {
-		html: string;
-		/** Whether to send the script that copies code: once in a page. */ script?: boolean;
-	} = $props();
+	let { html }: { html: string } = $props();
 </script>
-
-{#if script}<CopyScript />{/if}
 
 <!-- eslint-disable-next-line svelte/no-at-html-tags -->
 <div class="prose">{@html html}</div>
@@ -60,7 +50,7 @@
 		font-family: var(--mono);
 		font-size: 0.875rem;
 	}
-	/* The button that copies a block, put there by copy.js. It shows when it can be of use. */
+	/* The button that copies a block, put there by page.js. It shows when it can be of use. */
 	.prose :global(.copyable) {
 		position: relative;
 	}

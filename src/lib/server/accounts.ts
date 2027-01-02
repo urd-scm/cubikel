@@ -26,6 +26,7 @@ import {
 import { Owners } from '../gen/forge/accounts/v1/owners_pb.js';
 import { Repositories } from '../gen/forge/repositories/v1/repositories_pb.js';
 import { Reviews } from '../gen/forge/reviews/v1/reviews_pb.js';
+import { Live } from '../gen/forge/live/v1/live_pb.js';
 import type { Happened, Person } from '../people';
 import { config } from './config';
 
@@ -37,6 +38,7 @@ let clients: {
 	owners: Client<typeof Owners>;
 	repositories: Client<typeof Repositories>;
 	reviews: Client<typeof Reviews>;
+	live: Client<typeof Live>;
 } | null = null;
 
 /** The clients of the backend. A forge without one has no page about accounts. */
@@ -54,7 +56,8 @@ function backend() {
 			accounts: createClient(Accounts, transport),
 			owners: createClient(Owners, transport),
 			repositories: createClient(Repositories, transport),
-			reviews: createClient(Reviews, transport)
+			reviews: createClient(Reviews, transport),
+			live: createClient(Live, transport)
 		};
 	}
 	return clients;
@@ -64,6 +67,7 @@ export const accounts = () => backend().accounts;
 export const owners = () => backend().owners;
 export const repositories = () => backend().repositories;
 export const reviews = () => backend().reviews;
+export const live = () => backend().live;
 
 /**
  * The name of the cookie. Over HTTPS its prefix makes browsers refuse one that another site of

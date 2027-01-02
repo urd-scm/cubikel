@@ -1,0 +1,23 @@
+// What moves in a repository on the forge: its reviews, their comments and approvals. The web
+// part waits here for the next change, to bring the pages being read up to date.
+
+syntax = "proto3";
+
+package forge.live.v1;
+
+service Live {
+  // Answers once something changed since `seen`, or after some seconds without a change. It
+  // says that there is something new, never what: whoever asks reads it again, as what they
+  // may read. Anyone may ask of a repository they may read.
+  rpc Changed(ChangedRequest) returns (ChangedResponse);
+}
+
+message ChangedRequest {
+  string repository = 1;
+  // What the last answer gave; 0 to be told where it is now.
+  uint64 seen = 2;
+}
+message ChangedResponse {
+  // Where it is now: the same as `seen` if nothing changed.
+  uint64 now = 1;
+}
