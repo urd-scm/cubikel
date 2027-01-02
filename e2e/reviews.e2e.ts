@@ -93,7 +93,7 @@ test('a review is closed, and what cannot be asked says why', async ({ browser }
 	await page.getByRole('button', { name: 'Ask for the review' }).click();
 	await expect(page.locator('#title')).toHaveAttribute('aria-invalid', 'true');
 	await expect(page.locator('#message')).toHaveValue('What I typed stays.');
-	await page.locator('#title').fill('Something');
+	await page.locator('#title').fill(`About ${workspace}`);
 	await page.getByRole('button', { name: 'Ask for the review' }).click();
 	await expect(state(page)).toHaveText('Open');
 
@@ -102,7 +102,7 @@ test('a review is closed, and what cannot be asked says why', async ({ browser }
 	await expect(page.getByRole('alert')).toContainText('has an open review onto main already');
 
 	await page.goto('/work/reviews');
-	await page.getByRole('link', { name: 'Something' }).first().click();
+	await page.getByRole('link', { name: `About ${workspace}` }).click();
 	await page.getByRole('button', { name: 'Close without landing' }).click();
 	await expect(state(page)).toHaveText('Closed');
 	await expect(top(page)).toContainText(`Closed by ${bob}`);
