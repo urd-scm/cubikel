@@ -9,6 +9,7 @@
 //! - [`owners`]: the service `forge.accounts.v1.Owners`.
 //! - [`repositories`]: the service `forge.repositories.v1.Repositories`, and who is let into
 //!   the repositories made on the forge.
+//! - [`live`]: the service `forge.live.v1.Live`.
 //! - [`reviews`]: the service `forge.reviews.v1.Reviews`, and what follows the workspaces.
 //! - [`urd`]: the Urd server, as the backend reads it.
 //! - [`serve`]: the server.
@@ -22,6 +23,7 @@ pub mod accounts;
 mod comments;
 pub mod config;
 mod landing;
+pub mod live;
 pub mod owners;
 mod pictures;
 pub mod repositories;
@@ -43,6 +45,7 @@ pub mod urd;
 pub mod pb {
     connectrpc::include_generated!("_forge.rs");
     pub use forge::accounts::v1::*;
+    pub use forge::live::v1 as live;
     pub use forge::repositories::v1 as repositories;
     pub use forge::reviews::v1 as reviews;
 }

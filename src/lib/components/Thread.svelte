@@ -49,7 +49,7 @@
 						<When at={comment.made} {now} />
 					</a>
 				</p>
-				<Prose html={comment.html} script={false} />
+				<Prose html={comment.html} />
 			</div>
 		</article>
 	{/each}

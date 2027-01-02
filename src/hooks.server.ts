@@ -8,7 +8,7 @@ import { isHttpError, type RequestEvent } from '@sveltejs/kit';
 import type { Handle } from '@sveltejs/kit/hooks';
 import { dev } from '$app/env';
 import { isBinary } from '#lib/content.ts';
-import copy from '#lib/copy.js?raw';
+import script from '#lib/page.js?raw';
 import { imageType } from '#lib/language.ts';
 import type { Location } from '#lib/paths.ts';
 import { PICTURE_PREFIX } from '#lib/people.ts';
@@ -16,6 +16,7 @@ import { signedIn } from '#lib/server/accounts.ts';
 import { config } from '#lib/server/config.ts';
 import { compressed } from '#lib/server/compress.ts';
 import { imageAt, imageOf, isImagePath, KEPT_S } from '#lib/server/images.ts';
+import { asksForStream, streamOf } from '#lib/server/live.ts';
 import { opening, openedNamed } from '#lib/server/opened.ts';
 import { raw } from '#lib/server/pages.ts';
 import { servePicture } from '#lib/server/pictures.ts';
@@ -23,16 +24,18 @@ import { locate } from '#lib/server/repositories.ts';
 
 /**
  * The policy of every page. Pages are rendered on the server and work without a script. The
- * only one that runs is the forge's own copy.js, allowed by the hash of its text: a script a
+ * only one that runs is the forge's own page.js, allowed by the hash of its text: a script a
  * repository would manage to put in a page has another hash. Styles, fonts and images come from the forge only (it fetches
  * an image of a README from elsewhere itself), and no page may be framed.
  */
 export const PAGE_POLICY = [
 	"default-src 'none'",
-	`script-src 'sha256-${createHash('sha256').update(copy).digest('base64')}'`,
+	`script-src 'sha256-${createHash('sha256').update(script).digest('base64')}'`,
 	"style-src 'self'",
 	"img-src 'self' data:",
 	"font-src 'self'",
+	// The page reads itself again when it changed.
+	"connect-src 'self'",
 	"form-action 'self'",
 	"base-uri 'none'",
 	"frame-ancestors 'none'"
@@ -137,6 +140,7 @@ async function located(event: RequestEvent): Promise<Location | null> {
 export const handle: Handle = (given) => opening(async () => answer(given));
 
 const answer: Handle = async ({ event, resolve }) => {
+	event.locals.at = Date.now();
 	const theme = event.cookies.get('theme');
 	event.locals.theme = theme === 'light' || theme === 'dark' ? theme : null;
 
@@ -156,6 +160,13 @@ const answer: Handle = async ({ event, resolve }) => {
 	if (event.locals.location?.view === 'raw') {
 		const response = setHeaders(await serveRaw(event.locals.location, event.request), RAW_POLICY);
 		return compressed(response, event.request.method, accepted);
+	}
+
+	if (asksForStream(event.request)) {
+		const of = event.locals.location;
+		// Nothing, and not to be asked again.
+		if (!of) return new Response(null, { status: 204 });
+		return setHeaders(streamOf(event, of.repo), PAGE_POLICY);
 	}
 
 	event.locals.account = await signedIn(event);

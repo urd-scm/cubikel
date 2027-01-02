@@ -74,9 +74,10 @@ cd server && DATABASE_URL=postgres://forge:forge@127.0.0.1:5433/forge cargo test
 
 ## The pages
 
-Every page is rendered on the server and works without a script. The only one sent adds a button
-that copies a code block of a Markdown file, and each page's policy allows that exact script and no
-other, no inline style and nothing from another origin. The HTML of a Markdown file is reduced to a
+Every page is rendered on the server and works without a script. The only one sent,
+`src/lib/page.js`, adds a button that copies a code block of a Markdown file, and keeps the page up
+to date while it is read. Each page's policy allows that exact script and no other, no inline style
+and nothing from another origin. The HTML of a Markdown file is reduced to a
 list of harmless tags. Raw files are served as plain text, images or downloads, sandboxed.
 
 They keep stable URLs: `/<repo>/tree/<rev>/<path>`, `/<repo>/blob/<rev>/<path>`,
@@ -86,6 +87,17 @@ They keep stable URLs: `/<repo>/tree/<rev>/<path>`, `/<repo>/blob/<rev>/<path>`,
 
 A file of a region the reader has no right to is named, with its size and id, and not shown; its raw
 bytes are refused.
+
+## Live pages
+
+A page of a repository asks for its own address as a stream of events (`src/lib/server/live.ts`).
+The stream says that something changed, never what: the page is then read again, as what its reader
+may see, and only what differs is replaced. What someone is writing, and what they opened, stays.
+
+However many pages are read, each repository is watched once: its refs by a stream of the Urd
+server, its workspaces by asking for them every few seconds, and what the forge keeps by a call that
+waits in the backend, which PostgreSQL tells of each change (`NOTIFY`, by triggers: a new table
+about a repository needs its own). A page in a tab no one looks at asks for nothing.
 
 ## Its look
 

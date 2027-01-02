@@ -92,6 +92,10 @@ test('a private repository is there for its owner alone, on every page', async (
 			expect(await answer.text()).not.toMatch(/Not for bob|secret plan|Another plan/);
 		}
 	}
+	for (const page of [his, visitor]) {
+		const stream = await page.request.get(repo, { headers: { accept: 'text/event-stream' } });
+		expect([stream.status(), await stream.text()]).toEqual([204, '']);
+	}
 	const there = await (await visitor.request.get(repo)).text();
 	expect(there.replaceAll('secret', 'nothing')).toBe(nothing);
 	expect(await status(his, `${repo}/settings`)).toBe(404);

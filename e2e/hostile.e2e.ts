@@ -104,7 +104,11 @@ test('the token the forge reads with is in no page', async ({ page }) => {
 	page.on('response', async (response) => {
 		const type = response.headers()['content-type'] ?? '';
 		if (type.startsWith('text/') || type.includes('json') || type.includes('svg')) {
-			bodies.push(JSON.stringify(response.headers()) + (await response.text()));
+			// What a page asks for by itself is the page again, or a stream without an end, and
+			// either is cut by the next page.
+			const byItself = ['fetch', 'eventsource'].includes(response.request().resourceType());
+			const text = byItself ? '' : await response.text();
+			bodies.push(JSON.stringify(response.headers()) + text);
 		}
 	});
 	for (const path of [

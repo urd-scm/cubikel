@@ -7,6 +7,7 @@
 	import textFont from '@fontsource-variable/archivo/files/archivo-latin-wght-normal.woff2?url';
 	import titleFont from '#lib/ui/fonts/urd-walls-cut-bold.woff2?url';
 	import codeFont from '@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2?url';
+	import script from '#lib/page.js?raw';
 	import { otherName } from '#lib/people.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import Logo from '#lib/ui/Logo.svelte';
@@ -29,9 +30,14 @@
 			? '/~sign-in'
 			: `/~sign-in?back=${encodeURIComponent(here)}`
 	);
+
+	// A page that is not there has nothing to follow, and says nothing of why.
+	const live = $derived(page.status === 200 ? data.live : undefined);
 </script>
 
 <svelte:head>
+	<!-- eslint-disable-next-line svelte/no-at-html-tags -->
+	{@html `<script>${script}<${'/'}script>`}
 	<link rel="icon" href={favicon} type="image/svg+xml" />
 	<link rel="preload" href={textFont} as="font" type="font/woff2" crossorigin="anonymous" />
 	<link rel="preload" href={titleFont} as="font" type="font/woff2" crossorigin="anonymous" />
@@ -72,7 +78,7 @@
 	</div>
 </header>
 
-<main id="main">
+<main id="main" data-live={live} data-at={live && data.at}>
 	{@render children()}
 </main>
 

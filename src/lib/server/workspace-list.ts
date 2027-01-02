@@ -16,8 +16,8 @@ export interface LatestWorkspaces {
 	more: boolean;
 }
 
-/** The `shown` workspaces that moved last. The server lists them by name alone. */
-export async function latestWorkspaces(c: Clients, shown: number): Promise<LatestWorkspaces> {
+/** The workspaces, by name, and whether there are more than are read. */
+export async function readWorkspaces(c: Clients) {
 	const found: NamedWorkspace[] = [];
 	let [after, more, read]: [string | undefined, boolean, number] = [undefined, true, 0];
 	while (more && read < READ) {
@@ -28,6 +28,12 @@ export async function latestWorkspaces(c: Clients, shown: number): Promise<Lates
 		after = page.workspaces.at(-1)?.name;
 		more = page.more && after !== undefined;
 	}
+	return { found, more };
+}
+
+/** The `shown` workspaces that moved last. The server lists them by name alone. */
+export async function latestWorkspaces(c: Clients, shown: number): Promise<LatestWorkspaces> {
+	const { found, more } = await readWorkspaces(c);
 	const latest = found
 		.map(({ name, workspace }) => ({
 			name,

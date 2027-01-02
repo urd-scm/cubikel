@@ -13,6 +13,8 @@ declare global {
 			pictures?: ReadonlyMap<string, string>;
 		}
 		interface Locals {
+			/** When the request came. */
+			at: number;
 			/** The colour scheme a person chose, or none to follow their system. */
 			theme: 'light' | 'dark' | null;
 			/** The account of who is signed in, or none. */

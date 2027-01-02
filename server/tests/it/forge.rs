@@ -99,6 +99,13 @@ impl Forge {
         )
     }
 
+    pub(crate) fn live(&self) -> pb::live::LiveClient<HttpClient> {
+        pb::live::LiveClient::new(
+            HttpClient::plaintext(),
+            ClientConfig::new(self.url.parse().unwrap()),
+        )
+    }
+
     pub(crate) fn owners(&self) -> pb::OwnersClient<HttpClient> {
         pb::OwnersClient::new(
             HttpClient::plaintext(),

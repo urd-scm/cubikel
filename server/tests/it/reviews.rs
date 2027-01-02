@@ -328,7 +328,7 @@ async fn a_forge_without_an_urd_server_has_no_reviews(pool: PgPool) {
     );
 }
 
-fn on_line(text: &str, place: Option<(u32, &str, bool, u32)>) -> pb::CommentRequest {
+pub(crate) fn on_line(text: &str, place: Option<(u32, &str, bool, u32)>) -> pb::CommentRequest {
     pb::CommentRequest {
         repository: "mono".into(),
         number: 1,
@@ -378,7 +378,7 @@ async fn threads(forge: &Forge, who: &As, number: u32) -> Vec<pb::Thread> {
 }
 
 /// `begin`, with Bob, and a review by Bob whose version 1 changes `README.md`.
-async fn begin_threads(pool: PgPool) -> (Urdd, Forge, As, As, Work) {
+pub(crate) async fn begin_threads(pool: PgPool) -> (Urdd, Forge, As, As, Work) {
     let (urdd, forge, alice, _) = begin(pool).await;
     let bob = forge.sign_up("bob").await;
     let work = urdd.as_user("bob");
