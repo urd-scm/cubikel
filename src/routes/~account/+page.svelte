@@ -22,8 +22,8 @@
 		<h2>Profile</h2>
 		<form method="POST" action="?/name">
 			<p>
-				You are <b>{data.me.name}</b> on this forge{data.me.admin ? ', and one of its admins' : ''}.
-				This name can't be changed. <a href="/{data.me.name}">See your profile</a>.
+				You are <b>{data.me.name}</b>{data.me.admin ? ', an admin' : ''}. This name can't be
+				changed. <a href="/{data.me.name}">See your profile</a>.
 			</p>
 			<TextField
 				label="Display name"

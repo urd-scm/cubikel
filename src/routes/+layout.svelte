@@ -47,15 +47,16 @@
 		{#if data.account}
 			{const account = $derived(data.account)}
 			<div class="me">
+				<Menu id="new" short end look="plain" name="Make something" label="New">
+					{#if data.makesRepositories}
+						<a href="/~new-repository"><span>Repository</span></a>
+					{/if}
+					<a href="/~new-organization"><span>Organization</span></a>
+				</Menu>
 				<Menu id="me" short end name="Your account:" label={account.name}>
 					{#if account.displayName}<p class="group">{account.displayName}</p>{/if}
 					<a href="/{account.name}"><span>Profile</span></a>
 					<a href="/~account"><span>Account</span></a>
-					{#if data.makesRepositories}
-						<a href="/~new-repository"><span>New repository</span></a>
-					{/if}
-					<a href="/~new-organization"><span>New organization</span></a>
-					{#if data.makesRepositories}<a href="/~trash"><span>Trash</span></a>{/if}
 					{#if account.admin}<a href="/~admin"><span>Admin settings</span></a>{/if}
 					<hr />
 					<button type="submit" form="sign-out">Sign out</button>
@@ -137,8 +138,17 @@
 		background: none;
 	}
 	.me {
+		display: flex;
+		align-items: center;
+		gap: var(--space-3);
 		margin-left: auto;
 		min-width: 0;
+	}
+	.me > :global(.menus) {
+		min-width: 0;
+	}
+	.me > :global(.menus:first-child) {
+		flex: none;
 	}
 	main {
 		max-width: var(--wide);

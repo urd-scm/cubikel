@@ -29,9 +29,12 @@
 <div class="head">
 	<div class="naming">
 		<h1>{title}</h1>
-		<p class="soft">
-			{#if profile.displayName}{profile.name},{/if}
-			{profile.organization ? 'an organization' : 'on this forge'} since {formatDay(profile.made)}
+		<p class="soft facts">
+			{#if profile.displayName}<span>{profile.name}</span>{/if}
+			<span>
+				{profile.organization ? 'Organization, created' : 'Joined'}
+				{formatDay(profile.made)}
+			</span>
 		</p>
 		{#if profile.about}<p>{profile.about}</p>{/if}
 		{#if profile.changeable}
@@ -54,11 +57,14 @@
 		<div class="top">
 			<h2>Repositories</h2>
 			{#if page.makes}
-				<Button size="small" href="/~new-repository?owner={profile.name}">New repository</Button>
+				<p class="owned">
+					<a href="/~trash">Trash</a>
+					<Button size="small" href="/~new-repository?owner={profile.name}">New repository</Button>
+				</p>
 			{/if}
 		</div>
 		{#if repositories.length === 0}
-			<p class="soft">{title} owns no repository of this forge yet.</p>
+			<p class="soft">{title} owns no repository yet.</p>
 		{:else}
 			<ul>
 				{#each repositories as repo (repo.name)}
@@ -142,6 +148,16 @@
 		justify-content: space-between;
 		align-items: start;
 		gap: 0 var(--space-4);
+	}
+	.facts {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 var(--space-4);
+	}
+	.owned {
+		display: flex;
+		align-items: center;
+		gap: var(--space-4);
 	}
 	.more {
 		margin-top: var(--space-4);
