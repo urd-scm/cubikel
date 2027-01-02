@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT id, name, display_name, admin, password_hash,\n                (extract(epoch FROM made) * 1000)::bigint AS \"made!\",\n                (extract(epoch FROM disabled) * 1000)::bigint AS disabled FROM accounts WHERE disabled IS NULL AND id =\n               (SELECT account FROM password_links WHERE token_hash = $1 AND expires > now())",
+  "query": "SELECT id, name, display_name, email, admin, password_hash,\n                (extract(epoch FROM made) * 1000)::bigint AS \"made!\",\n                (extract(epoch FROM disabled) * 1000)::bigint AS disabled FROM accounts WHERE disabled IS NULL AND id =\n               (SELECT account FROM sessions WHERE token_hash = $1 AND expires > now())",
   "describe": {
     "columns": [
       {
@@ -38,6 +38,17 @@
       },
       {
         "ordinal": 3,
+        "name": "email",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "accounts",
+            "name": "email"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
         "name": "admin",
         "type_info": "Bool",
         "origin": {
@@ -48,7 +59,7 @@
         }
       },
       {
-        "ordinal": 4,
+        "ordinal": 5,
         "name": "password_hash",
         "type_info": "Text",
         "origin": {
@@ -59,13 +70,13 @@
         }
       },
       {
-        "ordinal": 5,
+        "ordinal": 6,
         "name": "made!",
         "type_info": "Int8",
         "origin": "Expression"
       },
       {
-        "ordinal": 6,
+        "ordinal": 7,
         "name": "disabled",
         "type_info": "Int8",
         "origin": "Expression"
@@ -80,11 +91,12 @@
       false,
       false,
       false,
+      true,
       false,
       true,
       null,
       null
     ]
   },
-  "hash": "b1bc7fca1379861b97efa934eed9784f4dfc5069d555c5f2344b23c1c3ae6d6f"
+  "hash": "e0dfdeabcd01ea2facd65b3fefd1c0b0ef5cde7513b9ca85ff4c51b3042bd6b1"
 }

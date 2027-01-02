@@ -50,6 +50,32 @@ pub fn is_password(password: &str) -> bool {
     password.len() <= MAX_PASSWORD && password.chars().count() >= MIN_PASSWORD
 }
 
+/// The most bytes of an email address, as mail itself has it.
+const MAX_EMAIL: usize = 254;
+
+/// `email` as an address, without the spaces around it; `None` if it can't be one. Only its
+/// form: whether a mailbox is there is for a message to say.
+pub fn email(email: &str) -> Option<&str> {
+    let email = email.trim();
+    let (mailbox, domain) = email.rsplit_once('@')?;
+    let is_mailbox = (1..=64).contains(&mailbox.len())
+        && !mailbox.starts_with('.')
+        && !mailbox.ends_with('.')
+        && !mailbox.contains("..")
+        && mailbox
+            .bytes()
+            .all(|c| c.is_ascii_alphanumeric() || b".!#$%&'*+/=?^_`{|}~-".contains(&c));
+    let is_domain = domain.split('.').all(|label| {
+        (1..=63).contains(&label.len())
+            && !label.starts_with('-')
+            && !label.ends_with('-')
+            && label
+                .bytes()
+                .all(|c| c.is_ascii_alphanumeric() || c == b'-')
+    });
+    (email.len() <= MAX_EMAIL && is_mailbox && is_domain).then_some(email)
+}
+
 /// `name` as a display name, without the spaces around it; `None` if it can't be one. A
 /// character that changes the direction of text or doesn't show could pass one person for
 /// another.
@@ -150,6 +176,32 @@ mod tests {
         }
         for name in ["", "a/b", "a.", ".a", "A", "a-", &"a".repeat(65)] {
             assert!(!is_repository_name(name), "{name}");
+        }
+    }
+
+    #[test]
+    fn emails() {
+        assert_eq!(
+            email(" Ada.L+forge@example.com "),
+            Some("Ada.L+forge@example.com")
+        );
+        // On a network of one's own.
+        assert_eq!(email("ada@localhost"), Some("ada@localhost"));
+        for wrong in [
+            "",
+            "ada",
+            "@example.com",
+            "ada@",
+            "a b@example.com",
+            "a\nBcc: x@example.com",
+            "a@b@example.com",
+            "Ada <ada@example.com>",
+            "ada@example..com",
+            "ada@-example.com",
+            ".ada@example.com",
+            &format!("{}@example.com", "a".repeat(65)),
+        ] {
+            assert_eq!(email(wrong), None, "{wrong:?}");
         }
     }
 

@@ -37,15 +37,16 @@ export const actions: Actions = {
 	make: async (event) => {
 		const form = await event.request.formData();
 		const name = field(form, 'name').trim();
-		if (nameKept(name, true)) return keptProblem('make', name, { name });
+		const email = field(form, 'email').trim();
+		if (nameKept(name, true)) return keptProblem('make', name, { name, email });
 		try {
 			const made = await accounts().makeAccount(
-				{ name, admin: form.has('admin') },
+				{ name, email, admin: form.has('admin') },
 				asCaller(event)
 			);
 			return { done: `${name} has an account.`, link: linkTo(event, name, made.link?.token) };
 		} catch (thrown) {
-			return refused(event, 'make', thrown, { name });
+			return refused(event, 'make', thrown, { name, email });
 		}
 	},
 	link: async (event) => {

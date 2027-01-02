@@ -30,7 +30,7 @@
 				label="Display name"
 				name="display-name"
 				value={problem?.typed['display-name'] ?? data.me.displayName}
-				hint="Shown beside your name. It can be empty."
+				hint="Without one, your name is shown."
 				problem={about('name', 'display-name')}
 				autocomplete="name"
 				maxlength={64}
@@ -59,6 +59,42 @@
 			{problem}
 			done={form && 'message' in form ? form : null}
 		/>
+	</section>
+
+	<section>
+		<h2>Email</h2>
+		<form method="POST" action="?/email">
+			{#if data.me.email === '' && done !== 'email'}
+				<p>
+					Your account has no address yet. Give one: it will let you back in if you forget your
+					password.
+				</p>
+			{/if}
+			<TextField
+				label="Email"
+				name="email"
+				type="email"
+				value={problem?.typed.email ?? data.me.email}
+				hint="Only you and the admins see it."
+				problem={about('email', 'email')}
+				autocomplete="email"
+				maxlength={254}
+				required
+			/>
+			<TextField
+				label="Your password"
+				name="current"
+				id="email-current"
+				type="password"
+				problem={about('email', null)}
+				autocomplete="current-password"
+				required
+			/>
+			<div class="act">
+				<Button type="submit" look="line">Save the address</Button>
+				{#if done === 'email'}<p role="status">Saved.</p>{/if}
+			</div>
+		</form>
 	</section>
 
 	<section>

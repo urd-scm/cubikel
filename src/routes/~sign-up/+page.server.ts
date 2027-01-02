@@ -21,17 +21,18 @@ export const actions: Actions = {
 		const form = await event.request.formData();
 		const back = pathBack(form.get('back'));
 		const name = field(form, 'name').trim();
+		const email = field(form, 'email').trim();
 		const code = field(form, 'code').trim();
 		// Who holds the code runs the forge.
-		if (nameKept(name, code !== '')) return keptProblem('up', name, { name, code, back });
+		if (nameKept(name, code !== '')) return keptProblem('up', name, { name, email, code, back });
 		try {
 			const { session } = await accounts().signUp(
-				{ name, password: field(form, 'password'), code: code || undefined },
+				{ name, email, password: field(form, 'password'), code: code || undefined },
 				asNewcomer(event)
 			);
 			keepSession(event, session);
 		} catch (thrown) {
-			return refused(event, 'up', thrown, { name, code, back });
+			return refused(event, 'up', thrown, { name, email, code, back });
 		}
 		redirect(303, back);
 	}

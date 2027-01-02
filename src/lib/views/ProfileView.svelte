@@ -2,7 +2,7 @@
 <script lang="ts">
 	import Picture from '#lib/components/Picture.svelte';
 	import { formatDay } from '#lib/format.ts';
-	import { pictureAt, type Profile } from '#lib/people.ts';
+	import { otherName, pictureAt, type Profile } from '#lib/people.ts';
 	import { besideOwner, href } from '#lib/paths.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import Face from '#lib/components/Face.svelte';
@@ -32,7 +32,7 @@
 		<div class="words">
 			<h1>{title}</h1>
 			<p class="soft facts">
-				{#if profile.displayName}<span>{profile.name}</span>{/if}
+				{#if otherName(profile)}<span>{profile.name}</span>{/if}
 				<span>
 					{profile.organization ? 'Organization, created' : 'Joined'}
 					{formatDay(profile.made)}
@@ -106,7 +106,7 @@
 						<Face {name} />
 						<div>
 							<a class="plain" href="/{name}"><b>{name}</b></a>
-							{#if displayName}<p class="soft">{displayName}</p>{/if}
+							{#if otherName({ name, displayName })}<p class="soft">{displayName}</p>{/if}
 						</div>
 						{#if owner}<span class="tag">Owner</span>{/if}
 					</li>

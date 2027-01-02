@@ -50,6 +50,17 @@
 				required
 			/>
 			<TextField
+				label="Email"
+				name="email"
+				type="email"
+				value={problem?.typed.email ?? ''}
+				hint="Only you and the admins see it."
+				problem={about('email')}
+				autocomplete="email"
+				maxlength={254}
+				required
+			/>
+			<TextField
 				label="Password"
 				name="password"
 				type="password"

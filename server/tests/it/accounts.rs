@@ -8,6 +8,7 @@ use crate::forge::{As, Forge, PASSWORD, reason, signed, why};
 fn sign_up(name: &str, password: &str, code: Option<&str>) -> pb::SignUpRequest {
     pb::SignUpRequest {
         name: name.into(),
+        email: format!("{name}@example.com"),
         password: password.into(),
         code: code.map(Into::into),
         ..Default::default()
@@ -33,6 +34,7 @@ fn set_disabled(name: &str, disabled: bool) -> pb::SetDisabledRequest {
 fn make(name: &str) -> pb::MakeAccountRequest {
     pb::MakeAccountRequest {
         name: name.into(),
+        email: format!("{name}@example.com"),
         ..Default::default()
     }
 }
@@ -787,4 +789,58 @@ async fn admins_see_how_many_accounts_there_are_and_what_was_done(pool: PgPool) 
             "alice alice: signed up, first and admin",
         ]
     );
+}
+
+#[sqlx::test]
+async fn an_account_has_an_address_of_its_own(pool: PgPool) {
+    let forge = Forge::start(pool, "").await;
+    let admin = forge.sign_up("admin").await;
+    let with = |name: &str, email: &str| pb::SignUpRequest {
+        email: email.into(),
+        ..sign_up(name, PASSWORD, None)
+    };
+    let nobody = As::from("192.0.2.1");
+    for wrong in ["", "bob", "bob@example.com\r\nBcc: x@y"] {
+        let refused = call!(forge, sign_up_with_options, nobody, with("bob", wrong));
+        assert_eq!(reason(refused), Reason::BadEmail);
+    }
+    let taken = with("bob", "ADMIN@example.com");
+    let taken = call!(forge, sign_up_with_options, nobody, taken);
+    assert_eq!(reason(taken), Reason::EmailTaken);
+    // The name isn't lost with the account that wasn't made.
+    let bob = with("bob", " bob@example.com ");
+    let bob = call!(forge, sign_up_with_options, nobody, bob).unwrap();
+    let bob = signed(bob.session.as_option());
+    let me = async |who: &As| {
+        let me = call!(forge, me_with_options, who, pb::MeRequest::default());
+        me.unwrap().account.as_option().unwrap().clone()
+    };
+    assert_eq!(me(&bob).await.email, "bob@example.com");
+    assert_eq!(me(&bob).await.display_name, "bob");
+
+    let change = |email: &str, current: &str| pb::ChangeEmailRequest {
+        email: email.into(),
+        current: current.into(),
+        ..Default::default()
+    };
+    let refused = change("b@example.com", "not my password");
+    let refused = call!(forge, change_email_with_options, bob, refused);
+    assert_eq!(reason(refused), Reason::WrongCredentials);
+    let refused = change("admin@Example.com", PASSWORD);
+    let refused = call!(forge, change_email_with_options, bob, refused);
+    assert_eq!(reason(refused), Reason::EmailTaken);
+    // Only its letters change: it is still the same person's.
+    for email in ["Bob@example.com", "b@example.com"] {
+        let changed = change(email, PASSWORD);
+        call!(forge, change_email_with_options, bob, changed).unwrap();
+        assert_eq!(me(&bob).await.email, email);
+    }
+
+    // By an admin too.
+    let none = pb::MakeAccountRequest {
+        name: "cy".into(),
+        ..Default::default()
+    };
+    let refused = call!(forge, make_account_with_options, admin, none);
+    assert_eq!(reason(refused), Reason::BadEmail);
 }

@@ -411,6 +411,7 @@ async fn the_name_of_a_user_of_the_server_is_not_taken_by_signing_up(pool: PgPoo
     begun.urdd.user("erin", "read");
     let request = SignUpRequest {
         name: "erin".into(),
+        email: "erin@example.com".into(),
         password: PASSWORD.into(),
         ..Default::default()
     };

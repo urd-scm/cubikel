@@ -1,6 +1,7 @@
 <script lang="ts">
 	import PictureForms from '#lib/components/PictureForms.svelte';
 	import TextField from '#lib/components/TextField.svelte';
+	import { otherName } from '#lib/people.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import Menu from '#lib/ui/Menu.svelte';
 	import Face from '#lib/components/Face.svelte';
@@ -80,7 +81,7 @@
 						<Face {name} />
 						<div>
 							<a class="plain" href="/{name}"><b>{name}</b></a>
-							{#if displayName}<p class="soft">{displayName}</p>{/if}
+							{#if otherName({ name, displayName })}<p class="soft">{displayName}</p>{/if}
 						</div>
 						{#if owner}<span class="tag">Owner</span>{:else}<span></span>{/if}
 						{#if !owner || owners.length > 1}

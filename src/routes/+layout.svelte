@@ -7,6 +7,7 @@
 	import textFont from '@fontsource-variable/archivo/files/archivo-latin-wght-normal.woff2?url';
 	import titleFont from '#lib/ui/fonts/urd-walls-cut-bold.woff2?url';
 	import codeFont from '@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2?url';
+	import { otherName } from '#lib/people.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import Logo from '#lib/ui/Logo.svelte';
 	import Menu from '#lib/ui/Menu.svelte';
@@ -54,7 +55,7 @@
 					<a href="/~new-organization"><span>Organization</span></a>
 				</Menu>
 				<Menu id="me" short end name="Your account:" label={account.name}>
-					{#if account.displayName}<p class="group">{account.displayName}</p>{/if}
+					{#if otherName(account)}<p class="group">{account.displayName}</p>{/if}
 					<a href="/{account.name}"><span>Profile</span></a>
 					<a href="/~account"><span>Account</span></a>
 					{#if account.admin}<a href="/~admin"><span>Admin settings</span></a>{/if}

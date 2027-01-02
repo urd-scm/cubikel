@@ -117,6 +117,7 @@ impl Forge {
     pub(crate) async fn sign_up(&self, name: &str) -> As {
         let request = pb::SignUpRequest {
             name: name.into(),
+            email: format!("{name}@example.com"),
             password: PASSWORD.into(),
             code: Some(self.code.clone()),
             ..Default::default()

@@ -105,6 +105,7 @@ async fn a_name_is_of_one_person_or_one_organization(pool: PgPool) {
 
     let sign_up = pb::SignUpRequest {
         name: "acme".into(),
+        email: "acme@example.com".into(),
         password: crate::forge::PASSWORD.into(),
         ..Default::default()
     };

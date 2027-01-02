@@ -170,6 +170,29 @@ impl Client {
     }
 }
 
+fn checked_email(email: &str) -> Answer<&str> {
+    rules::email(email).ok_or_else(|| {
+        refused(
+            Reason::BadEmail,
+            "This isn't an email address, such as ada@example.com.",
+        )
+    })
+}
+
+fn email_taken() -> Failure {
+    refused(
+        Reason::EmailTaken,
+        "An account of this forge has this address already.",
+    )
+}
+
+fn wrong_password() -> Failure {
+    refused(
+        Reason::WrongCredentials,
+        "This isn't your current password.",
+    )
+}
+
 fn account(account: Account) -> pb::Account {
     pb::Account {
         name: account.name,
@@ -178,6 +201,7 @@ fn account(account: Account) -> pb::Account {
         made: account.made,
         disabled: account.disabled,
         has_password: account.password_hash.is_some(),
+        email: account.email.unwrap_or_default(),
         ..Default::default()
     }
 }
@@ -395,6 +419,7 @@ impl Inner {
         }
         // Who holds the code runs the forge: a name kept for someone may be theirs.
         self.checked_name(&ask.name, empty)?;
+        let email = checked_email(&ask.email)?;
         checked_password(&ask.password)?;
         if !empty {
             self.count_try(&[Limit {
@@ -411,8 +436,9 @@ impl Inner {
             code: empty && code,
             fixed: self.fixed,
         };
-        let account = match self.store.make(&ask.name, making).await? {
+        let account = match self.store.make(&ask.name, Some(email), making).await? {
             Ok(account) => account,
+            Err(NotMade::EmailTaken) => return Err(email_taken()),
             Err(NotMade::Taken) => return Err(taken(&ask.name)),
             Err(NotMade::Closed) => return Err(closed()),
             Err(NotMade::NeedsCode) => return Err(wrong_code()),
@@ -513,21 +539,10 @@ impl Inner {
         })
     }
 
-    async fn change_password(
-        &self,
-        client: &Client,
-        ask: pb::ChangePasswordRequest,
-    ) -> Answer<pb::ChangePasswordResponse> {
-        let (caller, session) = self.caller(client).await?;
-        checked_password(&ask.password)?;
-        let wrong = || {
-            refused(
-                Reason::WrongCredentials,
-                "This isn't your current password.",
-            )
-        };
-        if ask.current.len() > rules::MAX_PASSWORD {
-            return Err(wrong());
+    /// Makes sure that `current` is the password of the caller.
+    async fn confirmed(&self, caller: &Account, current: &str) -> Answer<()> {
+        if current.len() > rules::MAX_PASSWORD {
+            return Err(wrong_password());
         }
         // Who found a session open must not guess the password with it.
         let limits = [Limit {
@@ -537,18 +552,44 @@ impl Inner {
         }];
         self.count_try(&limits).await?;
         let kept = caller.password_hash.as_deref();
-        if !self.passwords.check(&ask.current, kept).await? {
-            return Err(wrong());
+        if !self.passwords.check(current, kept).await? {
+            return Err(wrong_password());
         }
         self.store.forget_try(&limits).await?;
+        Ok(())
+    }
+
+    async fn change_email(
+        &self,
+        client: &Client,
+        ask: pb::ChangeEmailRequest,
+    ) -> Answer<pb::ChangeEmailResponse> {
+        let (caller, _) = self.caller(client).await?;
+        let email = checked_email(&ask.email)?;
+        // Who holds the address will be able to choose a new password.
+        self.confirmed(&caller, &ask.current).await?;
+        if !self.store.change_email(caller.id, email).await? {
+            return Err(email_taken());
+        }
+        Ok(pb::ChangeEmailResponse::default())
+    }
+
+    async fn change_password(
+        &self,
+        client: &Client,
+        ask: pb::ChangePasswordRequest,
+    ) -> Answer<pb::ChangePasswordResponse> {
+        let (caller, session) = self.caller(client).await?;
+        checked_password(&ask.password)?;
+        self.confirmed(&caller, &ask.current).await?;
         let hash = self.passwords.hash(&ask.password).await?;
-        let was = kept.unwrap_or_default();
+        let was = caller.password_hash.as_deref().unwrap_or_default();
         if !self
             .store
             .change_password(caller.id, was, &hash, &session)
             .await?
         {
-            return Err(wrong());
+            return Err(wrong_password());
         }
         Ok(pb::ChangePasswordResponse::default())
     }
@@ -656,12 +697,15 @@ impl Inner {
     ) -> Answer<pb::MakeAccountResponse> {
         let admin = self.admin(client).await?;
         self.checked_name(&ask.name, true)?;
+        let email = checked_email(&ask.email)?;
         let making = Making::Admin {
             by: Some(admin.id),
             admin: ask.admin,
         };
-        let Ok(made) = self.store.make(&ask.name, making).await? else {
-            return Err(taken(&ask.name));
+        let made = match self.store.make(&ask.name, Some(email), making).await? {
+            Ok(made) => made,
+            Err(NotMade::EmailTaken) => return Err(email_taken()),
+            Err(_) => return Err(taken(&ask.name)),
         };
         Ok(pb::MakeAccountResponse {
             link: Some(self.new_link(&admin, &made).await?).into(),
@@ -786,6 +830,7 @@ methods! { pb::Accounts as pb for Accounts:
     use_link(UseLinkRequest) -> UseLinkResponse: |this, client, ask| this.use_link(&client, ask);
     me(MeRequest) -> MeResponse: |this, client, ask| this.me(&client);
     change_password(ChangePasswordRequest) -> ChangePasswordResponse: |this, client, ask| this.change_password(&client, ask);
+    change_email(ChangeEmailRequest) -> ChangeEmailResponse: |this, client, ask| this.change_email(&client, ask);
     sessions(SessionsRequest) -> SessionsResponse: |this, client, ask| this.sessions(&client);
     end_session(EndSessionRequest) -> EndSessionResponse: |this, client, ask| this.end_session(&client, &ask);
     overview(OverviewRequest) -> OverviewResponse: |this, client, ask| this.overview(&client);

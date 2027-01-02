@@ -35,6 +35,8 @@ service Accounts {
   rpc Me(MeRequest) returns (MeResponse);
   // Changes the caller's password. Every other session of theirs ends.
   rpc ChangePassword(ChangePasswordRequest) returns (ChangePasswordResponse);
+  // Changes the address of the caller.
+  rpc ChangeEmail(ChangeEmailRequest) returns (ChangeEmailResponse);
   // The caller's sessions, the last used first.
   rpc Sessions(SessionsRequest) returns (SessionsResponse);
   // Ends one of the caller's sessions.
@@ -142,6 +144,10 @@ enum Reason {
   REASON_BAD_PICTURE = 39;
   // The organization still has repositories made on the forge.
   REASON_HAS_REPOSITORIES = 40;
+  // This can't be the address of a mailbox.
+  REASON_BAD_EMAIL = 41;
+  // Another account has this address.
+  REASON_EMAIL_TAKEN = 42;
 }
 
 // The detail of a refusal.
@@ -173,6 +179,9 @@ message Account {
   optional int64 disabled = 5;
   // Whether its password was chosen.
   bool has_password = 6;
+  // Its email address, which only its person and the admins see; empty for an account that
+  // has none yet.
+  string email = 7;
 }
 
 // A session just made.
@@ -207,6 +216,7 @@ message SignUpRequest {
   string password = 2;
   // The code the backend printed: for the first account only.
   optional string code = 3;
+  string email = 4;
 }
 message SignUpResponse {
   NewSession session = 1;
@@ -248,6 +258,13 @@ message ChangePasswordRequest {
   string password = 2;
 }
 message ChangePasswordResponse {}
+
+message ChangeEmailRequest {
+  string email = 1;
+  // The password of the caller.
+  string current = 2;
+}
+message ChangeEmailResponse {}
 
 // A session of the caller.
 message Session {
@@ -325,6 +342,7 @@ message PeopleResponse {
 message MakeAccountRequest {
   string name = 1;
   bool admin = 2;
+  string email = 3;
 }
 message MakeAccountResponse {
   Account account = 1;
