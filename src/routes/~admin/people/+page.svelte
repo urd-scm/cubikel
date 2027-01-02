@@ -1,6 +1,7 @@
 <script lang="ts">
 	import TextField from '#lib/components/TextField.svelte';
 	import { relativeTime } from '#lib/format.ts';
+	import { otherName } from '#lib/people.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import Menu from '#lib/ui/Menu.svelte';
 	import Face from '#lib/components/Face.svelte';
@@ -41,7 +42,8 @@
 					<Face name={person.name} />
 					<div class="names">
 						<a class="plain" href="/{person.name}"><b>{person.name}</b></a>
-						{#if person.displayName}<span class="soft">{person.displayName}</span>{/if}
+						{#if otherName(person)}<span class="soft">{person.displayName}</span>{/if}
+						<p class="soft">{person.email || 'No email address yet'}</p>
 						<p class="soft">
 							{#if person.disabled !== null}
 								Disabled {relativeTime(person.disabled, data.now)}
@@ -117,11 +119,21 @@
 					id="new-name"
 					value={problem?.typed.name ?? ''}
 					hint="Lowercase letters, digits, dots, dashes and underscores"
-					problem={problem?.form === 'make' ? problem.message : null}
+					problem={problem?.form === 'make' && problem.field !== 'email' ? problem.message : null}
 					autocomplete="off"
 					autocapitalize="none"
 					spellcheck="false"
 					maxlength={39}
+					required
+				/>
+				<TextField
+					label="Email"
+					name="email"
+					type="email"
+					value={problem?.typed.email ?? ''}
+					problem={problem?.form === 'make' && problem.field === 'email' ? problem.message : null}
+					autocomplete="off"
+					maxlength={254}
 					required
 				/>
 				<label class="pick"><input type="checkbox" name="admin" />An admin of this forge</label>

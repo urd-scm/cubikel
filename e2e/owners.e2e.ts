@@ -100,6 +100,7 @@ test('a name a repository, a person or the forge has is not given', async ({ bro
 	const visitor = await openPage(browser);
 	await visitor.goto('/~sign-up');
 	await visitor.getByLabel('Name').fill('fixture');
+	await visitor.getByLabel('Email').fill('fixture@example.com');
 	await visitor.getByLabel('Password').fill('a long password');
 	await visitor.getByRole('button', { name: 'Make the account' }).click();
 	await expect(visitor.locator('#name-about')).toContainText('is taken');

@@ -113,6 +113,7 @@ export function person(account: Account | undefined): Person {
 	return {
 		name: account.name,
 		displayName: account.displayName,
+		email: account.email,
 		admin: account.admin,
 		made: Number(account.made) / 1000,
 		disabled: account.disabled === undefined ? null : Number(account.disabled) / 1000,
@@ -195,6 +196,8 @@ const FIELDS: Partial<Record<Reason, string>> = {
 	[Reason.BAD_PASSWORD]: 'password',
 	[Reason.BAD_DISPLAY_NAME]: 'display-name',
 	[Reason.BAD_ABOUT]: 'about',
+	[Reason.BAD_EMAIL]: 'email',
+	[Reason.EMAIL_TAKEN]: 'email',
 	[Reason.NO_ACCOUNT]: 'name',
 	[Reason.NO_OWNER]: 'owner',
 	[Reason.WRONG_CODE]: 'code',

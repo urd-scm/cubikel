@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "UPDATE accounts SET disabled = CASE WHEN $2 THEN coalesce(disabled, now()) END\n             WHERE name = $1 RETURNING id, name, display_name, admin, password_hash,\n                (extract(epoch FROM made) * 1000)::bigint AS \"made!\",\n                (extract(epoch FROM disabled) * 1000)::bigint AS disabled ",
+  "query": "UPDATE accounts SET disabled = CASE WHEN $2 THEN coalesce(disabled, now()) END\n             WHERE name = $1 RETURNING id, name, display_name, email, admin, password_hash,\n                (extract(epoch FROM made) * 1000)::bigint AS \"made!\",\n                (extract(epoch FROM disabled) * 1000)::bigint AS disabled ",
   "describe": {
     "columns": [
       {
@@ -38,6 +38,17 @@
       },
       {
         "ordinal": 3,
+        "name": "email",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "accounts",
+            "name": "email"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
         "name": "admin",
         "type_info": "Bool",
         "origin": {
@@ -48,7 +59,7 @@
         }
       },
       {
-        "ordinal": 4,
+        "ordinal": 5,
         "name": "password_hash",
         "type_info": "Text",
         "origin": {
@@ -59,13 +70,13 @@
         }
       },
       {
-        "ordinal": 5,
+        "ordinal": 6,
         "name": "made!",
         "type_info": "Int8",
         "origin": "Expression"
       },
       {
-        "ordinal": 6,
+        "ordinal": 7,
         "name": "disabled",
         "type_info": "Int8",
         "origin": "Expression"
@@ -81,11 +92,12 @@
       false,
       false,
       false,
+      true,
       false,
       true,
       null,
       null
     ]
   },
-  "hash": "53488c2eb6ce1ac718433851694bc1bf0d618cbd2599a44a20b96eae9bd5b3f1"
+  "hash": "a67fcaeaeea77669a5c11189b73d180465bcfdf2a4c5bc8dcf8b050a58c8eb40"
 }

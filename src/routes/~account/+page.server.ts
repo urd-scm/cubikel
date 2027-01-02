@@ -50,6 +50,18 @@ export const actions: Actions = {
 		return { done: 'name' };
 	},
 	picture: (event) => changePicture(event, signedInOnly(event).name),
+	email: async (event) => {
+		const me = signedInOnly(event);
+		const form = await event.request.formData();
+		const email = field(form, 'email').trim();
+		try {
+			await accounts().changeEmail({ email, current: field(form, 'current') }, asCaller(event));
+			me.email = email;
+		} catch (thrown) {
+			return refused(event, 'email', thrown, { email });
+		}
+		return { done: 'email' };
+	},
 	password: async (event) => {
 		const form = await event.request.formData();
 		const request = { current: field(form, 'current'), password: field(form, 'password') };

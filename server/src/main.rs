@@ -111,7 +111,7 @@ async fn make_admin(store: &Store, name: &str) -> Done {
         by: None,
         admin: true,
     };
-    if store.make(name, making).await?.is_err() {
+    if store.make(name, None, making).await?.is_err() {
         return Err(format!("{name} was made at the same moment: try again").into());
     }
     println!("{name} is made, and is an admin.");

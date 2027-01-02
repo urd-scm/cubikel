@@ -6,6 +6,8 @@ export interface Person {
 	name: string;
 	/** The name they are shown with; empty for `name`. */
 	displayName: string;
+	/** Only they and the admins see it. Empty for an account that has none yet. */
+	email: string;
 	admin: boolean;
 	/** When the account was made, in seconds since the epoch. */
 	made: number;
@@ -55,6 +57,10 @@ export interface Profile {
 	picture: string;
 	banner: string;
 }
+
+/** The name someone chose to be shown with, if it isn't their name anyway. */
+export const otherName = (of: { name: string; displayName: string }) =>
+	of.displayName === of.name ? '' : of.displayName;
 
 /** Where the pictures are. */
 export const PICTURE_PREFIX = '/~picture/';

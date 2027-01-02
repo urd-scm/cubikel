@@ -33,11 +33,49 @@ test('what is wrong with a new account is said at its field', async ({ browser }
 	]) {
 		await page.goto('/~sign-up');
 		await page.getByLabel('Name').fill(name);
+		await page.getByLabel('Email').fill('someone@example.com');
 		await page.getByLabel('Password').fill(PASSWORD);
 		await page.getByRole('button', { name: 'Make the account' }).click();
 		await expect(page.getByLabel('Name')).toHaveAttribute('aria-invalid', 'true');
 		await expect(page.locator('#name-about')).toContainText(message);
 		await expect(page.getByLabel('Name')).toHaveValue(name);
+	}
+});
+
+test('an account needs an address of its own, which its profile does not show', async ({
+	browser
+}) => {
+	const page = await openPage(browser);
+	const name = aName('mail');
+	await page.goto('/~sign-up');
+	await expect(page.getByLabel('Email')).toHaveAttribute('required');
+	await page.getByLabel('Name').fill(name);
+	await page.getByLabel('Email').fill(`${ADMIN.toUpperCase()}@example.com`);
+	await page.getByLabel('Password').fill(PASSWORD);
+	await page.getByRole('button', { name: 'Make the account' }).click();
+	await expect(page.getByLabel('Email')).toHaveAttribute('aria-invalid', 'true');
+	await expect(page.locator('#email-about')).toContainText('has this address already');
+	await expect(page.getByLabel('Name')).toHaveValue(name);
+	await signUp(page, name);
+
+	await page.goto('/~account');
+	// A person is shown with their name until they choose another.
+	await expect(page.getByLabel('Display name')).toHaveValue(name);
+	await expect(page.getByLabel('Email')).toHaveValue(`${name}@example.com`);
+	await page.getByLabel('Email').fill(`new-${name}@example.com`);
+	await page.getByLabel('Your password').fill('not the password');
+	await page.getByRole('button', { name: 'Save the address' }).click();
+	await expect(page.getByLabel('Your password')).toHaveAttribute('aria-invalid', 'true');
+	await page.getByLabel('Your password').fill(PASSWORD);
+	await page.getByRole('button', { name: 'Save the address' }).click();
+	await expect(page.getByRole('status')).toHaveText('Saved.');
+	await page.goto('/~account');
+	await expect(page.getByLabel('Email')).toHaveValue(`new-${name}@example.com`);
+
+	const visitor = await openPage(browser);
+	for (const who of [page, visitor]) {
+		const answer = await who.goto(`/${name}`);
+		expect(await answer?.text()).not.toContain('@example.com');
 	}
 });
 
@@ -70,7 +108,7 @@ test('a form sent from another site is refused', async ({ browser }) => {
 		expect(answer.status(), path).toBe(403);
 	}
 	await page.goto('/~account');
-	await expect(page.getByLabel('Display name')).toHaveValue('');
+	await expect(page.getByLabel('Display name')).toHaveValue(name);
 });
 
 test('signing in leads back to this site only', async ({ browser }) => {
@@ -149,6 +187,7 @@ test('an admin makes an account, whose person chooses the password with a link',
 	const name = aName('dan');
 	await admin.goto('/~admin/people');
 	await admin.getByLabel('Name').fill(name);
+	await admin.getByLabel('Email').fill(`${name}@example.com`);
 	await admin.getByRole('button', { name: 'Make the account' }).click();
 	const link = await admin.getByLabel(`Give ${name} this link`).inputValue();
 	expect(link).toMatch(/\/~link\/[\w-]{43}$/);
@@ -228,6 +267,7 @@ test('an admin finds the settings, and what was done', async ({ browser }) => {
 	await menu.getByRole('link', { name: 'People' }).click();
 	const name = aName('erin');
 	await admin.getByLabel('Name').fill(name);
+	await admin.getByLabel('Email').fill(`${name}@example.com`);
 	await admin.getByRole('button', { name: 'Make the account' }).click();
 	await expect(admin.getByRole('status')).toContainText(`${name} has an account.`);
 

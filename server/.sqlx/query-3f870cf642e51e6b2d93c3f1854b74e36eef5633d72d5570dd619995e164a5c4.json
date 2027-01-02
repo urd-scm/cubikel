@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT id, name, display_name, admin, password_hash,\n                (extract(epoch FROM made) * 1000)::bigint AS \"made!\",\n                (extract(epoch FROM disabled) * 1000)::bigint AS disabled FROM accounts WHERE name = $1",
+  "query": "INSERT INTO accounts (name, display_name, admin, password_hash, email)\n             VALUES ($1, $1, $2, $3, $4) ON CONFLICT (lower(email)) DO NOTHING RETURNING id, name, display_name, email, admin, password_hash,\n                (extract(epoch FROM made) * 1000)::bigint AS \"made!\",\n                (extract(epoch FROM disabled) * 1000)::bigint AS disabled ",
   "describe": {
     "columns": [
       {
@@ -38,6 +38,17 @@
       },
       {
         "ordinal": 3,
+        "name": "email",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "accounts",
+            "name": "email"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
         "name": "admin",
         "type_info": "Bool",
         "origin": {
@@ -48,7 +59,7 @@
         }
       },
       {
-        "ordinal": 4,
+        "ordinal": 5,
         "name": "password_hash",
         "type_info": "Text",
         "origin": {
@@ -59,13 +70,13 @@
         }
       },
       {
-        "ordinal": 5,
+        "ordinal": 6,
         "name": "made!",
         "type_info": "Int8",
         "origin": "Expression"
       },
       {
-        "ordinal": 6,
+        "ordinal": 7,
         "name": "disabled",
         "type_info": "Int8",
         "origin": "Expression"
@@ -73,6 +84,9 @@
     ],
     "parameters": {
       "Left": [
+        "Text",
+        "Bool",
+        "Text",
         "Text"
       ]
     },
@@ -80,11 +94,12 @@
       false,
       false,
       false,
+      true,
       false,
       true,
       null,
       null
     ]
   },
-  "hash": "6435e5878a272e1e9178cdc85a06fa7e6a1bcac9ee7b307cf6508ab6ea878035"
+  "hash": "3f870cf642e51e6b2d93c3f1854b74e36eef5633d72d5570dd619995e164a5c4"
 }

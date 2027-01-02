@@ -279,6 +279,7 @@ async fn a_name_someone_works_under_is_not_taken_by_signing_up(pool: PgPool) {
     urdd.as_user("carol").commit("carols", "c.txt", "1\n").await;
     let carol = SignUpRequest {
         name: "carol".into(),
+        email: "carol@example.com".into(),
         password: PASSWORD.into(),
         ..Default::default()
     };
@@ -300,6 +301,7 @@ async fn a_name_someone_works_under_is_not_taken_by_signing_up(pool: PgPool) {
     // An admin gives it.
     let request = urd_forge::pb::MakeAccountRequest {
         name: "carol".into(),
+        email: "carol@example.com".into(),
         ..Default::default()
     };
     client

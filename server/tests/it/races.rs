@@ -23,6 +23,7 @@ async fn one_first_account(pool: PgPool) {
         async move {
             let request = pb::SignUpRequest {
                 name: format!("n{n}"),
+                email: format!("n{n}@example.com"),
                 password: PASSWORD.into(),
                 code: Some(code),
                 ..Default::default()

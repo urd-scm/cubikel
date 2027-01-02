@@ -35,6 +35,8 @@ pub struct Account {
     pub name: String,
     /// The name it is shown with; empty for its name.
     pub display_name: String,
+    /// Its email address; none until its person gives one.
+    pub email: Option<String>,
     /// Whether it is an admin.
     pub admin: bool,
     /// When it was made.
@@ -115,6 +117,8 @@ pub enum Making<'a> {
 pub enum NotMade {
     /// The name is taken.
     Taken,
+    /// The address is another account's.
+    EmailTaken,
     /// Only admins make accounts.
     Closed,
     /// It would be the first, and the code wasn't given.
@@ -147,7 +151,7 @@ macro_rules! account {
     ($sql:literal $(+ $more:literal)* $(, $value:expr)*) => {
         sqlx::query_as!(
             Account,
-            $sql + r#" id, name, display_name, admin, password_hash,
+            $sql + r#" id, name, display_name, email, admin, password_hash,
                 (extract(epoch FROM made) * 1000)::bigint AS "made!",
                 (extract(epoch FROM disabled) * 1000)::bigint AS disabled "# $(+ $more)*
             $(, $value)*
@@ -276,6 +280,7 @@ impl Store {
     pub async fn make(
         &self,
         name: &str,
+        email: Option<&str>,
         making: Making<'_>,
     ) -> Result<std::result::Result<Account, NotMade>> {
         let mut tx = self.pool.begin().await?;
@@ -311,19 +316,39 @@ impl Store {
         if !take_name(&mut tx, name).await? {
             return Ok(Err(NotMade::Taken));
         }
-        let account = account!(
-            "INSERT INTO accounts (name, admin, password_hash) VALUES ($1, $2, $3) RETURNING",
+        let made = account!(
+            "INSERT INTO accounts (name, display_name, admin, password_hash, email)
+             VALUES ($1, $1, $2, $3, $4) ON CONFLICT (lower(email)) DO NOTHING RETURNING",
             name,
             admin,
-            hash
+            hash,
+            email
         )
-        .fetch_one(&mut *tx)
+        .fetch_optional(&mut *tx)
         .await?;
+        let Some(account) = made else {
+            return Ok(Err(NotMade::EmailTaken));
+        };
         // Who signs up is who made the account.
         let by = by.or(hash.is_some().then_some(account.id));
         log(&mut tx, by, Some(account.id), what).await?;
         tx.commit().await?;
         Ok(Ok(account))
+    }
+
+    /// Changes the address of an account. False if it is another's.
+    pub async fn change_email(&self, id: i64, email: &str) -> Result<bool> {
+        let mut tx = self.pool.begin().await?;
+        let changed = sqlx::query!("UPDATE accounts SET email = $2 WHERE id = $1", id, email)
+            .execute(&mut *tx)
+            .await;
+        match changed {
+            Err(sqlx::Error::Database(why)) if why.is_unique_violation() => return Ok(false),
+            changed => changed?,
+        };
+        log(&mut tx, Some(id), Some(id), "email address changed").await?;
+        tx.commit().await?;
+        Ok(true)
     }
 
     /// Changes the password of an account, and ends its sessions but the one kept under

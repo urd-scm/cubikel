@@ -38,6 +38,7 @@ export async function openPage(browser: Browser, admin = false): Promise<Page> {
 export async function signUp(page: Page, name: string) {
 	await page.goto('/~sign-up');
 	await page.getByLabel('Name').fill(name);
+	await page.getByLabel('Email').fill(`${name}@example.com`);
 	await page.getByLabel('Password').fill(PASSWORD);
 	await page.getByRole('button', { name: 'Make the account' }).click();
 	await expect(account(page)).toContainText(name);
