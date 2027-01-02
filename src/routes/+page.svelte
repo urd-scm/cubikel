@@ -141,8 +141,8 @@
 		gap: var(--road);
 		max-width: 44rem;
 		margin: 0 auto;
-		background: var(--main);
-		box-shadow: 0 0 0 var(--road) var(--main);
+		background: var(--page);
+		box-shadow: 0 0 0 var(--road) var(--page);
 	}
 	.search .field,
 	.search > :global(.btn) {
