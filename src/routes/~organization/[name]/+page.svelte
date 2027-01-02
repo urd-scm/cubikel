@@ -95,7 +95,7 @@
 			<form class="add" method="POST" action="?/member">
 				<input type="hidden" name="new" value="yes" />
 				<TextField
-					label="Add someone by their name on this forge"
+					label="Add someone by their name"
 					name="name"
 					value={problem?.form === 'add' ? problem.typed.name : ''}
 					problem={about('add', 'name')}
