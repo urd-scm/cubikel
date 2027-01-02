@@ -138,6 +138,10 @@ enum Reason {
   REASON_NO_CHANGE = 37;
   // What is done for good wasn't confirmed by the right name.
   REASON_NOT_CONFIRMED = 38;
+  // This isn't a picture the forge reads, or it is too large.
+  REASON_BAD_PICTURE = 39;
+  // The organization still has repositories made on the forge.
+  REASON_HAS_REPOSITORIES = 40;
 }
 
 // The detail of a refusal.

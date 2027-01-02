@@ -23,6 +23,7 @@ mod comments;
 pub mod config;
 mod landing;
 pub mod owners;
+mod pictures;
 pub mod repositories;
 pub mod reviews;
 pub mod rules;

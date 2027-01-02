@@ -4,7 +4,7 @@
 	import { plural } from '#lib/format.ts';
 	import { anchorOfComment, type ThreadView } from '#lib/threads.ts';
 	import Button from '#lib/ui/Button.svelte';
-	import Who from '#lib/ui/Who.svelte';
+	import Face from '#lib/components/Face.svelte';
 	import Prose from './Prose.svelte';
 	import When from './When.svelte';
 	import Writing from './Writing.svelte';
@@ -41,7 +41,7 @@
 	{/if}
 	{#each thread.comments as comment (comment.number)}
 		<article id={anchorOfComment(comment.number)} aria-label="Comment of {comment.author}">
-			<Who name={comment.author} />
+			<Face name={comment.author} />
 			<div>
 				<p class="by">
 					<a class="plain" href="/{comment.author}">{comment.author}</a>

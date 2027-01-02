@@ -7,6 +7,7 @@ use connectrpc::{ConnectError, RequestContext, Response, ServiceRequest, Service
 
 use crate::accounts::{Accounts, Answer, Client, Inner, methods, no_account, page, refused, taken};
 use crate::pb::{self, Reason};
+use crate::pictures::{self, Use};
 use crate::rules;
 use crate::store::{Account, Limit, Membered, Membership};
 
@@ -85,6 +86,8 @@ impl Inner {
             display_name: profile.display_name,
             about: profile.about,
             made: profile.made,
+            picture: profile.picture.unwrap_or_default(),
+            banner: profile.banner.unwrap_or_default(),
             ..Default::default()
         };
         Ok(pb::ProfileResponse {
@@ -146,6 +149,96 @@ impl Inner {
             .set_profile(&ask.name, display_name, about)
             .await?;
         Ok(pb::SetProfileResponse::default())
+    }
+
+    async fn set_picture(
+        &self,
+        client: &Client,
+        ask: pb::SetPictureRequest,
+    ) -> Answer<pb::SetPictureResponse> {
+        let (caller, _) = self.caller(client).await?;
+        if ask.name != caller.name {
+            self.runner(client, &ask.name).await?;
+        }
+        if ask.content.is_empty() {
+            self.store.remove_picture(&ask.name, ask.banner).await?;
+            return Ok(pb::SetPictureResponse::default());
+        }
+        // Each is some work.
+        self.count_try(&[Limit {
+            key: format!("picture {}", caller.id),
+            most: 60,
+            within_s: 3600.0,
+        }])
+        .await?;
+        let used = if ask.banner { Use::Banner } else { Use::Face };
+        let drawn = pictures::draw(ask.content.clone(), used)
+            .await
+            .map_err(|why| refused(Reason::BadPicture, why.to_string()))?;
+        let id = drawn.id();
+        if !self
+            .store
+            .set_picture(&ask.name, ask.banner, &id, &drawn)
+            .await?
+        {
+            return Err(no_organization(&ask.name));
+        }
+        Ok(pb::SetPictureResponse {
+            id,
+            ..Default::default()
+        })
+    }
+
+    async fn picture(&self, ask: &pb::PictureRequest) -> Answer<pb::PictureResponse> {
+        let Some(found) = self.store.picture(&ask.id).await? else {
+            return Err(refused(Reason::NoOwner, "There is no such picture."));
+        };
+        Ok(pb::PictureResponse {
+            media_type: found.media_type,
+            content: found.content,
+            ..Default::default()
+        })
+    }
+
+    async fn pictured(&self) -> Answer<pb::PicturedResponse> {
+        let found = self.store.pictured().await?.into_iter();
+        Ok(pb::PicturedResponse {
+            owners: found
+                .map(|(name, picture)| pb::PicturedOwner {
+                    name,
+                    picture,
+                    ..Default::default()
+                })
+                .collect(),
+            ..Default::default()
+        })
+    }
+
+    async fn delete_organization(
+        &self,
+        client: &Client,
+        ask: &pb::DeleteOrganizationRequest,
+    ) -> Answer<pb::DeleteOrganizationResponse> {
+        let caller = self.runner(client, &ask.name).await?;
+        if ask.confirm != ask.name {
+            return Err(refused(
+                Reason::NotConfirmed,
+                format!("Type {} to delete it for good.", ask.name),
+            ));
+        }
+        // None is made for it meanwhile.
+        let _changing = self.store.change_repositories().await?;
+        let none_left = self.empty_trash_of(caller.id, &ask.name).await?;
+        if !none_left || !self.store.delete_organization(caller.id, &ask.name).await? {
+            return Err(refused(
+                Reason::HasRepositories,
+                format!(
+                    "{} still has repositories. Delete each of them first.",
+                    ask.name
+                ),
+            ));
+        }
+        Ok(pb::DeleteOrganizationResponse::default())
     }
 
     async fn make_organization(
@@ -299,6 +392,10 @@ methods! { pb::Owners as pb for Owners:
     profile(ProfileRequest) -> ProfileResponse: |this, client, ask| this.profile(&client, &ask);
     owned_repositories(OwnedRepositoriesRequest) -> OwnedRepositoriesResponse: |this, client, ask| this.owned_repositories();
     set_profile(SetProfileRequest) -> SetProfileResponse: |this, client, ask| this.set_profile(&client, &ask);
+    set_picture(SetPictureRequest) -> SetPictureResponse: |this, client, ask| this.set_picture(&client, ask);
+    picture(PictureRequest) -> PictureResponse: |this, client, ask| this.picture(&ask);
+    pictured(PicturedRequest) -> PicturedResponse: |this, client, ask| this.pictured();
+    delete_organization(DeleteOrganizationRequest) -> DeleteOrganizationResponse: |this, client, ask| this.delete_organization(&client, &ask);
     make_organization(MakeOrganizationRequest) -> MakeOrganizationResponse: |this, client, ask| this.make_organization(&client, &ask);
     set_member(SetMemberRequest) -> SetMemberResponse: |this, client, ask| this.set_member(&client, &ask);
     remove_member(RemoveMemberRequest) -> RemoveMemberResponse: |this, client, ask| this.remove_member(&client, &ask);

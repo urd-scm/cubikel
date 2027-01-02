@@ -422,6 +422,35 @@ async fn a_renamed_repository_keeps_its_reviews_and_its_old_name(pool: PgPool) {
 }
 
 #[sqlx::test]
+async fn an_organization_with_repositories_is_not_deleted(pool: PgPool) {
+    let (urdd, forge, [_, bob, ..]) = begin(pool).await;
+    organize(&forge, &bob, "crew", "cy").await;
+    let app = make("crew", "app", true);
+    call!(forge, make_with_options, bob, app.clone()).unwrap();
+    let delete = async || {
+        let request = people::DeleteOrganizationRequest {
+            name: "crew".into(),
+            confirm: "crew".into(),
+            ..Default::default()
+        };
+        let owners = forge.owners();
+        owners
+            .delete_organization_with_options(request, bob.options())
+            .await
+            .map(|_| ())
+    };
+    assert_eq!(reason(delete().await), Reason::HasRepositories);
+    let throw = of!(DeleteRequest, "crew/app");
+    call!(forge, delete_with_options, bob, throw).unwrap();
+    delete().await.unwrap();
+    assert_eq!(right(&urdd, "bob", "crew/app"), None);
+    let trash = call!(forge, trash_with_options, bob, pb::TrashRequest::default());
+    assert_eq!(trash.unwrap().repositories.len(), 0);
+    let refused = call!(forge, make_with_options, bob, app);
+    assert_eq!(reason(refused), Reason::NotOwner);
+}
+
+#[sqlx::test]
 async fn a_deleted_repository_is_taken_back_or_gone_for_good(pool: PgPool) {
     let (urdd, forge, [_, bob, cy, visitor]) = begin(pool).await;
     organize(&forge, &bob, "crew", "cy").await;

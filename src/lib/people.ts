@@ -51,7 +51,14 @@ export interface Profile {
 	repositories: string[];
 	/** Whether who is signed in may change it. */
 	changeable: boolean;
+	/** The ids of the pictures it chose, beside its name and at the top of its page; or empty. */
+	picture: string;
+	banner: string;
 }
+
+/** Where the pictures are. */
+export const PICTURE_PREFIX = '/~picture/';
+export const pictureAt = (id: string) => PICTURE_PREFIX + id;
 
 /** A place where someone is signed in. */
 export interface Place {

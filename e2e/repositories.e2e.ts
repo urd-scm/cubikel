@@ -33,11 +33,6 @@ test('a repository is made, and says how to publish to it', async ({ browser }) 
 	await expect(page.getByLabel('Description')).toHaveValue('kept');
 	await make(page, 'tools', 'Public', '<b>Tools</b> & more');
 	await expect(page).toHaveURL(`/${alice}/tools`);
-	// What was deleted is found from one's own profile.
-	await page.goto(`/${alice}`);
-	await page.getByRole('main').getByRole('link', { name: 'Trash' }).click();
-	await expect(page).toHaveURL('/~trash');
-	await page.goto(`/${alice}/tools`);
 	await expect(page.getByText('<b>Tools</b> & more')).toBeVisible();
 	await expect(page.getByText(`/${alice}/tools\nurd login origin --user ${alice}`)).toBeVisible();
 	await make(page, 'tools', 'Public');

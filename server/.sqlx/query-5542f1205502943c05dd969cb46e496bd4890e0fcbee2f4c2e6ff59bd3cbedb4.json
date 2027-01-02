@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO pictures (owner, banner, id, media_type, content)\n             SELECT name, $2, $3, $4, $5 FROM (\n               SELECT name FROM accounts WHERE name = $1\n               UNION ALL (SELECT name FROM organizations WHERE name = $1)) o\n             ON CONFLICT (owner, banner)\n               DO UPDATE SET id = excluded.id, media_type = excluded.media_type,\n                 content = excluded.content",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Bool",
+        "Text",
+        "Text",
+        "Bytea"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "5542f1205502943c05dd969cb46e496bd4890e0fcbee2f4c2e6ff59bd3cbedb4"
+}

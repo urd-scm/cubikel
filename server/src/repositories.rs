@@ -247,6 +247,13 @@ impl Inner {
         }])
         .await?;
         let _changing = self.store.change_repositories().await?;
+        // The organization may have been deleted meanwhile.
+        if self.store.profile(&ask.owner).await?.is_none() {
+            return Err(refused(
+                Reason::NoOwner,
+                format!("There is no one named {}.", ask.owner),
+            ));
+        }
         if let Some(found) = self.store.repository(&name, None).await? {
             return Err(if found.deleted.is_some() {
                 refused(
@@ -455,6 +462,20 @@ impl Inner {
             .forget_repository(Some(caller.id), &found.id)
             .await?;
         Ok(pb::PurgeResponse::default())
+    }
+
+    /// Deletes for good what an owner has in the trash, unless they have a repository out of
+    /// it: false then. To call while the repositories change for no one else.
+    pub(crate) async fn empty_trash_of(&self, by: i64, owner: &str) -> Answer<bool> {
+        let found = self.store.repositories_made_of(owner).await?;
+        if found.iter().any(|(.., deleted)| !deleted) {
+            return Ok(false);
+        }
+        for (id, name, _) in found {
+            self.maker()?.purge(&name).await?;
+            self.store.forget_repository(Some(by), &id).await?;
+        }
+        Ok(true)
     }
 
     /// Writes on the Urd server the rights that aren't there as they should be, those to take

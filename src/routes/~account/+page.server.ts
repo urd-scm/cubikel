@@ -8,6 +8,7 @@ import {
 	refused,
 	signedInOnly
 } from '#lib/server/accounts.ts';
+import { changePicture } from '#lib/server/pictures.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async (event) => {
@@ -23,7 +24,14 @@ export const load: PageServerLoad = async (event) => {
 		used: Number(session.used) / 1000,
 		current: session.current
 	}));
-	return { me, about: profile?.about ?? '', places, now: Date.now() / 1000 };
+	return {
+		me,
+		about: profile?.about ?? '',
+		picture: profile?.picture ?? '',
+		banner: profile?.banner ?? '',
+		places,
+		now: Date.now() / 1000
+	};
 };
 
 export const actions: Actions = {
@@ -41,6 +49,7 @@ export const actions: Actions = {
 		}
 		return { done: 'name' };
 	},
+	picture: (event) => changePicture(event, signedInOnly(event).name),
 	password: async (event) => {
 		const form = await event.request.formData();
 		const request = { current: field(form, 'current'), password: field(form, 'password') };

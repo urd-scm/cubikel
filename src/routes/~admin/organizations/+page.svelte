@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { plural } from '#lib/format.ts';
 	import Button from '#lib/ui/Button.svelte';
-	import Who from '#lib/ui/Who.svelte';
+	import Face from '#lib/components/Face.svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -23,7 +23,7 @@
 	<ul>
 		{#each data.organizations as organization (organization.name)}
 			<li>
-				<Who name={organization.name} />
+				<Face name={organization.name} />
 				<div>
 					<a class="plain" href="/{organization.name}"><b>{organization.name}</b></a>
 					<span class="soft">{organization.displayName}</span>

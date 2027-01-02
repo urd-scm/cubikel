@@ -1,6 +1,24 @@
+import { readFileSync, writeFileSync } from 'node:fs';
+import type { Adapter } from '@sveltejs/kit';
 import { defineConfig } from 'vitest/config';
 import adapter from '@sveltejs/adapter-node';
 import { sveltekit } from '@sveltejs/kit/vite';
+
+/**
+ * The Node server refuses bodies over 512 KiB unless its environment says otherwise. People send
+ * pictures: 10 MiB is the default here, and `BODY_SIZE_LIMIT` still changes it.
+ */
+function sized(adapter: Adapter): Adapter {
+	return {
+		...adapter,
+		async adapt(builder) {
+			await adapter.adapt(builder);
+			writeFileSync('build/limits.js', "process.env.BODY_SIZE_LIMIT ??= '10M';\n");
+			const index = readFileSync('build/index.js', 'utf8');
+			writeFileSync('build/index.js', `import './limits.js';\n${index}`);
+		}
+	};
+}
 
 export default defineConfig({
 	plugins: [
@@ -10,7 +28,7 @@ export default defineConfig({
 				runes: ({ filename }) =>
 					filename.split(/[/\\]/).includes('node_modules') ? undefined : true
 			},
-			adapter: adapter()
+			adapter: sized(adapter())
 		})
 	],
 	build: {

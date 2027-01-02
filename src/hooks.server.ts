@@ -11,12 +11,14 @@ import { isBinary } from '#lib/content.ts';
 import copy from '#lib/copy.js?raw';
 import { imageType } from '#lib/language.ts';
 import type { Location } from '#lib/paths.ts';
+import { PICTURE_PREFIX } from '#lib/people.ts';
 import { signedIn } from '#lib/server/accounts.ts';
 import { config } from '#lib/server/config.ts';
 import { compressed } from '#lib/server/compress.ts';
 import { imageAt, imageOf, isImagePath, KEPT_S } from '#lib/server/images.ts';
 import { opening, openedNamed } from '#lib/server/opened.ts';
 import { raw } from '#lib/server/pages.ts';
+import { servePicture } from '#lib/server/pictures.ts';
 import { locate } from '#lib/server/repositories.ts';
 
 /**
@@ -143,6 +145,9 @@ const answer: Handle = async ({ event, resolve }) => {
 		if (isImagePath(event.url.pathname)) {
 			const response = setHeaders(await serveImage(event.url.pathname), RAW_POLICY);
 			return compressed(response, event.request.method, accepted);
+		}
+		if (event.url.pathname.startsWith(PICTURE_PREFIX)) {
+			return setHeaders(await servePicture(event.url.pathname), RAW_POLICY);
 		}
 	}
 

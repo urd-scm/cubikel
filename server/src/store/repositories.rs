@@ -150,6 +150,20 @@ impl Store {
         .await
     }
 
+    /// The id and the name of each repository of an owner made here, and whether it is in the
+    /// trash.
+    pub async fn repositories_made_of(&self, owner: &str) -> Result<Vec<(String, String, bool)>> {
+        let found = sqlx::query!(
+            r#"SELECT id AS "id!", name, deleted IS NOT NULL AS "deleted!"
+               FROM repositories WHERE owner = $1 AND id IS NOT NULL ORDER BY name"#,
+            owner
+        )
+        .fetch_all(&self.pool)
+        .await?;
+        let found = found.into_iter();
+        Ok(found.map(|of| (of.id, of.name, of.deleted)).collect())
+    }
+
     /// The repositories in the trash that `viewer` may take back.
     pub async fn trash(&self, viewer: i64) -> Result<Vec<Repository>> {
         sqlx::query_as!(

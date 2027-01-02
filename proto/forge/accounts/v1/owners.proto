@@ -21,8 +21,17 @@ service Owners {
 
   // Changes how the caller is shown, or an organization they run.
   rpc SetProfile(SetProfileRequest) returns (SetProfileResponse);
+  // Changes or removes a picture of the caller, or of an organization they run.
+  rpc SetPicture(SetPictureRequest) returns (SetPictureResponse);
+  // A picture, by its id. Anyone may ask.
+  rpc Picture(PictureRequest) returns (PictureResponse);
+  // Everyone who has a picture beside their name, and its id. Anyone may ask.
+  rpc Pictured(PicturedRequest) returns (PicturedResponse);
   // Makes an organization, which the caller runs.
   rpc MakeOrganization(MakeOrganizationRequest) returns (MakeOrganizationResponse);
+  // Deletes an organization the caller runs, for good. One with repositories made on the forge
+  // is refused; those in the trash are deleted for good. No one ever has its name again.
+  rpc DeleteOrganization(DeleteOrganizationRequest) returns (DeleteOrganizationResponse);
   // Adds someone to an organization the caller runs, or changes whether they run it too.
   // The last one who runs it keeps doing so.
   rpc SetMember(SetMemberRequest) returns (SetMemberResponse);
@@ -60,6 +69,9 @@ message Profile {
   // Whether the caller may change it: it is theirs, they run it, or they are an admin and it
   // is an organization.
   bool changeable = 8;
+  // The ids of its pictures, beside its name and at the top of its page; empty for none.
+  string picture = 9;
+  string banner = 10;
 }
 
 message ProfileRequest {
@@ -85,6 +97,44 @@ message SetProfileRequest {
   string about = 3;
 }
 message SetProfileResponse {}
+
+message SetPictureRequest {
+  string name = 1;
+  // Whether it is the one at the top of its page, or the one beside its name.
+  bool banner = 2;
+  // A PNG, JPEG, WebP or GIF file of 8 MiB at most; empty to have none. It is drawn again,
+  // smaller: nothing else the file says is kept.
+  bytes content = 3;
+}
+message SetPictureResponse {
+  // Its id; empty for none.
+  string id = 1;
+}
+
+message PictureRequest {
+  string id = 1;
+}
+message PictureResponse {
+  string media_type = 1;
+  bytes content = 2;
+}
+
+message PicturedOwner {
+  string name = 1;
+  string picture = 2;
+}
+
+message PicturedRequest {}
+message PicturedResponse {
+  repeated PicturedOwner owners = 1;
+}
+
+message DeleteOrganizationRequest {
+  string name = 1;
+  // Its name again, as typed by who deletes it.
+  string confirm = 2;
+}
+message DeleteOrganizationResponse {}
 
 message MakeOrganizationRequest {
   string name = 1;
