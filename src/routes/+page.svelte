@@ -17,10 +17,7 @@
 	<meta name="description" content="Repositories served by Urd: files, history and changesets." />
 </svelte:head>
 
-<div class="top">
-	<h1>Repositories</h1>
-	{#if data.makes}<Button size="small" href="/~new-repository">New repository</Button>{/if}
-</div>
+<h1>Repositories</h1>
 
 <!-- Each repository is an item that can, later, hold the products found inside it. -->
 <ul class="repos">
@@ -76,12 +73,7 @@
 {/if}
 
 <style>
-	.top {
-		display: flex;
-		flex-wrap: wrap;
-		justify-content: space-between;
-		align-items: center;
-		gap: var(--space-3) var(--space-5);
+	h1 {
 		margin: var(--space-4) 0 var(--space-5);
 	}
 	.owner {

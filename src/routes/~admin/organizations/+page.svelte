@@ -11,10 +11,7 @@
 	<title>Organizations · Admin settings · Cubikel</title>
 </svelte:head>
 
-<div class="top">
-	<h1>Organizations</h1>
-	<Button href="/~new-organization">New organization</Button>
-</div>
+<h1>Organizations</h1>
 
 {#if data.organizations.length === 0}
 	<p class="soft">
@@ -56,13 +53,6 @@
 </p>
 
 <style>
-	.top {
-		display: flex;
-		flex-wrap: wrap;
-		justify-content: space-between;
-		align-items: start;
-		gap: 0 var(--space-4);
-	}
 	ul {
 		list-style: none;
 		margin: 0;

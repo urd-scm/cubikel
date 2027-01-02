@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { account, aName, openPage, signUp } from './people';
+import { aName, openPage, signUp } from './people';
 import { Worker } from './work';
 
 /** Fills the form of a new repository, as its person, and sends it. */
@@ -12,6 +12,10 @@ async function make(page: Page, name: string, reads: 'Public' | 'Private', about
 	await page.getByRole('button', { name: 'Make the repository' }).click();
 }
 
+/** The menu of the top bar that makes a repository or an organization. */
+const makeMenu = (page: Page) =>
+	page.getByRole('banner').getByRole('button', { name: /^Make something/ });
+
 const status = async (page: Page, path: string) =>
 	(await page.request.get(path, { maxRedirects: 0 })).status();
 
@@ -19,14 +23,28 @@ test('a repository is made, and says how to publish to it', async ({ browser }) 
 	const [page, visitor] = [await openPage(browser), await openPage(browser)];
 	const alice = aName('alice');
 	expect((await visitor.goto('/~new-repository'))?.url()).toContain('/~sign-in');
+	await expect(makeMenu(visitor)).toHaveCount(0);
 	await signUp(page, alice);
-	await account(page).click();
-	await page.getByRole('link', { name: 'New repository' }).first().click();
+	await makeMenu(page).click();
+	for (const w of [1280, 360]) {
+		await page.setViewportSize({ width: w, height: 420 });
+		await page.goto('/');
+		await makeMenu(page).click();
+		await page.screenshot({ path: `/tmp/claude-1000/s/102938350750/scratchpad/nb${w}.png` });
+	await page.getByRole('link', { name: 'Repository', exact: true }).click();
+	await expect(page).toHaveURL('/~new-repository');
 	await make(page, 'Not A Name', 'Public', 'kept');
 	await expect(page.getByLabel('Name')).toHaveAttribute('aria-invalid', 'true');
 	await expect(page.getByLabel('Description')).toHaveValue('kept');
 	await make(page, 'tools', 'Public', '<b>Tools</b> & more');
 	await expect(page).toHaveURL(`/${alice}/tools`);
+	// What was deleted is found from one's own profile.
+	await page.goto(`/${alice}`);
+	await account(page).click();
+	await page.screenshot({ path: '/tmp/claude-1000/s/102938350750/scratchpad/nbp.png' });
+	await page.getByRole('main').getByRole('link', { name: 'Trash' }).click();
+	await expect(page).toHaveURL('/~trash');
+	await page.goto(`/${alice}/tools`);
 	await expect(page.getByText('<b>Tools</b> & more')).toBeVisible();
 	await expect(page.getByText(`/${alice}/tools\nurd login origin --user ${alice}`)).toBeVisible();
 	await make(page, 'tools', 'Public');
@@ -167,7 +185,7 @@ test('an owner of an organization makes its repositories, and its members read t
 	await hers.locator('#name').fill(acme);
 	await hers.getByRole('button', { name: 'Make the organization' }).click();
 	await hers.goto(`/${acme}`);
-	await hers.getByRole('link', { name: 'New repository' }).click();
+	await hers.getByRole('main').getByRole('link', { name: 'New repository' }).click();
 	await expect(hers.getByRole('combobox', { name: 'Owner' })).toHaveValue(acme);
 	await hers.getByLabel('Name').fill('plans');
 	await hers.getByRole('radio', { name: 'Private' }).check();
@@ -182,5 +200,10 @@ test('an owner of an organization makes its repositories, and its members read t
 	expect(await status(his, `/${acme}/plans/settings`)).toBe(404);
 	await his.goto(`/${acme}`);
 	await expect(his.getByRole('link', { name: 'plans' })).toBeVisible();
-	await expect(his.getByRole('link', { name: 'New repository' })).toHaveCount(0);
+	await expect(his.getByRole('main').getByRole('link', { name: 'New repository' })).toHaveCount(0);
+	await makeMenu(his).click();
+	await expect(his.getByRole('link', { name: 'Repository', exact: true })).toHaveAttribute(
+		'href',
+		'/~new-repository'
+	);
 });

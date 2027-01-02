@@ -3,7 +3,7 @@ import { config } from '#lib/server/config.ts';
 import { changesetView, defaultRevision } from '#lib/server/pages.ts';
 import { clients, failure } from '#lib/server/urd.ts';
 import { ownersOfRepositories } from '#lib/server/owners.ts';
-import { madeRepositories, makersOf } from '#lib/server/repositories.ts';
+import { madeRepositories } from '#lib/server/repositories.ts';
 import { fromHex } from '#lib/hex.ts';
 import { pathBack } from '#lib/people.ts';
 import type { ChangesetView } from '#lib/types.ts';
@@ -30,10 +30,9 @@ async function latest(repo: string): Promise<Latest> {
 }
 
 export const load: PageServerLoad = async (event) => {
-	const [owners, { made, next }, makers] = await Promise.all([
+	const [owners, { made, next }] = await Promise.all([
 		ownersOfRepositories(),
-		madeRepositories(event),
-		makersOf(event)
+		madeRepositories(event)
 	]);
 	// Those of the configuration, then those made here, page after page.
 	const configured = event.url.searchParams.has('after') ? [] : config().repositories;
@@ -54,9 +53,7 @@ export const load: PageServerLoad = async (event) => {
 	const found = await Promise.all(repositories.map((r) => latest(r.name)));
 	return {
 		repositories: repositories.map((r, i) => ({ ...r, ...found[i] })),
-		next,
-		/** Whether the reader may make one. */
-		makes: makers.length > 0
+		next
 	};
 };
 

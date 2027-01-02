@@ -19,7 +19,8 @@
 		id: string;
 		name: string;
 		label: string;
-		look?: 'line' | 'main';
+		/** Plain for the one thing to do here, as a button. */
+		look?: 'plain' | 'line' | 'main';
 		/** For a few choices: the menu is as tall as they are. */
 		short?: boolean;
 		/** For a button at the right of the page: the menu ends where it ends. */
@@ -29,7 +30,7 @@
 </script>
 
 <div class="menus">
-	<button type="button" class={['btn', 'sm', look]} popovertarget={id} title={label}>
+	<button type="button" class={['btn', 'sm', look !== 'plain' && look]} popovertarget={id} title={label}>
 		<span class="hidden">{name}</span><span>{label}</span><Icon name="down" />
 	</button>
 	<div class={['menu', { short, end }]} {id} popover="auto" role="group" aria-label={name}>

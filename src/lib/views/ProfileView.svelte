@@ -54,7 +54,10 @@
 		<div class="top">
 			<h2>Repositories</h2>
 			{#if page.makes}
-				<Button size="small" href="/~new-repository?owner={profile.name}">New repository</Button>
+				<p class="owned">
+					<a href="/~trash">Trash</a>
+					<Button size="small" href="/~new-repository?owner={profile.name}">New repository</Button>
+				</p>
 			{/if}
 		</div>
 		{#if repositories.length === 0}
@@ -142,6 +145,11 @@
 		justify-content: space-between;
 		align-items: start;
 		gap: 0 var(--space-4);
+	}
+	.owned {
+		display: flex;
+		align-items: center;
+		gap: var(--space-4);
 	}
 	.more {
 		margin-top: var(--space-4);
