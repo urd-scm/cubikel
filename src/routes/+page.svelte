@@ -116,7 +116,8 @@
 	.top {
 		--town: 15rem;
 		--bar: 3.25rem;
-		--road: 0.6rem;
+		--around: 1.25rem;
+		--corner: 1.65rem;
 		margin-top: calc(var(--space-5) * -1);
 		padding-top: calc(var(--town) - var(--bar) / 2);
 	}
@@ -138,11 +139,27 @@
 		position: relative;
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) auto;
-		gap: var(--road);
+		gap: 0.5rem;
 		max-width: 44rem;
 		margin: 0 auto;
+	}
+	/* What sets it apart from the town has the corners of a room. */
+	.search::before {
+		content: '';
+		position: absolute;
+		inset: calc(var(--around) * -1);
 		background: var(--page);
-		box-shadow: 0 0 0 var(--road) var(--page);
+		clip-path: polygon(
+			0 var(--corner),
+			var(--corner) 0,
+			calc(100% - var(--corner)) 0,
+			100% var(--corner),
+			100% 100%,
+			0 100%
+		);
+	}
+	.search > :global(*) {
+		position: relative;
 	}
 	.search .field,
 	.search > :global(.btn) {
@@ -229,7 +246,8 @@
 	@media (max-width: 40rem) {
 		.top {
 			--town: 10rem;
-			--road: 0.4rem;
+			--around: 0.75rem;
+			--corner: 1rem;
 		}
 		li {
 			grid-template-columns: minmax(0, 1fr);
